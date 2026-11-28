@@ -95,6 +95,7 @@ window.TableCompute = (() => {
     if (cell.error) return t('Fehler');
     if (cell.value == null) return explicitMissing ? t('Keine Daten') : '–';
     if (cell.durationText) return cell.durationText;
+    if (cell.seconds) return window.NumberFormat.fmtDuration(cell.value);
     // Spalte auf "Auto": die Nachkommastellen der Entität (Entitäten-Seite) gelten, sonst die Standardformatierung.
     const decimalsInt = decimals && decimals !== 'auto' ? parseInt(decimals, 10)
       : (Number.isInteger(cell.decimals) ? cell.decimals : null);
@@ -102,7 +103,7 @@ window.TableCompute = (() => {
   }
 
   function cellUnit(cell) {
-    return cell && !cell.error && cell.value != null && !cell.durationText ? (cell.unit || '') : '';
+    return cell && !cell.error && cell.value != null && !cell.durationText && !cell.seconds ? (cell.unit || '') : '';
   }
 
   // row.display_format "duration": Stunden als "TT hh:mm" (volle Minuten,
@@ -151,7 +152,7 @@ window.TableCompute = (() => {
   // same_elapsed angefordert) — dieselbe Bedingung wie in deviationText().
   function comparisonValueText(comparisonCell, decimals, row) {
     if (!comparisonCell || comparisonCell.comparisonValue == null) return '';
-    return cellText(durationCell({value: comparisonCell.comparisonValue, unit: comparisonCell.unit}, row), decimals);
+    return cellText(durationCell({value: comparisonCell.comparisonValue, unit: comparisonCell.unit, seconds: comparisonCell.seconds}, row), decimals);
   }
 
   // Zugehörige Vergleichsspalte für Tag/Monat/Jahr: gleicher Zeitraum,
@@ -434,9 +435,12 @@ window.TableCompute = (() => {
         const memberDecimals = [...new Set(members.map(member => member.decimals))];
         const entityDecimals = memberDecimals.length === 1 && Number.isInteger(memberDecimals[0]) ? memberDecimals[0] : null;
         // Einschaltungen sind ganze Zahlen mit eigener Einheit, unabhängig von Einheit und Stellen des Schalters.
+        // Die Einschaltdauer eines Schalters liefert der Server in Sekunden ohne Einheit: als Zeit anzeigen ("19m"),
+        // gerechnet wird weiter in Sekunden.
+        const seconds = aggregation !== 'count_sum' && members.every(s => s.aggregation_type === 'switch');
         values[ci][ri] = aggregation === 'count_sum'
-          ? {value, unit: t('Einschaltungen'), comparisonValue, decimals: 0}
-          : {value, unit: memberUnits.length === 1 ? memberUnits[0] : '', comparisonValue, decimals: entityDecimals};
+          ? {value, unit: value === 1 ? t('Einschaltung') : t('Einschaltungen'), comparisonValue, decimals: 0}
+          : {value, unit: memberUnits.length === 1 ? memberUnits[0] : '', comparisonValue, decimals: entityDecimals, ...(seconds ? {seconds: true} : {})};
       });
     });
 
@@ -540,7 +544,7 @@ window.TableCompute = (() => {
       const cells = included.map(ci => values[ci][ri]).filter(c => c && !c.error && c.value != null);
       if (!cells.length) return null;
       const units = [...new Set(cells.map(c => c.unit || ''))];
-      return {value: cells.reduce((a, c) => a + c.value, 0), unit: units.length === 1 ? units[0] : ''};
+      return {value: cells.reduce((a, c) => a + c.value, 0), unit: units.length === 1 ? units[0] : '', ...(cells.every(c => c.seconds) ? {seconds: true} : {})};
     };
     rows.forEach((row, ri) => {
       if ((isMember(row) || row.row_type === 'formula') && row.sum_mode === 'no') return;
@@ -574,7 +578,7 @@ window.TableCompute = (() => {
         if (!members.length || members.some(m => m == null)) return;
         const total = members.reduce((a, m) => a + m.value, 0);
         const units = [...new Set(members.map(m => m.unit || ''))];
-        raw[ri] = {value: row.aggregation === 'avg' ? total / members.length : total, unit: units.length === 1 ? units[0] : ''};
+        raw[ri] = {value: row.aggregation === 'avg' ? total / members.length : total, unit: units.length === 1 ? units[0] : '', ...(members.every(m => m.seconds) ? {seconds: true} : {})};
       }
     });
     return rows.map((row, ri) => {

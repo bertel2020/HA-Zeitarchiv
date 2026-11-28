@@ -28,8 +28,12 @@
     const minima = (points || []).map(p => Number.isFinite(p.min) ? p.min : p.value).filter(Number.isFinite);
     const maxima = (points || []).map(p => Number.isFinite(p.max) ? p.max : p.value).filter(Number.isFinite);
     const isDuration = window.ChartTileRender.durationSeries(s, ctx.timeline);
-    const unit = s.unit ? ` ${s.unit}` : '';
-    const formatted = value => isDuration ? NumberFormat.fmtDuration(value) : `${fmtCompactNumber(value, ctx.effectiveDecimals(s))}${unit}`;
+    const formatted = value => {
+      if (isDuration) return NumberFormat.fmtDuration(value);
+      // Einschaltungen (Zähler-Serie eines Schalters) stehen bei genau einem Wert im Singular.
+      const unit = s.source_type === 'switch' && value === 1 ? t('Einschaltung') : s.unit;
+      return `${fmtCompactNumber(value, ctx.effectiveDecimals(s))}${unit ? ' ' + unit : ''}`;
+    };
     // Summe bei Zählern UND bei Schaltern sinnvoll (Bucket-Werte sind dort
     // bereits Einschaltsekunden) — siehe derselbe Kommentar in
     // chart_editor.html (seriesStats()). Im Zeitstrahl-/Rohwerte-Modus
@@ -125,6 +129,8 @@
         if (parts.length) values = `<span class="values">${parts.join('')}</span>`;
       }
       const inactive = hiddenSet.has(item.name) ? ' inactive' : '';
+      // Die Dauer-Zeile eines Schalters ist keine Serie im Chart und lässt sich nicht umschalten.
+      if (item.extra) return `<span class="chart-legend-item static">${legendSwatch(item)}<span class="name">${escapeHtml(item.name)}</span>${values}</span>`;
       return `<span class="chart-legend-item${inactive}" data-series="${escapeHtml(item.name)}" role="button" tabindex="0">`
            + legendSwatch(item)
            + `<span class="name">${escapeHtml(item.name)}</span>${values}</span>`;
@@ -152,6 +158,10 @@
       if (item.states) {
         return `<tr class="chart-legend-table-row static"><td class="legend-name-col"><span class="name">${escapeHtml(item.name)}</span>`
              + `${stateLegendValues(item, showStats)}</td>${cells}</tr>`;
+      }
+      if (item.extra) {
+        return `<tr class="chart-legend-table-row static"><td class="legend-name-col"><span class="legend-name-cell">`
+             + `${legendSwatch(item)}<span class="name">${escapeHtml(item.name)}</span></span></td>${cells}</tr>`;
       }
       return `<tr class="chart-legend-table-row${inactive}${member ? ' chart-legend-group-member' : ''}" data-series="${escapeHtml(item.name)}" role="button" tabindex="0">`
            + `<td class="legend-name-col"><span class="legend-name-cell">`
@@ -230,11 +240,18 @@
     const stackNames = window.ChartTileRender.stackLabels(series, spec);
     const stackMembers = (spec.stackGroups && spec.stackGroups.members) || {};
     const axisOf = s => window.ChartTileRender.durationSeries(s, spec.timeline) ? ' duration' : s.unit;
-    return series.filter(inLegend).map(s => ({
-      ...statsItem(s, s.points, entityNames[s.entity_id] || s.friendly_name, colorFor(s.entity_id)),
-      stack: stackNames[s.entity_id] || '',
-      stackKey: stackNames[s.entity_id] ? `${stackMembers[s.entity_id]}|${axisOf(s)}` : '',
-    }));
+    return series.filter(inLegend).flatMap(s => {
+      const name = entityNames[s.entity_id] || s.friendly_name;
+      const main = {
+        ...statsItem(s, s.points, name, colorFor(s.entity_id)),
+        stack: stackNames[s.entity_id] || '',
+        stackKey: stackNames[s.entity_id] ? `${stackMembers[s.entity_id]}|${axisOf(s)}` : '',
+      };
+      // Schalter mit "Anzahl, Dauer in der Legende": eine Zeile darunter mit Ø und Σ der Dauer, ohne eigene Serie im Chart.
+      if (!s.duration_points) return [main];
+      const durationSeries = {aggregation_type: 'switch', display_mode: 'time', unit: '', decimals: null};
+      return [main, {...statsItem(durationSeries, s.duration_points, `${name} · ${t('Dauer')}`, colorFor(s.entity_id)), extra: true}];
+    });
   }
 
   window.LegendRender = {buildStatsItem, buildLegendItems, renderLegendHtml, groupByStack};
