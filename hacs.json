@@ -1,3 +1,5 @@
 {
-  "name": "Zeitarchiv"
+  "name": "Zeitarchiv",
+  "zip_release": true,
+  "filename": "zeitarchiv.zip"
 }

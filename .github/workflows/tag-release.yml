@@ -77,3 +77,12 @@ jobs:
           gh release create "$TAG" \
             --title "Zeitarchiv Integration $VERSION" \
             --notes-file "$NOTES_FILE"
+
+      - name: Attach the HACS ZIP to the release
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          # HACS (zip_release) installs this asset; its download count is the
+          # number shown in the HACS "Downloads" column.
+          (cd custom_components/zeitarchiv && zip -r -q "$GITHUB_WORKSPACE/zeitarchiv.zip" . -x "*__pycache__*" "*.pyc")
+          gh release upload "$TAG" zeitarchiv.zip --clobber
