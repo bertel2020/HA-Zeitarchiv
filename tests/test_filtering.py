@@ -72,7 +72,7 @@ def test_integration_enqueues_current_states_immediately_when_entry_loads() -> N
         / "__init__.py"
     ).read_text(encoding="utf-8")
     listener_pos = source.index(
-        "remove_listener = hass.bus.async_listen(EVENT_STATE_CHANGED, _handle_state_changed)"
+        "remove_changed_listener = hass.bus.async_listen(EVENT_STATE_CHANGED, _handle_state_changed)"
     )
     snapshot_pos = source.index("hass.states.async_all()")
     assert listener_pos < snapshot_pos
@@ -215,3 +215,15 @@ def _run_all() -> None:
 
 if __name__ == "__main__":
     _run_all()
+
+
+def test_integration_forwards_unchanged_numeric_reports_throttled() -> None:
+    """Ein Zähler mit gleichem Wert löst nur state_reported aus (Issue „Lebenszeichen funktioniert nicht“)."""
+    source = (
+        Path(__file__).resolve().parents[1] / "custom_components" / "zeitarchiv" / "__init__.py"
+    ).read_text(encoding="utf-8")
+    assert "hass.bus.async_listen(EVENT_STATE_REPORTED, _handle_state_reported)" in source
+    handler = source[source.index("def _handle_state_reported"):source.index("# Listener bewusst VOR dem Snapshot")]
+    assert "REPORTED_MIN_INTERVAL" in handler
+    assert "timestamp=reported_ts" in handler
+    assert "float(new_state.state)" in handler

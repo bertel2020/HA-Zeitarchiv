@@ -27,7 +27,13 @@ from collections.abc import Mapping
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_HOST, CONF_PORT, EVENT_HOMEASSISTANT_STOP, EVENT_STATE_CHANGED
+from homeassistant.const import (
+    CONF_HOST,
+    CONF_PORT,
+    EVENT_HOMEASSISTANT_STOP,
+    EVENT_STATE_CHANGED,
+    EVENT_STATE_REPORTED,
+)
 from homeassistant.core import (
     Event,
     EventStateChangedData,
@@ -86,6 +92,9 @@ _WATERMARK_STORAGE_VERSION = 1
 #: SD-Karte spürbar. HA schreibt ausstehende Änderungen beim Herunterfahren selbst; beim Entladen schreibt der
 #: Eintrag sie sofort.
 _WATERMARK_SAVE_DELAY = 30
+#: Mindestabstand zwischen zwei weitergereichten state_reported-Meldungen derselben Entität (Sekunden). Das kürzeste
+#: Lebenszeichen der App ist eine Stunde, 30 Minuten genügen also.
+REPORTED_MIN_INTERVAL = 1800
 # Was beim Beenden noch nicht an die App gesendet war (Queue und offener Batch) — wird beim nächsten Start
 # nachgesendet. Die App dedupliziert über die event_id, ein doppelt gesendetes Event schadet nicht.
 _PENDING_STORAGE_VERSION = 1
@@ -300,8 +309,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
         if snapshot_done:
             _publish_text_states()
 
-    def _enqueue_state(state: State) -> bool:
-        """Filtert und uebergibt einen aktuellen oder geaenderten Zustand."""
+    def _enqueue_state(state: State, timestamp: float | None = None) -> bool:
+        """Filtert und uebergibt einen aktuellen oder geaenderten Zustand.
+
+        timestamp: Zeitpunkt statt last_updated (fuer state_reported, dort bleibt last_updated stehen)."""
         if not hass_started:
             return False
         entity_id = state.entity_id
@@ -317,7 +328,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
             state=state.state,
             state_class=state.attributes.get("state_class"),
             unit=state.attributes.get("unit_of_measurement"),
-            timestamp=state.last_updated.timestamp()
+            timestamp=timestamp
+            if timestamp is not None
+            else state.last_updated.timestamp()
             if state.last_updated
             else time.time(),
             friendly_name=state.attributes.get("friendly_name"),
@@ -361,6 +374,39 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
             return
         _enqueue_state(new_state)
 
+    reported_sent: dict[str, float] = {}
+
+    @callback
+    def _handle_state_reported(event: Event) -> None:
+        """Unveraenderter Zahlenwert erneut gemeldet: hoechstens alle REPORTED_MIN_INTERVAL Sekunden je Entitaet.
+
+        Home Assistant feuert dafuer kein state_changed, die App sah solche Zaehler deshalb nie wieder und konnte
+        das Lebenszeichen des Wertaenderungsfilters nicht schreiben. Die App verwirft gleiche Werte selbst
+        (Filter), bei ausgeschaltetem Filter gilt ihre Aufloesung; die Drosselung haelt nur die Queue klein.
+        """
+        if not hass_started:
+            return
+        new_state: State | None = event.data.get("new_state")
+        if new_state is None:
+            return
+        last_reported = event.data.get("last_reported")
+        reported_ts = (
+            last_reported.timestamp()
+            if hasattr(last_reported, "timestamp")
+            else float(last_reported)
+            if isinstance(last_reported, int | float)
+            else time.time()
+        )
+        entity_id = new_state.entity_id
+        if reported_ts - reported_sent.get(entity_id, 0.0) < REPORTED_MIN_INTERVAL:
+            return
+        try:
+            float(new_state.state)
+        except (TypeError, ValueError):
+            return
+        if _enqueue_state(new_state, timestamp=reported_ts):
+            reported_sent[entity_id] = reported_ts
+
     # Listener bewusst VOR dem Snapshot registrieren: Aendert sich ein Zustand
     # waehrend des Durchlaufs, geht das Live-Event nicht verloren. Ein eventuell
     # doppelt gesendeter identischer Zeitstempel wird von der App dedupliziert —
@@ -368,7 +414,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
     # Zustand, der sich exakt waehrend des Ladens aendert), der Regelfall
     # (ein Neuladen ohne echte Aenderungen seit dem letzten erfolgreichen
     # Batch) wird jetzt schon vorher ueber den Wasserstand ausgefiltert.
-    remove_listener = hass.bus.async_listen(EVENT_STATE_CHANGED, _handle_state_changed)
+    remove_changed_listener = hass.bus.async_listen(EVENT_STATE_CHANGED, _handle_state_changed)
+    remove_reported_listener = hass.bus.async_listen(EVENT_STATE_REPORTED, _handle_state_reported)
+
+    def remove_listener() -> None:
+        remove_changed_listener()
+        remove_reported_listener()
 
     def _already_sent(state: State) -> bool:
         return is_state_already_sent(
