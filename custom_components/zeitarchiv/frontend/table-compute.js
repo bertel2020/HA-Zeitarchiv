@@ -218,7 +218,7 @@ window.TableCompute = (() => {
     return `background:color-mix(in srgb, var(--accent-bar) ${pct}%, var(--surface));`;
   }
 
-  // Buchstaben-Kürzel je Datenzeile (A, B, C, … Z, dann wieder von vorn) —
+  // Buchstaben-Kürzel je Datenzeile (A, B, C, … Z; danach keines mehr) —
   // Trennlinien sind rein optisch und verbrauchen deshalb bewusst keinen
   // Buchstaben. Dieselbe Zuordnung wie rowLetters in table_editor.html, hier
   // als reine Funktion über ein rows-Array statt eines Alpine-Getters.
@@ -226,7 +226,10 @@ window.TableCompute = (() => {
     let dataIndex = 0;
     return rows.map(r => {
       if (r.row_type === 'separator') return null;
-      return String.fromCharCode(65 + ((dataIndex++) % 26));
+      // Ab der 27. Datenzeile gibt es keinen Buchstaben mehr (Formeln kennen nur A–Z): Früher begann es wieder bei A, und
+      // „A / B“ rechnete still mit Zeile 27/28 statt 1/2 (Code-Review F-M2).
+      const index = dataIndex++;
+      return index < 26 ? String.fromCharCode(65 + index) : null;
     });
   }
 

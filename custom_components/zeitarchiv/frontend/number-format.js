@@ -22,6 +22,10 @@ window.NumberFormat = (() => {
       return value.toLocaleString(LOCALE, {minimumFractionDigits: decimals, maximumFractionDigits: decimals});
     }
     if (value === 0) return '0';
+    // Vier signifikante Stellen gelten für den Nachkommaanteil: Ab 1000 wird auf ganze Zahlen gerundet, nie davor.
+    // toPrecision(4) allein machte aus 123 456 die Zahl 123 500 und eine Summe stimmte nicht mehr mit ihren Einzelwerten
+    // (Code-Review F-M3).
+    if (Math.abs(value) >= 1000) return Math.round(value).toLocaleString(LOCALE);
     return Number(value.toPrecision(4)).toLocaleString(LOCALE);
   }
 
