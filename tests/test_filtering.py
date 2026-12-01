@@ -226,4 +226,5 @@ def test_integration_forwards_unchanged_numeric_reports_throttled() -> None:
     handler = source[source.index("def _handle_state_reported"):source.index("# Listener bewusst VOR dem Snapshot")]
     assert "REPORTED_MIN_INTERVAL" in handler
     assert "timestamp=reported_ts" in handler
+    assert "reported=True" in handler
     assert "float(new_state.state)" in handler

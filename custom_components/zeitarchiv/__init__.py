@@ -309,10 +309,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
         if snapshot_done:
             _publish_text_states()
 
-    def _enqueue_state(state: State, timestamp: float | None = None) -> bool:
+    def _enqueue_state(state: State, timestamp: float | None = None, *, reported: bool = False) -> bool:
         """Filtert und uebergibt einen aktuellen oder geaenderten Zustand.
 
-        timestamp: Zeitpunkt statt last_updated (fuer state_reported, dort bleibt last_updated stehen)."""
+        timestamp: Zeitpunkt statt last_updated (fuer state_reported, dort bleibt last_updated stehen).
+        reported: unveraenderter, nur erneut gemeldeter Wert; die App speichert ihn nur fuer das Lebenszeichen."""
         if not hass_started:
             return False
         entity_id = state.entity_id
@@ -347,6 +348,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
                 _track_text_state(entity_id, True)
             return False
         _track_text_state(entity_id, False)
+        if reported:
+            payload["reported"] = True
         queue_writer.enqueue(payload)
         return True
 
@@ -404,7 +407,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
             float(new_state.state)
         except (TypeError, ValueError):
             return
-        if _enqueue_state(new_state, timestamp=reported_ts):
+        if _enqueue_state(new_state, timestamp=reported_ts, reported=True):
             reported_sent[entity_id] = reported_ts
 
     # Listener bewusst VOR dem Snapshot registrieren: Aendert sich ein Zustand
