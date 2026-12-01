@@ -6,15 +6,9 @@
 // Columns-/Rows-Arrays (Index statt Alpine-uid), nicht auf dem reaktiven
 // Zustand des Editors.
 window.TableCompute = (() => {
-  // Akzeptiertes Dezimaltrennzeichen für Zahl-Literale in Formeln, aus dem
-  // zentralen Oberflächenformat abgeleitet (static/js/number-format.js) statt
-  // hart auf "," verdrahtet — ein deutschsprachiger Nutzer tippt in einer
-  // Formel-Konstante natürlicherweise Komma (z. B. "A * 3,5"), das bisher am
-  // Parser scheiterte ("Unerwartetes Zeichen ','"). "." bleibt IMMER zusätzlich
-  // gültig (unabhängig vom Trennzeichen der aktuellen Sprache), da Formeln als
-  // Mini-Code gelesen werden, nicht als natürlichsprachige Zahl — keine
-  // Tausendertrennung hier, das wäre in einer Formel ohnehin nicht sinnvoll.
-  const FORMULA_DECIMAL_SEP = (window.NumberFormat && window.NumberFormat.DECIMAL_SEP) || ',';
+  // Dezimaltrennzeichen in Zahl-Literalen von Formeln: Komma und Punkt gelten immer beide (z. B. "A * 3,5" und "A * 3.5"),
+  // unabhängig vom Zahlenformat der Oberfläche. Eine gespeicherte Formel darf nicht „Fehler“ zeigen, nur weil jemand das
+  // Format wechselt (Code-Review F-N3). Tausendertrennung gibt es in Formeln nicht.
 
   // Sicherer, kleiner Formel-Interpreter statt eval()/Function() — Formeln
   // stehen zwar nur in der eigenen Datenbank (kein Angriffsvektor von
@@ -61,10 +55,10 @@ window.TableCompute = (() => {
         return v;
       }
       const start = pos;
-      while (peek() && (/[0-9.]/.test(peek()) || peek() === FORMULA_DECIMAL_SEP)) pos++;
+      while (peek() && /[0-9.,]/.test(peek())) pos++;
       if (pos === start) throw new Error(t('Unerwartetes Zeichen „{char}“',{char: peek() ?? ''}));
       const numText = s.slice(start, pos);
-      const normalized = FORMULA_DECIMAL_SEP === '.' ? numText : numText.replace(FORMULA_DECIMAL_SEP, '.');
+      const normalized = numText.replace(',', '.');
       // parseFloat() allein nähme nur den gültigen Anfang: "1.2.3" wäre 1,2,
       // "2..5" wäre 2 — ein Tippfehler ergäbe eine plausible, falsche Zahl.
       if (!/^(\d+\.?\d*|\.\d+)$/.test(normalized)) {
