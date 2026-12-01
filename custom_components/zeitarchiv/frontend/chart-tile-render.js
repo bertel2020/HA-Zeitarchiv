@@ -1768,11 +1768,11 @@
     const areas = [];
     items.forEach((t, i) => {
       if (!t.band) return;
-      areas.push([{...at(i ? items[i - 1].v : -Infinity), itemStyle: {color: t.hex, opacity: 0.13}}, at(t.v)]);
+      areas.push([{...at(i ? items[i - 1].v : -Infinity), itemStyle: {color: t.hex, opacity: 0.09}}, at(t.v)]);
     });
-    // Über der höchsten Schwelle blasser: Die Fläche reicht bis zum Rand und ist meist die größte, mit 0,13 überdeckte sie
-    // die schmalen Bereiche und bei zwei Achsen auch die andere Kurve.
-    if (cfg.above) areas.push([{...at(items[items.length - 1].v), itemStyle: {color: paletteColor(cfg.above), opacity: 0.08}}, at(Infinity)]);
+    // Über der höchsten Schwelle blasser als die Bereiche dazwischen: Die Fläche reicht bis zum Rand und ist meist die
+    // größte; gleich kräftig überdeckte sie die schmalen Bereiche und bei zwei Achsen auch die andere Kurve.
+    if (cfg.above) areas.push([{...at(items[items.length - 1].v), itemStyle: {color: paletteColor(cfg.above), opacity: 0.055}}, at(Infinity)]);
     const curve = !!cfg.curve && !opts.stacked;
     const pieces = curve
       ? [...items.map((t, i) => ({...(i ? {gte: items[i - 1].v} : {}), lt: t.v, color: t.hex})),
