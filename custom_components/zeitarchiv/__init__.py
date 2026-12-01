@@ -410,6 +410,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
         if _enqueue_state(new_state, timestamp=reported_ts, reported=True):
             reported_sent[entity_id] = reported_ts
 
+    @callback
+    def _reported_filter(event_data: Mapping[str, Any]) -> bool:
+        """Vorfilter fuer state_reported: Home Assistant verlangt fuer dieses Ereignis einen event_filter.
+
+        Ohne ihn bricht hass.bus.async_listen mit "Event filter is required for event state_reported" ab und die
+        Einrichtung scheitert. Der Filter laeuft fuer jede Meldung im Event-Loop, deshalb nur billige Pruefungen;
+        Drosselung und Zahlenpruefung bleiben in _handle_state_reported.
+        """
+        return hass_started and event_data.get("new_state") is not None
+
     # Listener bewusst VOR dem Snapshot registrieren: Aendert sich ein Zustand
     # waehrend des Durchlaufs, geht das Live-Event nicht verloren. Ein eventuell
     # doppelt gesendeter identischer Zeitstempel wird von der App dedupliziert —
@@ -418,7 +428,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
     # (ein Neuladen ohne echte Aenderungen seit dem letzten erfolgreichen
     # Batch) wird jetzt schon vorher ueber den Wasserstand ausgefiltert.
     remove_changed_listener = hass.bus.async_listen(EVENT_STATE_CHANGED, _handle_state_changed)
-    remove_reported_listener = hass.bus.async_listen(EVENT_STATE_REPORTED, _handle_state_reported)
+    remove_reported_listener = hass.bus.async_listen(
+        EVENT_STATE_REPORTED, _handle_state_reported, event_filter=_reported_filter
+    )
 
     def remove_listener() -> None:
         remove_changed_listener()

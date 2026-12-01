@@ -222,7 +222,8 @@ def test_integration_forwards_unchanged_numeric_reports_throttled() -> None:
     source = (
         Path(__file__).resolve().parents[1] / "custom_components" / "zeitarchiv" / "__init__.py"
     ).read_text(encoding="utf-8")
-    assert "hass.bus.async_listen(EVENT_STATE_REPORTED, _handle_state_reported)" in source
+    # Home Assistant verlangt für state_reported einen event_filter, ohne ihn scheitert die Einrichtung.
+    assert "EVENT_STATE_REPORTED, _handle_state_reported, event_filter=_reported_filter" in source
     handler = source[source.index("def _handle_state_reported"):source.index("# Listener bewusst VOR dem Snapshot")]
     assert "REPORTED_MIN_INTERVAL" in handler
     assert "timestamp=reported_ts" in handler
