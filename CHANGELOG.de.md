@@ -2,6 +2,26 @@
 
 > English version: [CHANGELOG.md](CHANGELOG.md)
 
+## 1.10.0 - 2026-12-01
+
+### Neu
+
+- **Karte**
+  - Schwellenlinien und Farbbereiche aus dem Chart: Linien, Bereiche und die nach Wertebereich eingefärbte Kurve, ohne Beschriftung; bei eingefärbter Kurve zeigt der Punkt in der Legende die Farben als Verlauf (braucht eine App-Version mit Schwellen)
+
+### Geändert
+
+- **Lebenszeichen**: Ein Zähler oder Messwert, der seinen Wert nicht ändert, erreicht die App trotzdem, höchstens alle 30 Minuten je Entität
+  - So gilt eine stumme, aber erreichbare Entität in der App nicht mehr als veraltet
+  - Die App speichert diese Werte nur bei Entitäten mit Wertänderungsfilter
+
+### Behoben
+
+- **Karte**
+  - Zahlen ab 1000 werden auf ganze Zahlen gerundet statt auf vier Stellen (123 456 wurde bisher 123 500)
+  - Vergleichstabellen: Ab der 27. Zeile gibt es keinen Zeilenbuchstaben mehr, Formeln rechnen nicht mehr still mit der falschen Zeile
+  - Formeln akzeptieren Komma und Punkt als Dezimaltrenner, auch nach einem Wechsel des Zahlenformats
+
 ## 1.9.0 - 2026-11-27
 
 ### Neu

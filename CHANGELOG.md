@@ -2,6 +2,26 @@
 
 > Deutsche Version: [CHANGELOG.de.md](CHANGELOG.de.md)
 
+## 1.10.0 - 2026-12-01
+
+### New
+
+- **Card**
+  - Threshold lines and colored ranges from the chart: lines, ranges and the curve colored by value range, without labels; with a colored curve the legend dot shows the colors as a gradient (needs an app version with thresholds)
+
+### Changed
+
+- **Sign of life**: a counter or measurement that keeps its value still reaches the app, at most every 30 minutes per entity
+  - A silent but reachable entity no longer counts as stale in the app
+  - The app stores these values only for entities with a value-change filter
+
+### Fixed
+
+- **Card**
+  - Numbers from 1000 are rounded to whole numbers instead of four digits (123,456 used to become 123,500)
+  - Comparison tables: from row 27 on there is no row letter any more, so formulas no longer silently use the wrong row
+  - Formulas accept comma and point as decimal separator, also after the number format was changed
+
 ## 1.9.0 - 2026-11-27
 
 ### New
