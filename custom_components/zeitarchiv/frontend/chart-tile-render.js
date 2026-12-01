@@ -1752,7 +1752,7 @@
     const at = v => ({[axis]: v});
     const lines = items.filter(t => t.line !== 'none').map(t => ({
       ...at(t.v),
-      lineStyle: {color: t.hex, type: THRESHOLD_DASH[t.line] || THRESHOLD_DASH.dashed, width: t.line === 'solid' ? 1 : 1.3},
+      lineStyle: {color: t.hex, type: THRESHOLD_DASH[t.line] || THRESHOLD_DASH.dashed, width: t.line === 'solid' ? 0.75 : 1},
       label: {
         show: opts.labels !== false,
         position: 'insideEndTop',
