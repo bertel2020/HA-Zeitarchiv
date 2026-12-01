@@ -242,8 +242,10 @@
     const axisOf = s => window.ChartTileRender.durationSeries(s, spec.timeline) ? ' duration' : s.unit;
     return series.filter(inLegend).flatMap(s => {
       const name = entityNames[s.entity_id] || s.friendly_name;
+      // „Kurve einfärben“ (Schwellen, ROADMAP 1.80): der Punkt zeigt den Verlauf der Schwellenfarben.
+      const curveColor = window.ChartTileRender.thresholdLegendColor(spec, s);
       const main = {
-        ...statsItem(s, s.points, name, colorFor(s.entity_id)),
+        ...statsItem(s, s.points, name, curveColor || colorFor(s.entity_id)),
         stack: stackNames[s.entity_id] || '',
         stackKey: stackNames[s.entity_id] ? `${stackMembers[s.entity_id]}|${axisOf(s)}` : '',
       };

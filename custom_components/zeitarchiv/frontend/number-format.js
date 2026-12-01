@@ -133,8 +133,9 @@ window.NumberFormat = (() => {
       const conv = targets.get(s.unit);
       if (!conv) return s;
       const {target, factor} = conv;
+      // unit_factor: Umrechnung in die gemeinsame Einheit, damit Werte in der Originaleinheit (Schwellen, ROADMAP 1.80) mitgehen.
       const copy = {
-        ...s, unit: target, points: scale(s.points, factor),
+        ...s, unit: target, unit_factor: factor, points: scale(s.points, factor),
         decimals: s.decimals == null ? s.decimals : s.decimals + Math.round(-Math.log10(factor)),
       };
       if (s.compare_points) copy.compare_points = scale(s.compare_points, factor);

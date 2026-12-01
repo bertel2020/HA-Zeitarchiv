@@ -831,6 +831,9 @@
     // Darstellung je Serie (saved_charts.series_style): {entity_id: {kind: 'bar'|'line', axis: 'own'}}.
     let seriesStyle = {};
     try { seriesStyle = JSON.parse(ds.seriesStyle || '{}') || {}; } catch (e) { seriesStyle = {}; }
+    // Schwellen je Serie (saved_charts.thresholds, ROADMAP 1.80), siehe thresholdDecor().
+    let thresholds = {};
+    try { thresholds = JSON.parse(ds.thresholds || '{}') || {}; } catch (e) { thresholds = {}; }
     // "Ausrichtung" (Optionen-Menü, nur bei Auflösung "Voll") — siehe
     // horizontalActive in draw() (chart_editor.js-Parität).
     const horizontal = ds.horizontal === 'true';
@@ -840,7 +843,7 @@
     const spec = {
       entityIds, entityNames, colorFor, range, continuous, resolutionPreset, dynamicYAxis, animation,
       chartType, timeline, donut, donutAggregation, effectiveDecimals, showValues, averageLine,
-      averageStyle, areaFill, showPoints, stacked, normalize, stackGroups, seriesStyle, horizontal, heatmapStates,
+      averageStyle, areaFill, showPoints, stacked, normalize, stackGroups, seriesStyle, thresholds, horizontal, heatmapStates,
       periodAnchor: ds.periodAnchor || '',
       compareSettings: ds.compareSettings || '',
     };
@@ -955,7 +958,7 @@
     const {
       entityNames, colorFor, range, resolutionPreset, dynamicYAxis, animation, timeline, donut,
       donutAggregation, effectiveDecimals, showValues, averageLine, averageStyle, areaFill,
-      showPoints, stacked, normalize, stackGroups, seriesStyle, horizontal, heatmapStates, compare,
+      showPoints, stacked, normalize, stackGroups, seriesStyle, thresholds, horizontal, heatmapStates, compare,
     } = spec;
     const borderColor = style.getPropertyValue('--border').trim();
     const inkFaint = style.getPropertyValue('--ink-faint').trim();
@@ -1262,6 +1265,8 @@
     // Linien- und Balken-Serien, deren Tooltip-Zeile auch ohne eigenen Punkt am
     // Cursor erscheint (tooltip-hold.js, gleiche Regel wie chart_editor.js).
     const holdSeries = [];
+    // „Kurve einfärben“ der Schwellen (applyThresholds()), je Serie ein Eintrag.
+    const visualMaps = [];
     const echartsSeries = series.map((s, i) => {
       const color = colorFor(s.entity_id);
       const displayName = entityNames[s.entity_id] || s.friendly_name;
@@ -1413,6 +1418,14 @@
           lineStyle: {width: 2.5, color},
           z: 3,
         });
+      }
+      // Schwellen je Serie (ROADMAP 1.80): auf der Kachel ohne Beschriftung, dafür ist sie zu klein. Nicht bei
+      // Anteilen (%), dort zeigt die Achse keine Werte der Serie mehr.
+      if (thresholdsAllowed(s, timeline) && !shareStack && !axisNormalized) {
+        applyThresholds(cfg, thresholdDecor((thresholds || {})[s.entity_id], {
+          unit: s.unit, decimals: effectiveDecimals(s), factor: s.unit_factor, horizontal: horizontalActive,
+          labels: false, stacked: isStackedBar, surface,
+        }), i, visualMaps);
       }
       if (!singleBucket && !horizontalActive) {
         holdSeries.push({seriesIndex: i, name: displayName, color, data: lineData, bucket: s.chart_type === 'bar'});
@@ -1682,6 +1695,7 @@
       },
       legend: {show: false, data: echartsSeries.map(s => s.name), selected: legendSelected},
       series: echartsSeries,
+      visualMap: visualMaps,
       // notMerge: ohne dies mergt ECharts neue Optionen standardmäßig nur in
       // den bestehenden State statt ihn zu ersetzen — bei jeder erneuten
       // renderTile()-Ausführung derselben Kachel (Resize, Größenwechsel,
@@ -1709,7 +1723,92 @@
     return out;
   }
 
+  // Schwellen einer Serie (saved_charts.thresholds, ROADMAP 1.80) als ECharts-Bausteine. Gemeinsam für
+  // Chart-Seite (chart_editor.js), Kachel (draw() oben) und Lovelace-Karte; nur Daten, kein DOM.
+  //   cfg  {items: [{value, color: 'palette:N', line, label, band, hidden}], above, curve} oder undefined
+  //   opts {unit, decimals, factor, horizontal, labels, stacked, surface}
+  // Ausgeblendete Schwellen zählen nicht (keine Linie, kein Band, keine Kurvenfarbe). Ein Band reicht von der
+  // Schwelle bis zur nächst niedrigeren sichtbaren, das unterste bis zum Achsenfuß; „above“ über die höchste.
+  // „Kurve einfärben“: ein Wertebereich trägt die Farbe der Schwelle darüber (visualMap-Stücke). Gestapelt
+  // nicht, dort ist der Wert eines Segments nicht der, an dem die Linie steht.
+  // factor: Umrechnung in die gezeichnete Einheit (NumberFormat.harmonizeUnits, unit_factor).
+  const THRESHOLD_DASH = {dashed: [6, 4], dotted: [1.5, 3], solid: 'solid'};
+  function paletteColor(value) {
+    const m = /^palette:(\d)$/.exec(value || '');
+    return m ? PALETTE[+m[1]] : PALETTE[7];
+  }
+  // Schwellen nur für Zähler und Messwerte (thresholds_clean() in chart_types.py), nicht für die Anzahl eines
+  // Schalters und nicht für Dauer-Serien.
+  function thresholdsAllowed(s, timeline) {
+    return ['counter', 'standard'].includes(s.aggregation_type) && !s.source_type && !durationSeries(s, timeline);
+  }
+  function thresholdDecor(cfg, opts = {}) {
+    const items = ((cfg && cfg.items) || [])
+      .filter(t => !t.hidden && Number.isFinite(t.value))
+      .map(t => ({...t, v: t.value * (opts.factor || 1), hex: paletteColor(t.color)}))
+      .sort((a, b) => a.v - b.v);
+    if (!items.length) return null;
+    const axis = opts.horizontal ? 'xAxis' : 'yAxis';
+    const at = v => ({[axis]: v});
+    const lines = items.filter(t => t.line !== 'none').map(t => ({
+      ...at(t.v),
+      lineStyle: {color: t.hex, type: THRESHOLD_DASH[t.line] || THRESHOLD_DASH.dashed, width: t.line === 'solid' ? 1 : 1.3},
+      label: {
+        show: opts.labels !== false,
+        position: 'insideEndTop',
+        color: t.hex,
+        fontSize: scaledFont(10),
+        // Hintergrund in der Kartenfarbe, damit die Kurve die Beschriftung nicht überdeckt.
+        backgroundColor: opts.surface ? withOpacity(opts.surface, 0.85) : undefined,
+        padding: [2, 5],
+        borderRadius: 4,
+        formatter: () => `${fmtCompactNumber(t.v, opts.decimals)}${opts.unit ? ' ' + opts.unit : ''}${t.label ? ' ' + t.label : ''}`,
+      },
+    }));
+    const areas = [];
+    items.forEach((t, i) => {
+      if (!t.band) return;
+      areas.push([{...at(i ? items[i - 1].v : -Infinity), itemStyle: {color: t.hex, opacity: 0.13}}, at(t.v)]);
+    });
+    if (cfg.above) areas.push([{...at(items[items.length - 1].v), itemStyle: {color: paletteColor(cfg.above), opacity: 0.13}}, at(Infinity)]);
+    const curve = !!cfg.curve && !opts.stacked;
+    const pieces = curve
+      ? [...items.map((t, i) => ({...(i ? {gte: items[i - 1].v} : {}), lt: t.v, color: t.hex})),
+        {gte: items[items.length - 1].v, color: cfg.above ? paletteColor(cfg.above) : items[items.length - 1].hex}]
+      : null;
+    // Legendenpunkt bei „Kurve einfärben“: senkrechter Verlauf, oben der oberste Bereich (Plan 1.80).
+    const legendColor = pieces ? `linear-gradient(180deg, ${pieces.map(p => p.color).reverse().join(', ')})` : null;
+    return {lines, areas, pieces, legendColor};
+  }
+  // Legendenpunkt einer Serie mit „Kurve einfärben“ (Verlauf) oder null. Gestapelte Balken färben nicht (siehe oben).
+  function thresholdLegendColor(spec, s) {
+    const cfg = spec.thresholds && spec.thresholds[s.entity_id];
+    if (!cfg || !cfg.curve || !thresholdsAllowed(s, spec.timeline)) return null;
+    const decor = thresholdDecor(cfg, {stacked: spec.stacked && s.chart_type === 'bar', factor: s.unit_factor});
+    return decor ? decor.legendColor : null;
+  }
+  // Hängt die Schwellen an eine fertige Serie: markLine ergänzt (eine Durchschnittslinie bleibt), markArea,
+  // bei „Kurve einfärben“ ohne feste Farben (sonst überstimmen sie visualMap) und mit dem visualMap-Eintrag.
+  function applyThresholds(seriesCfg, decor, seriesIndex, visualMaps) {
+    if (!decor) return;
+    if (decor.lines.length) {
+      if (seriesCfg.markLine) seriesCfg.markLine.data = [...seriesCfg.markLine.data, ...decor.lines];
+      else seriesCfg.markLine = {silent: true, symbol: 'none', data: decor.lines};
+    }
+    if (decor.areas.length) seriesCfg.markArea = {silent: true, data: decor.areas};
+    if (decor.pieces) {
+      if (seriesCfg.lineStyle) delete seriesCfg.lineStyle.color;
+      if (seriesCfg.itemStyle) delete seriesCfg.itemStyle.color;
+      if (seriesCfg.areaStyle) delete seriesCfg.areaStyle.color;
+      visualMaps.push({type: 'piecewise', show: false, seriesIndex, dimension: 1, pieces: decor.pieces});
+    }
+  }
+
   window.ChartTileRender = {
+    thresholdDecor,
+    thresholdsAllowed,
+    thresholdLegendColor,
+    applyThresholds,
     stackLabels,
     durationSeries,
     PALETTE,
