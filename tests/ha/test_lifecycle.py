@@ -102,6 +102,30 @@ async def test_a_reload_resends_what_the_app_never_confirmed(
             await asyncio.sleep(0.01)
 
 
+async def test_saved_events_without_a_measurement_are_not_sent_again(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    mock_client: MagicMock,
+    written: list[dict],
+    unload_after_test: MockConfigEntry,
+) -> None:
+    """Bis 1.10.0 konnte ein NaN in der gesicherten Warteschlange landen; .storage macht daraus null. Die App lehnte
+    damit den ganzen Batch ab, samt der gültigen Messwerte darin."""
+    key = _pending_key(unload_after_test)
+    hass_storage[key] = {
+        "version": 1, "minor_version": 1, "key": key,
+        "data": [
+            {"event_id": "kaputt", "entity_id": "sensor.kaputt", "value": None},
+            {"event_id": "zahl", "entity_id": SELECTED, "value": 0.0},
+            {"event_id": "text", "entity_id": "climate.bad", "state": "heat"},
+        ],
+    }
+    await _setup(hass, unload_after_test)
+    await wait_for_events(hass, written, 2)
+
+    assert [event["event_id"] for event in written] == ["zahl", "text"]
+
+
 async def test_a_clean_unload_leaves_no_pending_file(
     hass: HomeAssistant,
     hass_storage: dict[str, Any],

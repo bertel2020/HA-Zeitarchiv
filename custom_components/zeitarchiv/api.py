@@ -553,6 +553,9 @@ class ZeitarchivClient:
                 headers=self._headers,
                 timeout=_TIMEOUT,
             )
+        except requests.exceptions.InvalidJSONError as err:
+            # Der Batch lässt sich nicht kodieren (z. B. NaN): ein neuer Versuch gelänge nie.
+            raise ZeitarchivRejectedError(f"Batch lässt sich nicht als JSON senden: {err}") from err
         except requests.RequestException as err:
             raise ZeitarchivApiError(f"Schreiben fehlgeschlagen: {err}") from err
 

@@ -6,6 +6,7 @@
 
 ### Behoben
 
+- **Übertragung**: Ein einzelner Wert `nan` oder `inf` hielt die gesamte Übertragung zur App an; solche Werte werden jetzt übergangen
 - **Karte**: Tabellen verloren seit 1.9.0 einen Teil ihrer Gestaltung: Das Info-Zeichen im Spaltenkopf stand als normales „i“ da, Werte waren linksbündig und die Einheit klebte an der Zahl
 
 ## 1.10.0 - 2026-12-01

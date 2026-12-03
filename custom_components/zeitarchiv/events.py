@@ -6,6 +6,7 @@ Getrennt von __init__.py gehalten, damit sich die eigentliche Entscheidungslogik
 
 from __future__ import annotations
 
+import math
 import re
 import uuid
 
@@ -90,7 +91,8 @@ def build_event(
     Anwesenheits-Domains (device_tracker/person) ebenso, aber mit eigenem
     State-Vokabular: "home" → 1, alles andere (auch eine benannte Zone
     ungleich "home") → 0.
-    Alles andere muss sich als float parsen lassen (Standard- und Zähler-Entitäten).
+    Alles andere muss sich als float parsen lassen (Standard- und Zähler-Entitäten). NaN und Unendlich
+    ("nan", "inf", "1e999") werden verworfen: JSON kennt sie nicht, ein solches Event ließe sich nie senden.
 
     allow_text=True (einzeln ausgewählte Entität UND die App meldet die
     Fähigkeit "state"): ein Text-Zustand geht als ``state`` statt ``value``
@@ -128,6 +130,8 @@ def build_event(
                 return None
             return _payload(entity_id, domain, timestamp, state_class, unit, friendly_name,
                             state=state.strip(), state_label=state_label)
+        if not math.isfinite(value):
+            return None
 
     return _payload(entity_id, domain, timestamp, state_class, unit, friendly_name, value=value)
 

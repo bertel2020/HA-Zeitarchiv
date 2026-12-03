@@ -650,7 +650,12 @@ async def _async_restore_pending(
     if not pending:
         return
     await store.async_remove()
-    events = [event for event in pending if isinstance(event, dict)]
+    # Ohne Messwert lehnt die App den ganzen Batch ab. So sieht ein bis 1.10.0 gesichertes NaN aus: .storage
+    # schreibt dafür null.
+    events = [
+        event for event in pending
+        if isinstance(event, dict) and (event.get("value") is not None or event.get("state") is not None)
+    ]
     for event in events:
         queue_writer.enqueue(event)
     _LOGGER.info(

@@ -6,6 +6,7 @@
 
 ### Fixed
 
+- **Transfer**: a single value `nan` or `inf` stopped all transfers to the app; such values are now skipped
 - **Card**: tables lost part of their styling since 1.9.0: the info symbol in the column header appeared as a plain "i", values were left-aligned and the unit stuck to the number
 
 ## 1.10.0 - 2026-12-01

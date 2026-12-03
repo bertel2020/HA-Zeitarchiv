@@ -12,6 +12,8 @@ import threading
 import time
 from unittest.mock import patch
 
+import pytest
+
 import _pkg  # noqa: F401  (registriert die Namespace-Pakete als Seiteneffekt)
 from custom_components.zeitarchiv.api import (
     ZeitarchivAuthError,
@@ -527,3 +529,11 @@ def test_on_batch_sent_still_sees_the_whole_batch_after_the_writer_moved_on() ->
         time.sleep(0.01)
     assert writer.stop(timeout=3) is True
     assert [[e["event_id"] for e in batch] for batch in seen] == [["id0", "id1"], ["id2", "id3"]]
+
+
+def test_a_batch_that_cannot_be_encoded_is_rejected_instead_of_retried() -> None:
+    """Zweite Sicherung hinter build_event(): requests scheitert schon beim Kodieren, ein neuer Versuch hilft nie.
+    Als Netzfehler behandelt, bliebe der Batch für immer vorn in der Warteschlange."""
+    client = ZeitarchivClient("127.0.0.1", 9, "token")
+    with pytest.raises(ZeitarchivRejectedError):
+        client.write_batch([{"entity_id": "sensor.kaputt", "value": float("nan")}])

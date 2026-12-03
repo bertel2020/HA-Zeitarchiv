@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import _pkg  # noqa: F401  (registriert die Namespace-Pakete als Seiteneffekt)
+import pytest
 from custom_components.zeitarchiv.events import build_event, is_text_state, text_allowed
 
 
@@ -207,3 +208,10 @@ def test_text_allowed_for_climate_even_when_selected_via_label() -> None:
     assert not text_allowed("sensor.version", False, True)
     assert text_allowed("sensor.version", True, True)
     assert not text_allowed("climate.hm_wz", True, False)
+
+
+@pytest.mark.parametrize("state", ["nan", "NaN", "inf", "-Infinity", "1e999"])
+@pytest.mark.parametrize("allow_text", [False, True])
+def test_non_finite_numbers_are_dropped(state: str, allow_text: bool) -> None:
+    """JSON kennt kein NaN/Infinity: ein solcher Wert ließe sich nie senden und hielte alle folgenden fest."""
+    assert build_event("sensor.kaputt", "sensor", state, None, None, 1.0, allow_text=allow_text) is None
