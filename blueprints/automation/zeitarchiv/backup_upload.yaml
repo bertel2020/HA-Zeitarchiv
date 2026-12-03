@@ -35,10 +35,15 @@ trigger:
   - trigger: state
     entity_id: !input backup_sensor
 
+# Nur ein Backup, das nach dem letzten Lauf dieser Automation fertig wurde: Der Sensor meldet sich auch, wenn sich
+# nur ein Attribut ändert oder die App nach einem Ausfall denselben Zeitpunkt wieder liefert.
 condition:
   - condition: template
     value_template: >
-      {{ trigger.to_state.state not in ['unknown', 'unavailable', 'none'] }}
+      {% set neu = trigger.to_state.state %}
+      {% set letzter_lauf = this.attributes.get('last_triggered') %}
+      {{ neu not in ['unknown', 'unavailable', 'none']
+         and (letzter_lauf is none or as_datetime(neu) > as_datetime(letzter_lauf)) }}
 
-action:
-  - action: !input upload_action
+# Die Auswahl "Aktion" liefert schon eine Liste von Aktionen.
+action: !input upload_action

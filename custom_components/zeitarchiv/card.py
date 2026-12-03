@@ -288,7 +288,8 @@ async def _fetch(
     notices = runtime.notices_coordinator.data
     # Ohne Antwort der App (gerade gestartet) bleibt die Fähigkeit unbekannt;
     # dann entscheidet die Antwort selbst.
-    if notices and capability not in capabilities_from(notices):
+    # Dasselbe im Demo-Modus: dort kennt der Coordinator die App nicht ("unauthenticated").
+    if notices and not notices.get("unauthenticated") and capability not in capabilities_from(notices):
         connection.send_error(msg["id"], ERROR_APP_OUTDATED, "Die Zeitarchiv-App ist zu alt für die Karte")
         return
     key = (entry.entry_id, *key)

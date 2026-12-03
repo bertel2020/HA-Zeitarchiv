@@ -11,10 +11,16 @@
 - **Auswahl-Assistent**
   - In den Optionen gespeicherte Einstellungen werden nicht mehr überschrieben, während ein Auftrag läuft
   - Netzbezug und Einspeisung aus dem Energie-Dashboard werden wieder erkannt
+  - „Entfernen“ meldet keinen Erfolg mehr, wenn die Entität über einen anderen Weg erfasst bleibt
 - **Verbindung**: Nach einem nur kurz abgelehnten Token blieben Meldungen, Health-Entitäten und Assistent bis zum Neuladen stehen
 - **Karte**
   - Tabellen verloren seit 1.9.0 einen Teil ihrer Gestaltung: Das Info-Zeichen im Spaltenkopf stand als normales „i“ da, Werte waren linksbündig und die Einheit klebte an der Zahl
   - Auf Home Assistant vor 2026.9 verhinderte die Karte den Start der ganzen Integration; jetzt fehlt dort nur die Karte
+  - Im Demo-Modus meldet die Karte nicht mehr, die App sei zu alt
+  - Editor: Ein Ladefehler bleibt nicht mehr stehen, beim Wechsel der Quelle wird neu geladen
+- **Blueprint „Backup hochladen“** (bitte neu importieren)
+  - Eine Automation daraus ließ sich nicht anlegen, Home Assistant lehnte sie als ungültig ab
+  - Jedes Backup löst die Aktion nur einmal aus
 
 ## 1.10.0 - 2026-12-01
 

@@ -11,10 +11,16 @@
 - **Selection assistant**
   - Settings saved in the options while a job was running are no longer overwritten
   - Grid import and feed-in from the energy dashboard are recognised again
+  - "Remove" no longer reports success when the entity is still captured in another way
 - **Connection**: after a token had been rejected only briefly, notices, health entities and the assistant stayed stopped until a reload
 - **Card**
   - Tables lost part of their styling since 1.9.0: the info symbol in the column header appeared as a plain "i", values were left-aligned and the unit stuck to the number
   - On Home Assistant before 2026.9 the card kept the whole integration from loading; now only the card is missing there
+  - In demo mode the card no longer reports that the app is too old
+  - Editor: a loading error no longer stays on screen, switching the source loads again
+- **Blueprint "backup upload"** (please import it again)
+  - No automation could be created from it, Home Assistant rejected it as invalid
+  - Each backup triggers the action only once
 
 ## 1.10.0 - 2026-12-01
 

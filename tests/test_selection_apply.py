@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
+import pytest
 import _pkg  # noqa: F401
 
 from custom_components.zeitarchiv.filtering import should_archive
@@ -185,7 +186,8 @@ def test_remove_by_ledger_mode_manual_id_unsupported_and_already() -> None:
         options, ledger, ports, NOW,
     )
     results = outcome.acks[0]["results"]
-    assert results["sensor.lab"] == {"result": "ok", "mode": "label"}
+    # Das Zeitarchiv-Label ist weg, über das Label "fremd" aus den Optionen bleibt die Entität aber erfasst.
+    assert results["sensor.lab"] == {"result": "unsupported", "mode": "label"}
     assert ports.registry["sensor.lab"] == {"fremd"}
     assert results["sensor.ids"] == {"result": "ok", "mode": "ids"}
     assert results["sensor.hand"] == {"result": "ok", "mode": "ids"}
@@ -246,3 +248,21 @@ def test_no_jobs_leaves_options_unchanged() -> None:
     ledger = empty_ledger()
     outcome = apply_jobs([], {"entities": ["sensor.a"]}, ledger, FakePorts({}), NOW)
     assert outcome.options_changed is False and outcome.acks == []
+
+
+@pytest.mark.parametrize("mode", ["label", "ids"])
+def test_remove_says_so_when_another_way_still_selects_the_entity(mode: str) -> None:
+    """Der eigene Weg (Label oder ID) wird entfernt; greift daneben ein Muster, bleibt die Entität erfasst und das
+    Ergebnis darf nicht "ok" heißen."""
+    ports = FakePorts({"sensor.a": {"lbl_za"}})
+    ports.label_exists.add("lbl_za")
+    ledger = {**empty_ledger(), "label_id": "lbl_za", "entries": {
+        "sensor.a": {"origin": "assistant", "mode": mode, "topic": None, "added_ts": 1.0, "change_id": "a"},
+    }}
+    options = {"entities": ["sensor.a"] if mode == "ids" else [], "labels": ["lbl_za"] if mode == "label" else [],
+               "entity_patterns": ["sensor.*"]}
+    outcome = apply_jobs([job(action="remove", entity_ids=["sensor.a"])], options, ledger, ports, NOW)
+    assert outcome.acks[0]["results"]["sensor.a"] == {"result": "unsupported", "mode": mode}
+    assert ledger["entries"] == {}
+    assert outcome.options["entities"] == []
+    assert ports.registry["sensor.a"] == (set() if mode == "label" else {"lbl_za"})

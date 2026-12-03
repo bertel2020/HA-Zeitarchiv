@@ -285,6 +285,12 @@ class _Run:
         self.ports.set_entity_labels(entity_id, labels - {label_id})
         return True
 
+    def _removed(self, entity_id: str, mode: str) -> dict[str, Any]:
+        """Der eigene Weg ist entfernt. Greift daneben ein anderer (Muster, Bereich, Gerät, Label), bleibt die
+        Entität erfasst: das lässt sich nur in HA ändern."""
+        result = "unsupported" if self.ports.is_selected(entity_id, self.options) else "ok"
+        return {"result": result, "mode": mode}
+
     def remove(self, entity_id: str) -> dict[str, Any]:
         if not is_entity_id(entity_id):
             return {"result": "not_found", "mode": None}
@@ -297,13 +303,13 @@ class _Run:
             elif entity_id in entities:
                 entities.remove(entity_id)
             del entries[entity_id]
-            return {"result": "ok", "mode": existing["mode"]}
+            return self._removed(entity_id, existing["mode"])
         if entity_id in entities:
             entities.remove(entity_id)
-            return {"result": "ok", "mode": "ids"}
+            return self._removed(entity_id, "ids")
         # Das verwaltete Label, von Hand in HA gesetzt: gehört trotzdem uns.
         if self._drop_label(entity_id):
-            return {"result": "ok", "mode": "label"}
+            return self._removed(entity_id, "label")
         if self.ports.is_selected(entity_id, self.options):
             return {"result": "unsupported", "mode": None}
         return {"result": "already", "mode": None}

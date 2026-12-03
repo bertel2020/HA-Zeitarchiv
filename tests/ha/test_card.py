@@ -725,3 +725,20 @@ async def test_the_number_of_rows_of_the_changes_is_passed_on(
     element_client.get_card_element.assert_called_once_with(
         "energie.veraenderungen", None, True, "komplett", None, None, None, None, None, None, None, None, None, None, 5,
     )
+
+
+async def test_demo_mode_is_not_reported_as_an_outdated_app(
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator, card_client: MagicMock, loaded_entry: MockConfigEntry
+) -> None:
+    """Im Demo-Modus kennt der Coordinator keine Fähigkeiten der App. Dann entscheidet ihre Antwort (hier 401),
+    nicht der Hinweis, die App sei zu alt."""
+    coordinator = loaded_entry.runtime_data.notices_coordinator
+    card_client.get_notices.side_effect = ZeitarchivAuthError("abgelehnt")
+    card_client.test_connection.side_effect = ZeitarchivAuthError("abgelehnt", demo_mode=True)
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    card_client.get_card_items.side_effect = ZeitarchivAuthError("abgelehnt")
+
+    response = await _call(await hass_ws_client(hass), {"type": "zeitarchiv/card/items"})
+
+    assert response["error"]["code"] == "auth_failed"

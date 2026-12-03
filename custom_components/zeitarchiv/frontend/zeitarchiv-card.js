@@ -1160,6 +1160,7 @@ class ZeitarchivCardEditor extends HTMLElement {
     this._entities = null;
     this._source = 'chart';
     this._error = null;
+    this._failed = new Set();
     this._form = null;
   }
 
@@ -1191,6 +1192,7 @@ class ZeitarchivCardEditor extends HTMLElement {
       this._tables = listed.tables || [];
     } catch (err) {
       this._items = [];
+      this._failed.add('items');
       this._error = this._failure(err);
     }
     this._render();
@@ -1202,6 +1204,7 @@ class ZeitarchivCardEditor extends HTMLElement {
     try {
       this._entities = (await this._hass.callWS({type: 'zeitarchiv/card/entities'})).entities || [];
     } catch (err) {
+      this._failed.add('entities');
       this._error = this._failure(err);
     }
     this._render();
@@ -1213,9 +1216,21 @@ class ZeitarchivCardEditor extends HTMLElement {
     try {
       this._elements = (await this._hass.callWS({type: 'zeitarchiv/card/elements'})).elements || [];
     } catch (err) {
+      this._failed.add('elements');
       this._error = this._failure(err);
     }
     this._render();
+  }
+
+  // Beim Wechsel der Quelle gilt eine alte Fehlermeldung nicht mehr, und was nicht geladen werden konnte, wird neu
+  // geholt. Nicht schon beim Zeichnen: bei einer nicht erreichbaren App fragte der Editor sonst ohne Pause.
+  _retryFailed() {
+    const failed = this._failed;
+    this._failed = new Set();
+    this._error = null;
+    if (failed.has('entities')) this._entities = null;
+    if (failed.has('elements')) this._elements = null;
+    if (failed.has('items')) this._load();
   }
 
   // Ob "Stil" (gestapelt, Prozent) bei den gewählten Entitäten etwas bewirkt: mindestens zwei Balken-Serien (Zähler und
@@ -1391,6 +1406,7 @@ class ZeitarchivCardEditor extends HTMLElement {
     delete next.source;
     if (source !== this._source) {
       this._source = source;
+      this._retryFailed();
       delete next.chart_id; delete next.table_id; delete next.entities; delete next.period; delete next.style; delete next.legend;
       delete next.legend_style; delete next.legend_size; delete next.legend_metrics;
       delete next.element; delete next.columns; delete next.vorjahr; delete next.diff; delete next.role; delete next.years; delete next.group; delete next.metric; delete next.band; delete next.side; delete next.offset; delete next.follow_energy_date; delete next.values; delete next.sparkline; delete next.mode; delete next.limit;
