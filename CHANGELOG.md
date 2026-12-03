@@ -2,6 +2,12 @@
 
 > Deutsche Version: [CHANGELOG.de.md](CHANGELOG.de.md)
 
+## Unreleased
+
+### Fixed
+
+- **Card**: tables lost part of their styling since 1.9.0: the info symbol in the column header appeared as a plain "i", values were left-aligned and the unit stuck to the number
+
 ## 1.10.0 - 2026-12-01
 
 ### New

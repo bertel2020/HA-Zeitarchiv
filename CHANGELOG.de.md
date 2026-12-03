@@ -2,6 +2,12 @@
 
 > English version: [CHANGELOG.md](CHANGELOG.md)
 
+## Unreleased
+
+### Behoben
+
+- **Karte**: Tabellen verloren seit 1.9.0 einen Teil ihrer Gestaltung: Das Info-Zeichen im Spaltenkopf stand als normales „i“ da, Werte waren linksbündig und die Einheit klebte an der Zahl
+
 ## 1.10.0 - 2026-12-01
 
 ### Neu
