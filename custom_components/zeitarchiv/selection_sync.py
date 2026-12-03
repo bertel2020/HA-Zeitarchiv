@@ -5,8 +5,12 @@ Ledger-``Store``, echte Registries als ``SelectionPorts``, Abholen der
 Aufträge bei geändertem ``selection_rev`` (und einmal nach dem Start),
 Anwenden in der Reihenfolge des Vertrags:
 
-    Registry (Labels) → Ledger/Snapshot/Verlauf speichern → Ack an die App
-    → zuletzt ``async_update_entry`` (der Reload bricht Hintergrundaufgaben ab)
+    Registry (Labels) → Ledger/Snapshot/Verlauf speichern
+    → ``async_update_entry`` → Ack an die App
+
+Das Ack kommt zuletzt, damit "angewendet" erst gemeldet wird, wenn die
+Optionen geschrieben sind. Bricht der Reload die Aufgabe vorher ab, steht es
+im Ledger (``pending_acks``) und geht nach dem Neuladen hinaus.
 
 Alles hier ist ein Zusatz: Fehler werden geloggt, nie geworfen, und berühren
 weder Queue noch Wasserstand.
@@ -28,10 +32,10 @@ from homeassistant.helpers.storage import Store
 
 from .api import ZeitarchivApiError, ZeitarchivClient, capabilities_from
 from .catalog import CATALOG_DOMAINS
-from .const import CONF_CARD_SHARED_CHARTS, CONF_CARD_SHARED_TABLES, DOMAIN
+from .const import DOMAIN
 from .events import is_text_state
 from .registry_filter import ArchiveFilterMatcher
-from .selection_apply import apply_jobs, pattern_targets, pending_acks
+from .selection_apply import apply_jobs, merge_options, pattern_targets, pending_acks
 from .selection_ledger import (
     LABEL_NAME,
     append_log,
@@ -113,9 +117,6 @@ class HaSelectionPorts:
         }
 
 
-_CARD_KEYS = (CONF_CARD_SHARED_CHARTS, CONF_CARD_SHARED_TABLES)
-
-
 class SelectionManager:
     """Ledger, Verlauf und Auftrags-Abholung einer Zeitarchiv-Verbindung."""
 
@@ -188,8 +189,9 @@ class SelectionManager:
                 self._last_rev = rev
                 return
             ports = HaSelectionPorts(self._hass)
+            base = self._entry.options
             outcome = apply_jobs(
-                raw_jobs, self._entry.options, self.ledger, ports, time.time(),
+                raw_jobs, base, self.ledger, ports, time.time(),
                 on_error=lambda entity_id, err: _LOGGER.warning(
                     "Auswahl-Auftrag: %s konnte nicht geändert werden: %s", entity_id, err
                 ),
@@ -204,20 +206,18 @@ class SelectionManager:
             except Exception:  # noqa: BLE001 — nur das Nachsenden fällt weg
                 _LOGGER.debug("Treffer neuer Muster nicht ermittelt", exc_info=True)
             self._resend_states(list(dict.fromkeys(targets)))
+            if outcome.options_changed:
+                # Löst den Reload aus; der neue Setup-Lauf sendet den Katalog. Auf den jetzigen Stand übertragen
+                # und ohne await dazwischen: Während des Speicherns kann im Options-Flow etwas geändert worden sein.
+                self._hass.config_entries.async_update_entry(
+                    self._entry, options=merge_options(base, outcome.options, self._entry.options)
+                )
             await self._async_flush_acks()
             _LOGGER.debug(
                 "Auswahl-Aufträge angewendet · Ziel=%s · Aufträge=%d · Optionen geändert=%s",
                 self._entry.title, len(outcome.acks), outcome.options_changed,
             )
-            if outcome.options_changed:
-                # Zuletzt: löst den Reload aus; der neue Setup-Lauf sendet den Katalog.
-                # Die Freigabe der Karte gehört nicht zur Auswahl und gilt in ihrem aktuellen Stand:
-                # ein Administrator kann sie während der Awaits oben geändert haben, die Kopie vom Anfang
-                # wäre veraltet und würde seine Änderung zurückdrehen.
-                options = {k: v for k, v in outcome.options.items() if k not in _CARD_KEYS}
-                options.update({k: v for k, v in self._entry.options.items() if k in _CARD_KEYS})
-                self._hass.config_entries.async_update_entry(self._entry, options=options)
-            elif self.on_changed is not None:
+            if not outcome.options_changed and self.on_changed is not None:
                 self.on_changed()
         except ZeitarchivApiError as err:
             _LOGGER.debug("Auswahl-Aufträge nicht abrufbar: %s", err)

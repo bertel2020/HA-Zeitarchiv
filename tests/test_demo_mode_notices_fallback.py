@@ -25,11 +25,13 @@ def test_coordinator_probes_demo_mode_instead_of_failing_on_auth_error() -> None
 
 def test_coordinator_without_demo_signal_still_fails_the_update_or_asks_for_reauth() -> None:
     """Ohne erkanntes Demo-Signal bleibt es bei einem fehlgeschlagenen Abruf (Entities werden "Nicht
-    verfügbar"): UpdateFailed bei Verbindungsfehlern, ConfigEntryAuthFailed bei einem abgelehnten Token, aus dem
-    Home Assistant den Reauth startet. Nur der Demo-Modus-401 bekommt eine Sonderbehandlung."""
+    verfügbar"). Bei einem abgelehnten Token startet der Coordinator den Reauth selbst und bleibt beim normalen
+    UpdateFailed: ConfigEntryAuthFailed beendete das Polling bis zum Neuladen, auch wenn der Token wieder gilt.
+    Nur der Demo-Modus-401 bekommt eine Sonderbehandlung."""
     source = (INTEGRATION_DIR / "coordinator.py").read_text(encoding="utf-8")
     assert "raise UpdateFailed(str(err)) from err" in source
-    assert "raise ConfigEntryAuthFailed(str(err)) from err" in source
+    assert "self.entry.async_start_reauth(self.hass)" in source
+    assert "raise ConfigEntryAuthFailed" not in source
 
 
 def test_binary_sensor_shows_unknown_instead_of_off_when_unauthenticated() -> None:

@@ -47,6 +47,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.importlib import async_import_module
 from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.translation import async_get_cached_translations
@@ -63,7 +64,6 @@ from .const import (
     DOMAIN,
     SIGNAL_TEXT_STATES,
 )
-from .card import async_setup_card
 from .catalog_sync import CatalogSender
 from .coordinator import ZeitarchivNoticesCoordinator
 from .data import ZeitarchivConfigEntry, ZeitarchivRuntimeData
@@ -107,9 +107,11 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Meldet die Lovelace-Karte an (einmal je Home Assistant, nicht je Eintrag).
-    Ein Fehler hier lässt nur die Karte weg, nie den Schreibpfad."""
+    Ein Fehler hier lässt nur die Karte weg, nie den Schreibpfad. Deshalb auch der Import erst hier: card.py
+    braucht probatio, das ältere Home Assistant nicht mitbringen."""
     try:
-        await async_setup_card(hass)
+        card = await async_import_module(hass, f"{__name__}.card")
+        await card.async_setup_card(hass)
     except Exception:  # noqa: BLE001
         _LOGGER.warning("Zeitarchiv-Karte nicht verfügbar", exc_info=True)
     return True

@@ -165,6 +165,21 @@ def _copy_options(options: Mapping[str, Any]) -> dict[str, Any]:
     return copied
 
 
+def merge_options(
+    base: Mapping[str, Any], changed: Mapping[str, Any], current: Mapping[str, Any]
+) -> dict[str, Any]:
+    """Überträgt die Änderung eines Durchgangs (``base`` → ``changed``) auf die
+    jetzt gespeicherten Optionen. Was inzwischen anderswo geändert wurde (im
+    Options-Flow: Ausschlüsse, Nachkommastellen, Karten-Freigabe), bleibt."""
+    merged = dict(current)
+    for key in FILTER_KEYS:
+        before, after = list(base.get(key) or ()), list(changed.get(key) or ())
+        value = [item for item in current.get(key) or () if item in after or item not in before]
+        value.extend(item for item in after if item not in before and item not in value)
+        merged[key] = value
+    return merged
+
+
 def is_pattern_excluded(entity_id: str, options: Mapping[str, Any]) -> bool:
     return matches_entity_pattern(entity_id, list(options.get(CONF_EXCLUDE_ENTITY_PATTERNS) or ()))
 

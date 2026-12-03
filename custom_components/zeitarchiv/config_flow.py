@@ -542,6 +542,8 @@ class ZeitarchivOptionsFlow(config_entries.OptionsFlow):
         errors: dict[str, str] = {}
         if user_input is not None:
             normalized = _flatten_filter_input(user_input)
+            # Eine geleerte Label-Auswahl lässt das Frontend ganz weg.
+            normalized.setdefault(CONF_LABELS, [])
             try:
                 normalized[CONF_ENTITY_PATTERNS] = normalize_entity_patterns(
                     normalized.get(CONF_ENTITY_PATTERNS, "")
@@ -562,10 +564,12 @@ class ZeitarchivOptionsFlow(config_entries.OptionsFlow):
         defaults = (
             _flatten_filter_input(user_input) if user_input is not None else options
         )
+        # Labels und Muster tragen suggested_value statt default: Geleert fehlen sie in den abgeschickten Daten,
+        # ein default setzte dann den alten Wert wieder ein.
         schema = vol.Schema(
             {
                 vol.Optional(
-                    CONF_LABELS, default=defaults.get(CONF_LABELS, [])
+                    CONF_LABELS, description={"suggested_value": defaults.get(CONF_LABELS, [])}
                 ): selector.LabelSelector(selector.LabelSelectorConfig(multiple=True)),
                 vol.Required(CONF_ADDITIONAL_SELECTION): section(
                     vol.Schema(
@@ -592,9 +596,11 @@ class ZeitarchivOptionsFlow(config_entries.OptionsFlow):
                             ),
                             vol.Optional(
                                 CONF_ENTITY_PATTERNS,
-                                default=_pattern_text(
-                                    defaults.get(CONF_ENTITY_PATTERNS, [])
-                                ),
+                                description={
+                                    "suggested_value": _pattern_text(
+                                        defaults.get(CONF_ENTITY_PATTERNS, [])
+                                    )
+                                },
                             ): selector.TextSelector(
                                 selector.TextSelectorConfig(multiline=True)
                             ),
@@ -615,9 +621,11 @@ class ZeitarchivOptionsFlow(config_entries.OptionsFlow):
                             ),
                             vol.Optional(
                                 CONF_EXCLUDE_ENTITY_PATTERNS,
-                                default=_pattern_text(
-                                    defaults.get(CONF_EXCLUDE_ENTITY_PATTERNS, [])
-                                ),
+                                description={
+                                    "suggested_value": _pattern_text(
+                                        defaults.get(CONF_EXCLUDE_ENTITY_PATTERNS, [])
+                                    )
+                                },
                             ): selector.TextSelector(
                                 selector.TextSelectorConfig(multiline=True)
                             ),

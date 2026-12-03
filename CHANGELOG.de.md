@@ -7,7 +7,14 @@
 ### Behoben
 
 - **Übertragung**: Ein einzelner Wert `nan` oder `inf` hielt die gesamte Übertragung zur App an; solche Werte werden jetzt übergangen
-- **Karte**: Tabellen verloren seit 1.9.0 einen Teil ihrer Gestaltung: Das Info-Zeichen im Spaltenkopf stand als normales „i“ da, Werte waren linksbündig und die Einheit klebte an der Zahl
+- **Optionen**: Entitäts-Muster, Ausschluss-Muster und das letzte Label ließen sich nicht entfernen
+- **Auswahl-Assistent**
+  - In den Optionen gespeicherte Einstellungen werden nicht mehr überschrieben, während ein Auftrag läuft
+  - Netzbezug und Einspeisung aus dem Energie-Dashboard werden wieder erkannt
+- **Verbindung**: Nach einem nur kurz abgelehnten Token blieben Meldungen, Health-Entitäten und Assistent bis zum Neuladen stehen
+- **Karte**
+  - Tabellen verloren seit 1.9.0 einen Teil ihrer Gestaltung: Das Info-Zeichen im Spaltenkopf stand als normales „i“ da, Werte waren linksbündig und die Einheit klebte an der Zahl
+  - Auf Home Assistant vor 2026.9 verhinderte die Karte den Start der ganzen Integration; jetzt fehlt dort nur die Karte
 
 ## 1.10.0 - 2026-12-01
 

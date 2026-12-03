@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from typing import Any
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
 from homeassistant.core import HomeAssistant
@@ -100,3 +100,14 @@ async def test_remove_entry_deletes_watermark(
     await hass.async_block_till_done()
 
     assert key not in hass_storage
+
+
+async def test_a_card_that_cannot_be_imported_leaves_the_write_path_alone(
+    hass: HomeAssistant, mock_client: MagicMock, unload_after_test: MockConfigEntry
+) -> None:
+    """Auf Home Assistant ohne probatio scheitert der Import von card.py. Dann fehlt die Karte, nicht die Integration."""
+    with patch("custom_components.zeitarchiv.async_import_module", side_effect=ImportError("probatio")) as imported:
+        assert await hass.config_entries.async_setup(unload_after_test.entry_id)
+        await hass.async_block_till_done()
+    assert imported.called
+    assert unload_after_test.state is ConfigEntryState.LOADED

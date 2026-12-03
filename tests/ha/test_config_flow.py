@@ -411,6 +411,54 @@ async def test_options_filters_preview_then_save(
     assert loaded_entry.state is ConfigEntryState.LOADED
 
 
+async def test_options_emptied_patterns_and_labels_stay_empty(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """Das Frontend lässt ein geleertes Textfeld und eine geleerte Label-Auswahl beim Absenden weg. Mit einem
+    default im Schema kam dann der alte Wert zurück."""
+    hass.config_entries.async_update_entry(loaded_entry, options={
+        "labels": ["alt"], CONF_ENTITY_PATTERNS: ["sensor.*"], CONF_EXCLUDE_ENTITY_PATTERNS: ["sensor.geheim_*"],
+    })
+    await hass.async_block_till_done()
+    result = await _open_options_step(hass, loaded_entry, "filters")
+    sent = _filter_input()
+    del sent["labels"]
+    del sent["additional_selection"][CONF_ENTITY_PATTERNS]
+    del sent["exclusions"][CONF_EXCLUDE_ENTITY_PATTERNS]
+
+    result = await hass.config_entries.options.async_configure(result["flow_id"], sent)
+    assert result["step_id"] == "filter_preview"
+    await hass.config_entries.options.async_configure(result["flow_id"], {})
+    await hass.async_block_till_done()
+
+    assert loaded_entry.options["labels"] == []
+    assert loaded_entry.options[CONF_ENTITY_PATTERNS] == []
+    assert loaded_entry.options[CONF_EXCLUDE_ENTITY_PATTERNS] == []
+
+
+async def test_options_filters_show_the_saved_values_again(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    hass.config_entries.async_update_entry(
+        loaded_entry, options={"labels": ["alt"], CONF_ENTITY_PATTERNS: ["sensor.a_*", "sensor.b_*"]}
+    )
+    await hass.async_block_till_done()
+    result = await _open_options_step(hass, loaded_entry, "filters")
+
+    def _suggested(schema, name: str):
+        for key, value in schema.items():
+            if key == name:
+                return key.description["suggested_value"]
+            if hasattr(value, "schema") and hasattr(value.schema, "schema"):
+                found = _suggested(value.schema.schema, name)
+                if found is not None:
+                    return found
+        return None
+
+    assert _suggested(result["data_schema"].schema, "labels") == ["alt"]
+    assert _suggested(result["data_schema"].schema, CONF_ENTITY_PATTERNS) == "sensor.a_*\nsensor.b_*"
+
+
 @pytest.mark.parametrize("field", [CONF_ENTITY_PATTERNS, CONF_EXCLUDE_ENTITY_PATTERNS])
 async def test_options_filters_reject_invalid_pattern(
     hass: HomeAssistant, loaded_entry: MockConfigEntry, field: str

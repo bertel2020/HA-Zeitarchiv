@@ -66,6 +66,10 @@ def energy_roles_from_prefs(prefs: Mapping[str, Any] | None) -> dict[str, str]:
             continue
         kind = source.get("type")
         if kind == "grid":
+            # Aktuelles Format: ein Anschluss je Quelle. flow_from/flow_to ist das frühere.
+            put(source.get("stat_energy_from"), "grid_import")
+            put(source.get("stat_energy_to"), "grid_export")
+            put(source.get("stat_rate"), "grid_power")
             for flow in source.get("flow_from") or ():
                 put(flow.get("stat_energy_from"), "grid_import")
                 put(flow.get("stat_rate"), "grid_power")

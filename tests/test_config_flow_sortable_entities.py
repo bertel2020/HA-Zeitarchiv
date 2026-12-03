@@ -31,7 +31,7 @@ def test_include_and_exclude_entity_selectors_are_reorderable() -> None:
 
 def test_labels_are_primary_and_domains_are_removed() -> None:
     source = CONFIG_FLOW.read_text(encoding="utf-8")
-    label_position = source.index("CONF_LABELS, default=")
+    label_position = source.index("CONF_LABELS, description=")
     additional_position = source.index("CONF_ADDITIONAL_SELECTION): section(")
 
     assert label_position < additional_position

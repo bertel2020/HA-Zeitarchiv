@@ -248,3 +248,20 @@ def test_catalog_body_and_size_guard() -> None:
     ids = {row["entity_id"] for row in small["entities"]}
     assert {row["entity_id"] for row in rows if row["selected"] or row["origin"] or row["drifted"] or row["excluded_by"]} <= ids
     assert len(small["entities"]) < len(big["entities"])
+
+
+def test_energy_roles_read_the_unified_grid_format() -> None:
+    """Aktuelles Home Assistant führt Bezug, Einspeisung und Leistung direkt an der Netzquelle (ohne
+    flow_from/flow_to) und migriert alte Einstellungen beim Laden dorthin."""
+    roles = energy_roles_from_prefs({"energy_sources": [
+        {"type": "grid", "stat_energy_from": "sensor.netz_bezug", "stat_energy_to": "sensor.netz_einspeisung",
+         "stat_rate": "sensor.netz_leistung"},
+        {"type": "grid", "stat_energy_from": None, "stat_energy_to": None,
+         "power_config": {"stat_rate": "sensor.netz_leistung_2"}},
+    ]})
+    assert roles == {
+        "sensor.netz_bezug": "grid_import",
+        "sensor.netz_einspeisung": "grid_export",
+        "sensor.netz_leistung": "grid_power",
+        "sensor.netz_leistung_2": "grid_power",
+    }

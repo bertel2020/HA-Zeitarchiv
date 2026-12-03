@@ -2,18 +2,21 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from unittest.mock import MagicMock
 
+from homeassistant.config_entries import SOURCE_REAUTH
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.entity_component import async_update_entity
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
 from custom_components.zeitarchiv import repairs
 from custom_components.zeitarchiv.api import ZeitarchivApiError, ZeitarchivAuthError
 from custom_components.zeitarchiv.const import DOMAIN
+from custom_components.zeitarchiv.coordinator import NOTICES_SCAN_INTERVAL
 
 from .conftest import NOTICES, wait_for_events
 
@@ -231,3 +234,25 @@ async def test_diagnostic_sensors_follow_the_queue_writer(
         STATE_UNKNOWN,
         STATE_UNAVAILABLE,
     )
+
+
+async def test_polling_goes_on_after_a_rejected_token_and_recovers(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, mock_client: MagicMock, freezer
+) -> None:
+    """Ein einzelnes 401 (App startet gerade neu, Token wird wiederhergestellt) darf den Abruf nicht bis zum
+    Neuladen anhalten. Gilt der Token wieder, verschwindet auch die Aufforderung zur Reauth."""
+    coordinator = loaded_entry.runtime_data.notices_coordinator
+    mock_client.get_notices.side_effect = ZeitarchivAuthError("abgelehnt")
+    mock_client.test_connection.side_effect = ZeitarchivApiError("startet gerade")
+    await _refresh(hass, loaded_entry)
+    assert not coordinator.last_update_success
+    assert len(list(loaded_entry.async_get_active_flows(hass, {SOURCE_REAUTH}))) == 1
+
+    mock_client.get_notices.side_effect = None
+    mock_client.test_connection.side_effect = None
+    freezer.tick(NOTICES_SCAN_INTERVAL + timedelta(seconds=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+    assert coordinator.last_update_success
+    assert not list(loaded_entry.async_get_active_flows(hass, {SOURCE_REAUTH}))

@@ -13,9 +13,8 @@ from __future__ import annotations
 import logging
 from datetime import timedelta
 
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import ZeitarchivApiError, ZeitarchivAuthError, ZeitarchivClient
@@ -37,6 +36,8 @@ class ZeitarchivNoticesCoordinator(DataUpdateCoordinator[dict]):
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, client: ZeitarchivClient) -> None:
         self.client = client
         self.entry = entry
+        # Ob dieser Coordinator zuletzt wegen eines abgelehnten Tokens um Reauth gebeten hat.
+        self._token_rejected = False
         super().__init__(
             hass,
             _LOGGER,
@@ -46,7 +47,7 @@ class ZeitarchivNoticesCoordinator(DataUpdateCoordinator[dict]):
 
     async def _async_update_data(self) -> dict:
         try:
-            return await self.hass.async_add_executor_job(self.client.get_notices)
+            data = await self.hass.async_add_executor_job(self.client.get_notices)
         except ZeitarchivAuthError as err:
             # /api/notices verlangt denselben Token wie /api/write und wird im
             # Demo-Modus ebenso abgelehnt (die App nutzt dort ein eigenes
@@ -66,13 +67,24 @@ class ZeitarchivNoticesCoordinator(DataUpdateCoordinator[dict]):
                     "demo_mode": True,
                     "unauthenticated": True,
                 }
-            # Ein abgelehnter Token ist kein vorübergehender Fehler: Home Assistant startet daraus den Reauth.
-            # Sonst käme der Hinweis nur vom Queue-Writer, und der meldet sich erst, wenn ein Batch scheitert —
-            # bei engen Filtern (selten Änderungen) kann das lange dauern, die Health-Entitäten wären so lange
-            # nur "nicht verfügbar".
-            raise ConfigEntryAuthFailed(str(err)) from err
+            # Reauth selbst anstoßen: Vom Queue-Writer käme der Hinweis erst, wenn ein Batch scheitert, bei engen
+            # Filtern also womöglich lange nicht. Bewusst UpdateFailed statt ConfigEntryAuthFailed: Letzteres
+            # beendet das Polling bis zum Neuladen, auch wenn der Token kurz darauf wieder gilt (App startet
+            # gerade neu, Token wiederhergestellt).
+            self._token_rejected = True
+            self.entry.async_start_reauth(self.hass)
+            raise UpdateFailed(str(err)) from err
         except ZeitarchivApiError as err:
             raise UpdateFailed(str(err)) from err
+        if self._token_rejected:
+            self._token_rejected = False
+            self._abort_reauth()
+        return data
+
+    def _abort_reauth(self) -> None:
+        """Der Token gilt wieder: Die offene Aufforderung zur Reauth ist überholt."""
+        for flow in list(self.entry.async_get_active_flows(self.hass, {SOURCE_REAUTH})):
+            self.hass.config_entries.flow.async_abort(flow["flow_id"])
 
     def _probe_demo_mode(self) -> bool | None:
         """Wie queue_writer.py._probe_demo_mode(): derselbe, gerade

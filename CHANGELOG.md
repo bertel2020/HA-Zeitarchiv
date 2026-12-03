@@ -7,7 +7,14 @@
 ### Fixed
 
 - **Transfer**: a single value `nan` or `inf` stopped all transfers to the app; such values are now skipped
-- **Card**: tables lost part of their styling since 1.9.0: the info symbol in the column header appeared as a plain "i", values were left-aligned and the unit stuck to the number
+- **Options**: entity patterns, excluded patterns and the last label could not be removed
+- **Selection assistant**
+  - Settings saved in the options while a job was running are no longer overwritten
+  - Grid import and feed-in from the energy dashboard are recognised again
+- **Connection**: after a token had been rejected only briefly, notices, health entities and the assistant stayed stopped until a reload
+- **Card**
+  - Tables lost part of their styling since 1.9.0: the info symbol in the column header appeared as a plain "i", values were left-aligned and the unit stuck to the number
+  - On Home Assistant before 2026.9 the card kept the whole integration from loading; now only the card is missing there
 
 ## 1.10.0 - 2026-12-01
 
