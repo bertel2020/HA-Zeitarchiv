@@ -527,7 +527,7 @@ features:
     show_change: true
 ```
 
-Like the card with entities directly, visible to administrators only.
+The sparkline is visible to all users, not only to administrators.
 
 ## Known limitations
 

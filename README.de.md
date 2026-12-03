@@ -551,8 +551,6 @@ features:
 
 Die Sparkline ist für alle Benutzer sichtbar, nicht nur für Administratoren.
 
-Wie die Karte mit Entitäten direkt nur für Administratoren sichtbar.
-
 ## Bekannte Grenzen
 
 - Nichtnumerische Textsensoren werden nicht archiviert; ausgewählte werden
