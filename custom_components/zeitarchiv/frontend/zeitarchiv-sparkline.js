@@ -2,7 +2,7 @@
 //
 // Eine "Karten-Funktion" (card feature): In der Kachelkarte über „Funktion hinzufügen“ wählbar.
 // Sie nimmt die Entität der Kachel (context.entity_id), holt über Home Assistant (WebSocket
-// zeitarchiv/card/spark, nur für Administratoren) eine kurze Reihe aus dem Zeitarchiv und
+// zeitarchiv/card/spark, für alle Benutzer) eine kurze Reihe aus dem Zeitarchiv und
 // zeichnet sie als SVG, ohne ECharts. Die Entität muss im Zeitarchiv archiviert sein.
 
 const TEXTS = {

@@ -1,8 +1,9 @@
 // Zeitarchiv-Karte für Lovelace: ein gespeichertes Chart aus dem Zeitarchiv.
 //
-// Die Karte spricht nur mit Home Assistant (zwei WebSocket-Befehle der
-// Integration, nur für Administratoren), nie mit der App. Gezeichnet wird mit
-// dem Code der Dashboard-Kacheln der App (chart-tile-render.js, unverändert
+// Die Karte spricht nur mit Home Assistant (WebSocket-Befehle der Integration,
+// card.py), nie mit der App. Wer was sieht, regelt card.py: Administratoren
+// alles, andere Benutzer nur freigegebene Charts und Tabellen. Gezeichnet wird
+// mit dem Code der Dashboard-Kacheln der App (chart-tile-render.js, unverändert
 // kopiert) und Apache ECharts.
 //
 // Dieser Code läuft in einer Hülle: er schreibt keine Globals in das Fenster
