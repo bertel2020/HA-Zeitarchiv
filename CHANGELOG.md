@@ -6,7 +6,9 @@
 
 ### Fixed
 
-- **Transfer**: a single value `nan` or `inf` stopped all transfers to the app; such values are now skipped
+- **Transfer**
+  - A single value `nan` or `inf` stopped all transfers to the app; such values are now skipped
+  - If the app did not respond while Home Assistant was shutting down, the values still waiting could be lost
 - **Options**: entity patterns, excluded patterns and the last label could not be removed
 - **Selection assistant**
   - Settings saved in the options while a job was running are no longer overwritten

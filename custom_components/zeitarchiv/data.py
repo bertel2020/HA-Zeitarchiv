@@ -40,7 +40,7 @@ class ZeitarchivRuntimeData:
     # Zustand nach (selection_sync.py).
     enqueue_state: Callable[[State], bool] | None = None
     # Beendet den Queue-Writer und sichert, was noch nicht gesendet wurde (siehe __init__.py). Liefert False, wenn
-    # der Worker nicht rechtzeitig endet. Dieselbe Funktion beim Entladen und beim Stopp von Home Assistant.
+    # der Worker nicht rechtzeitig endet (gesichert wird auch dann). Dieselbe Funktion beim Entladen und beim Stopp von Home Assistant.
     stop_writer: Callable[[], Awaitable[bool]] | None = None
 
 

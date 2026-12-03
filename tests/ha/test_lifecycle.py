@@ -76,6 +76,36 @@ async def test_shutting_down_home_assistant_saves_what_was_not_sent(
     assert saved[0]["value"] == 21.5
 
 
+async def test_shutting_down_with_a_hanging_request_still_saves_the_buffer(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    mock_client: MagicMock,
+    unload_after_test: MockConfigEntry,
+) -> None:
+    """Antwortet die App nicht, läuft die Anfrage so lange wie das Zeitbudget beim Herunterfahren. Früher wurde dann
+    gar nichts gesichert."""
+    release = threading.Event()
+
+    def hang(_events: list[dict]) -> None:
+        release.wait(5)
+        raise RuntimeError("Zeitüberschreitung")
+
+    mock_client.write_batch.side_effect = hang
+    hass.states.async_set(SELECTED, "21.5")
+    await _setup(hass, unload_after_test)
+    await _wait_for_attempt(mock_client)
+    writer = unload_after_test.runtime_data.queue_writer
+    stop = writer.stop
+
+    with patch.object(writer, "stop", lambda _timeout=15.0: stop(0.1, 0.02)):
+        hass.bus.async_fire(EVENT_HOMEASSISTANT_STOP)
+        await hass.async_block_till_done()
+    saved = hass_storage.get(_pending_key(unload_after_test), {}).get("data", [])
+    release.set()
+
+    assert [event["entity_id"] for event in saved] == [SELECTED]
+
+
 async def test_a_reload_resends_what_the_app_never_confirmed(
     hass: HomeAssistant,
     hass_storage: dict[str, Any],

@@ -86,6 +86,8 @@ class ZeitarchivQueueWriter:
         # Der Batch, den der Worker gerade sammelt oder sendet. Als Attribut statt als lokale Variable von _run(),
         # damit drain_pending() nach einem Abbruch sieht, was noch nicht bestätigt ist.
         self._batch: list[dict[str, Any]] = []
+        # Von drain_pending() aus der Queue geholt, während der Worker noch in einer Anfrage stand.
+        self._held: list[dict[str, Any]] = []
         self._thread: threading.Thread | None = None
         self._shutdown_event = threading.Event()
         self._abort_event = threading.Event()
@@ -145,22 +147,30 @@ class ZeitarchivQueueWriter:
         return not self._thread.is_alive()
 
     def drain_pending(self) -> list[dict[str, Any]]:
-        """Holt alle Events heraus, die weder bestätigt noch verworfen wurden (offener Batch, dann Queue).
+        """Liefert alle Events, die weder bestätigt noch verworfen wurden (offener Batch, dann Queue).
 
         Für den Aufrufer, der sie beim Beenden sichern will, damit ein Neustart von Home Assistant oder ein
-        Neuladen des Eintrags sie nicht verliert. Nur nach stop(): Solange der Worker noch läuft, gehören ihm
-        die Daten, und die Liste bleibt leer."""
-        if self._thread is not None and self._thread.is_alive():
+        Neuladen des Eintrags sie nicht verliert. Nur nach stop(): Solange der Worker normal läuft, gehören ihm
+        die Daten, und die Liste bleibt leer.
+
+        Hat stop() ihn nicht rechtzeitig beendet (eine Anfrage hängt), kommt trotzdem alles zurück, auch der
+        offene Batch. Nimmt die App ihn doch noch an, schadet das zweite Senden nicht: sie dedupliziert über
+        die event_id. Die Events bleiben dann hier, bis der Worker beendet ist, damit ein weiterer Aufruf nicht
+        weniger liefert."""
+        alive = self._thread is not None and self._thread.is_alive()
+        if alive and not self._abort_event.is_set():
             return []
-        pending = self._batch
-        self._batch = []
         while True:
             try:
                 item = self._queue.get_nowait()
             except queue.Empty:
                 break
             if item is not _STOP:
-                pending.append(item)
+                self._held.append(item)
+        pending = [*self._batch, *self._held]
+        if not alive:
+            self._batch = []
+            self._held = []
         return pending
 
     def enqueue(self, event: dict[str, Any]) -> None:

@@ -232,10 +232,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
     await _async_restore_pending(entry, pending_store, queue_writer)
 
     async def _stop_writer(timeout: float = 15.0) -> bool:
-        """Beendet den Worker und sichert, was noch nicht gesendet ist. Mehrfach aufrufbar."""
+        """Beendet den Worker und sichert, was noch nicht gesendet ist. Mehrfach aufrufbar.
+
+        Gesichert wird auch, wenn der Worker nicht rechtzeitig endet: Eine hängende Anfrage dauert so lange wie
+        das Zeitbudget beim Herunterfahren, und mit dem Prozess ginge sonst der ganze Puffer verloren."""
         stopped = await hass.async_add_executor_job(queue_writer.stop, timeout)
-        if not stopped:
-            return False
         pending = queue_writer.drain_pending()
         if pending:
             await pending_store.async_save(pending)
@@ -244,7 +245,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
                 len(pending),
                 entry.title,
             )
-        return True
+        return stopped
 
     async def _async_ha_stopping(_event: Event) -> None:
         # Beim Herunterfahren entlädt Home Assistant die Einträge nicht: async_unload_entry läuft nie, und der

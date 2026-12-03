@@ -6,7 +6,9 @@
 
 ### Behoben
 
-- **Übertragung**: Ein einzelner Wert `nan` oder `inf` hielt die gesamte Übertragung zur App an; solche Werte werden jetzt übergangen
+- **Übertragung**
+  - Ein einzelner Wert `nan` oder `inf` hielt die gesamte Übertragung zur App an; solche Werte werden jetzt übergangen
+  - Antwortete die App beim Herunterfahren von Home Assistant nicht, konnten die noch wartenden Werte verloren gehen
 - **Optionen**: Entitäts-Muster, Ausschluss-Muster und das letzte Label ließen sich nicht entfernen
 - **Auswahl-Assistent**
   - In den Optionen gespeicherte Einstellungen werden nicht mehr überschrieben, während ein Auftrag läuft

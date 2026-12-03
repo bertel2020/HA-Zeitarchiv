@@ -537,3 +537,43 @@ def test_a_batch_that_cannot_be_encoded_is_rejected_instead_of_retried() -> None
     client = ZeitarchivClient("127.0.0.1", 9, "token")
     with pytest.raises(ZeitarchivRejectedError):
         client.write_batch([{"entity_id": "sensor.kaputt", "value": float("nan")}])
+
+
+class HangingClient:
+    """Eine App, die nicht antwortet: write_batch() steht, bis der Test es freigibt, und endet dann wie gewünscht."""
+
+    def __init__(self, succeed: bool) -> None:
+        self.started = threading.Event()
+        self.release = threading.Event()
+        self._succeed = succeed
+
+    def write_batch(self, events: list[dict]) -> None:
+        self.started.set()
+        self.release.wait(5)
+        if not self._succeed:
+            raise RuntimeError("Zeitüberschreitung")
+
+
+@pytest.mark.parametrize("succeed", [False, True])
+def test_a_hanging_request_at_stop_loses_nothing(succeed: bool) -> None:
+    """Endet der Worker nicht rechtzeitig (hängende Anfrage), muss der Aufrufer trotzdem alles sichern können:
+    mit dem Prozess ginge es sonst verloren."""
+    client = HangingClient(succeed)
+    writer = ZeitarchivQueueWriter(client, batch_size=2, batch_timeout=0.01, retry_delays=(0.0,))
+    writer.start()
+    writer.enqueue({"n": 0})
+    writer.enqueue({"n": 1})
+    assert client.started.wait(2)
+    for n in range(2, 5):
+        writer.enqueue({"n": n})
+
+    assert writer.stop(timeout=0.1, drain_timeout=0.02) is False
+    assert [event["n"] for event in writer.drain_pending()] == [0, 1, 2, 3, 4]
+    # Ein zweiter Aufruf (Stopp von Home Assistant nach gescheitertem Entladen) darf nicht weniger liefern.
+    assert [event["n"] for event in writer.drain_pending()] == [0, 1, 2, 3, 4]
+
+    client.release.set()
+    assert writer.stop(timeout=2) is True
+    # Wurde der offene Batch noch angenommen, fehlt nur er.
+    assert [event["n"] for event in writer.drain_pending()] == ([2, 3, 4] if succeed else [0, 1, 2, 3, 4])
+    assert writer.drain_pending() == []
