@@ -658,7 +658,8 @@ window.TableCompute = (() => {
   // eigenes Datum identifiziert den Zeitraum bereits eindeutig, "im
   // laufenden Tag" wäre nur Rauschen.
   const CURRENT_PERIOD_PHRASE = {
-    week: t('in der laufenden Kalenderwoche'), month: t('im laufenden Monat'), year: t('im laufenden Jahr'),
+    week: t('in der laufenden Kalenderwoche'), month: t('im laufenden Monat'),
+    quarter: t('im laufenden Quartal'), year: t('im laufenden Jahr'),
   };
 
   // Erklärender Hinweis für eine Spalte, deren Wert (noch) nicht den ganzen

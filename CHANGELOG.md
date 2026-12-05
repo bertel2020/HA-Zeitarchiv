@@ -2,6 +2,12 @@
 
 > Deutsche Version: [CHANGELOG.de.md](CHANGELOG.de.md)
 
+## Unreleased
+
+### New
+
+- **Lovelace card**: tables with the new period type "Quarter" (Zeitarchiv app with quarter support) show the note "in the current quarter"
+
 ## 1.10.1 - 2026-12-03
 
 ### Fixed
