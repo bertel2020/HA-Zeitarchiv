@@ -93,6 +93,29 @@ table.dt th:hover .table-column-resize-handle::after {opacity:1;}
   letter-spacing:.035em;text-transform:uppercase;white-space:nowrap;}
 .dtile-mini-table .tbl-separator-label {font-size:calc(9.5px * var(--font-scale, 1));}
 tr.tbl-bold.tbl-separator-row .tbl-separator-label {font-weight:700;color:var(--ink);}
+.tbl-style-transposed .tbl-t-section {border-left:2px solid var(--border-strong);}
+.tbl-style-transposed .tbl-t-gap {padding-left:20px;}
+.tbl-style-transposed .tbl-t-bold {font-weight:700;color:var(--ink);}
+.tbl-style-transposed th.tbl-t-accent, .tbl-style-transposed td.tbl-t-accent {background:color-mix(in srgb, var(--accent-line) 7%, var(--surface)) !important;
+  border-left:2px solid var(--accent-line);font-weight:700;}
+.tbl-style-transposed tr.tbl-t-midrow td {text-align:left !important;padding-top:8px;background:transparent !important;color:var(--accent-bar);
+  font-size:calc(11px * var(--font-scale, 1));font-weight:600;letter-spacing:.035em;text-transform:uppercase;
+  border-bottom:1px solid var(--border);}
+.dtile-mini-table.tbl-style-transposed tr.tbl-t-midrow td {font-size:calc(9.5px * var(--font-scale, 1));}
+.tbl-style-transposed tr.tbl-t-sumrow td {font-weight:600;border-bottom:2px solid var(--border-strong);}
+.tbl-style-transposed tr.tbl-t-sumrow.tbl-t-sumrow-bottom td {border-bottom:0;border-top:2px solid var(--border-strong);}
+.tbl-style-transposed tbody .tbl-period-hint {border-color:var(--ink-faint);color:var(--ink-faint);}
+.tbl-style-transposed td.tbl-label-col {white-space:nowrap;}
+.tbl-style-transposed thead .tbl-t-letter {display:flex;width:fit-content;margin:0 0 3px auto;}
+.tbl-style-transposed.tbl-style-header-align-left thead .tbl-t-letter {margin-left:0;}
+.tbl-style-transposed.tbl-style-header-align-center thead .tbl-t-letter {margin-left:auto;margin-right:auto;}
+.tbl-style-transposed thead th a {display:inline;color:inherit;text-decoration:none;}
+.tbl-style-transposed thead th a:hover {color:var(--accent-line);text-decoration:underline;}
+.tbl-t-letter {display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;margin-right:6px;
+  border-radius:5px;background:var(--accent-line-soft);color:var(--accent-line);
+  font-family:var(--font-mono, monospace);font-size:calc(10.5px * var(--font-scale, 1));font-weight:600;vertical-align:middle;}
+.tbl-t-number {display:inline-block;min-width:20px;margin-right:4px;color:var(--ink-faint);
+  font-family:var(--font-mono, monospace);font-size:calc(10.5px * var(--font-scale, 1));font-weight:400;}
 @media (max-width:640px) {
 .tbl-wrap:has(table.dt-cards) {overflow-x:visible;background-image:none;border:0;border-radius:0;background-color:transparent;box-shadow:none;}
 .tbl-wrap:has(table.dt-cards) .table-resize-actions {display:none;}

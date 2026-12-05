@@ -812,6 +812,7 @@ window.TableCompute = (() => {
     if (style.header_align && style.header_align !== 'right') classes.push(`tbl-style-header-align-${style.header_align}`);
     if (style.value_align && style.value_align !== 'right') classes.push(`tbl-style-value-align-${style.value_align}`);
     if (style.equal_value_cols) classes.push('tbl-style-equal-cols');
+    if (style.transpose) classes.push('tbl-style-transposed');
     return classes.join(' ');
   }
 

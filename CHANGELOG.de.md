@@ -7,6 +7,7 @@
 ### Neu
 
 - **Lovelace-Karte**: Tabellen mit dem neuen Zeitraum-Typ „Quartal“ (ab Zeitarchiv-App mit Quartal) werden mit Hinweis „im laufenden Quartal“ angezeigt
+- **Lovelace-Karte**: Tabellen mit „Achsen tauschen“ erscheinen getauscht wie in der App
 
 ## 1.10.1 - 2026-12-03
 

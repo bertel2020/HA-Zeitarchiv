@@ -37,7 +37,10 @@
     };
   }
 
-  function buildHtml({visibleCols, allRows, visibleRowIndexes, visibleRows, style, values, allValues, windowStarts, windowEnds, isCurrent, elapsedSeconds, rowSums, sumOverlapping}) {
+  // Zellen-Bausteine, die die normale und die getauschte Tabelle teilen (ROADMAP 1.86): Abschnitte, Farbskala,
+  // „bei leer ausblenden“ und das HTML einer Wert- bzw. Σ-Zelle. ci/ri sind Indizes der sichtbaren Spalten/Zeilen,
+  // die Abschnitts-Suche läuft wie im Editor über ALLE Zeilen (allRows/allValues).
+  function cellKit({visibleCols, allRows, visibleRowIndexes, visibleRows, style, values, allValues, windowStarts, elapsedSeconds, rowSums}) {
     // Abschnitts-Mitglieder (Entität-/Gruppen-Zeilen zwischen zwei Trennlinien
     // derselben Spalte) — Traversal-Gegenstück zu sectionMemberCells() in
     // table_editor.html, hier index- statt uid-basiert (dieselbe Datenform
@@ -92,6 +95,63 @@
         return !cell || cell.value == null || cell.value === 0;
       });
     }
+    // Eine Wertzelle. widthCss: die gespeicherte Spaltenbreite (nur normal); extraClasses: zusätzliche Klassen
+    // der getauschten Tabelle (fette/hervorgehobene Spalte, Abschnittsbeginn).
+    function valueTd(ci, ri, {widthCss = '', extraClasses = []} = {}) {
+      const col = visibleCols[ci];
+      const row = visibleRows[ri];
+      let cell = values[ci] && values[ci][ri];
+      if (row.percent_of_total) cell = TableCompute.percentOfTotalCell(cell, sectionMemberCells(ci, ri));
+      cell = TableCompute.durationCell(cell, row);
+      const cellClasses = ['tbl-num'];
+      if (cell && cell.error) cellClasses.push('tbl-error');
+      if (TableCompute.isComparisonColumn(col)) cellClasses.push('tbl-comparison-col');
+      cellClasses.push(...extraClasses);
+      const decimals = row.percent_of_total ? '1' : col.decimals;
+      const numberParts = TableCompute.cellNumberParts(cell, decimals, !!style.explicit_missing);
+      const unit = style.show_units === false ? '' : TableCompute.cellUnit(cell);
+      const comparisonIndex = TableCompute.comparisonIndexForBase(visibleCols, ci);
+      const comparisonCell = comparisonIndex >= 0 ? (values[comparisonIndex] && values[comparisonIndex][ri]) : null;
+      const deviation = style.show_deviation && !row.percent_of_total && comparisonIndex >= 0
+        ? TableCompute.deviationText(cell, comparisonCell) : '';
+      // Zusatzhinweis samt Vergleichswert, wenn die Prozentzahl auf
+      // comparisonValue beruht (siehe deviationText()): die Zelle selbst
+      // zeigt weiterhin den vollständigen Zeitraum, nur der Vergleich ist
+      // auf "bisher vergangen" gekappt — ohne Erklärung UND Zahl wirkt das
+      // wie ein Widerspruch zum vollen, daneben angezeigten Wert.
+      const comparisonLabel = comparisonIndex >= 0
+        ? TableCompute.resolveLabel(visibleCols[comparisonIndex].label, windowStarts[comparisonIndex]) : '';
+      const comparisonValueStr = comparisonIndex >= 0
+        ? TableCompute.comparisonValueText(comparisonCell, visibleCols[comparisonIndex].decimals, row) : '';
+      const comparisonTimeStr = comparisonIndex >= 0
+        ? TableCompute.comparisonElapsedTimeText(
+            windowStarts[comparisonIndex], elapsedSeconds[comparisonIndex], visibleCols[comparisonIndex].range_key)
+        : null;
+      const deviationTitle = comparisonIndex < 0 ? '' : comparisonValueStr
+        ? (comparisonTimeStr ? t('Gegenüber {label} bis {time}: {value}',{label: comparisonLabel, time: comparisonTimeStr, value: comparisonValueStr}) : t('Gegenüber {label}: {value}',{label: comparisonLabel, value: comparisonValueStr}))
+        : t('Gegenüber {label}',{label: comparisonLabel});
+      const heatmapCss = (col.heatmap && (row.row_type === 'entity' || row.row_type === 'group'))
+        ? TableCompute.heatmapStyle(values[ci] && values[ci][ri], columnHeatmapRange(ci, ri)) : '';
+      const cellStyleAttr = (widthCss || heatmapCss) ? ` style="${widthCss}${heatmapCss}"` : '';
+      return `<td class="${cellClasses.join(' ')}"${cellStyleAttr}><span class="tbl-cell"><span class="tbl-cell-number"><span class="tbl-number-whole">${escapeHtml(numberParts.whole)}</span><span class="tbl-number-separator">${escapeHtml(numberParts.separator)}</span><span class="tbl-number-fraction">${escapeHtml(numberParts.fraction)}</span></span>${unit ? `<span class="tbl-cell-unit">${escapeHtml(unit)}</span>` : ''}</span>${deviation ? `<span class="tbl-cell-deviation" data-tooltip-fixed="${escapeHtml(deviationTitle)}">${escapeHtml(deviation)}</span>` : ''}</td>`;
+    }
+    // Σ-Zelle einer Zeile (Summe über die Zeiträume, TableCompute.computeRowSums()).
+    function sumTd(row, ri, extraClasses = []) {
+      const cell = TableCompute.durationCell(rowSums[visibleRowIndexes[ri]], row);
+      const numberParts = TableCompute.cellNumberParts(cell, row.percent_of_total ? '1' : (visibleCols[0] ? (visibleCols.find(c => c.in_sum !== false) || visibleCols[0]).decimals : 'auto'), !!style.explicit_missing);
+      const unit = style.show_units === false ? '' : TableCompute.cellUnit(cell);
+      const classes = ['tbl-sum-col', 'tbl-num', ...(cell ? [] : ['tbl-sum-empty']), ...extraClasses];
+      return `<td class="${classes.join(' ')}"><span class="tbl-cell"><span class="tbl-cell-number"><span class="tbl-number-whole">${escapeHtml(numberParts.whole)}</span><span class="tbl-number-separator">${escapeHtml(numberParts.separator)}</span><span class="tbl-number-fraction">${escapeHtml(numberParts.fraction)}</span></span>${unit ? `<span class="tbl-cell-unit">${escapeHtml(unit)}</span>` : ''}</span></td>`;
+    }
+    return {sectionMemberCells, columnHeatmapRange, isRowEmpty, valueTd, sumTd};
+  }
+
+  function buildHtml(args) {
+    // Getauscht (style.transpose, ROADMAP 1.86): eigener Renderer, die normale Tabelle unten bleibt unverändert.
+    if (args.style && args.style.transpose) return buildTransposedHtml(args);
+    const {visibleCols, visibleRows, style, values, windowStarts, windowEnds, isCurrent, sumOverlapping} = args;
+    const kit = cellKit(args);
+    const {sectionMemberCells, isRowEmpty} = kit;
 
     // Manuelle Spaltenbreite (col.width/style.label_col_width, in
     // table_editor.html per Ziehgriff gesetzt). min-width direkt auf th/td
@@ -181,12 +241,7 @@
       const tip = sumOverlapping ? ` data-tooltip-fixed="${escapeHtml(overlapNote)}"` : '';
       return `<th class="tbl-sum-col tbl-sum-head"${tip}>${escapeHtml(sumLabel)}${sumOverlapping ? '<span class="tbl-sum-warn" aria-hidden="true">!</span>' : ''}</th>`;
     };
-    const sumTd = (row, ri) => {
-      const cell = TableCompute.durationCell(rowSums[visibleRowIndexes[ri]], row);
-      const numberParts = TableCompute.cellNumberParts(cell, row.percent_of_total ? '1' : (visibleCols[0] ? (visibleCols.find(c => c.in_sum !== false) || visibleCols[0]).decimals : 'auto'), !!style.explicit_missing);
-      const unit = style.show_units === false ? '' : TableCompute.cellUnit(cell);
-      return `<td class="tbl-sum-col tbl-num${cell ? '' : ' tbl-sum-empty'}"><span class="tbl-cell"><span class="tbl-cell-number"><span class="tbl-number-whole">${escapeHtml(numberParts.whole)}</span><span class="tbl-number-separator">${escapeHtml(numberParts.separator)}</span><span class="tbl-number-fraction">${escapeHtml(numberParts.fraction)}</span></span>${unit ? `<span class="tbl-cell-unit">${escapeHtml(unit)}</span>` : ''}</span></td>`;
-    };
+    const sumTd = (row, ri) => kit.sumTd(row, ri);
 
     const styleClasses = TableCompute.styleClasses(style);
     let html = `<table class="dt compact dtile-mini-table ${styleClasses}"${tableWidthAttr}>${colgroup}<thead>`;
@@ -241,43 +296,110 @@
       dataRowIndex += 1;
       html += `<tr${rowClasses.length ? ` class="${rowClasses.join(' ')}"` : ''}><td${labelWidthAttr}>${escapeHtml(row.label)}</td>${sumLeft ? sumTd(row, ri) : ''}`;
       visibleCols.forEach((col, ci) => {
-        let cell = values[ci] && values[ci][ri];
-        if (row.percent_of_total) cell = TableCompute.percentOfTotalCell(cell, sectionMemberCells(ci, ri));
-        cell = TableCompute.durationCell(cell, row);
-        const cellClasses = ['tbl-num'];
-        if (cell && cell.error) cellClasses.push('tbl-error');
-        if (TableCompute.isComparisonColumn(col)) cellClasses.push('tbl-comparison-col');
-        const decimals = row.percent_of_total ? '1' : col.decimals;
-        const numberParts = TableCompute.cellNumberParts(cell, decimals, !!style.explicit_missing);
-        const unit = style.show_units === false ? '' : TableCompute.cellUnit(cell);
-        const comparisonIndex = TableCompute.comparisonIndexForBase(visibleCols, ci);
-        const comparisonCell = comparisonIndex >= 0 ? (values[comparisonIndex] && values[comparisonIndex][ri]) : null;
-        const deviation = style.show_deviation && !row.percent_of_total && comparisonIndex >= 0
-          ? TableCompute.deviationText(cell, comparisonCell) : '';
-        // Zusatzhinweis samt Vergleichswert, wenn die Prozentzahl auf
-        // comparisonValue beruht (siehe deviationText()): die Zelle selbst
-        // zeigt weiterhin den vollständigen Zeitraum, nur der Vergleich ist
-        // auf "bisher vergangen" gekappt — ohne Erklärung UND Zahl wirkt das
-        // wie ein Widerspruch zum vollen, daneben angezeigten Wert.
-        const comparisonLabel = comparisonIndex >= 0
-          ? TableCompute.resolveLabel(visibleCols[comparisonIndex].label, windowStarts[comparisonIndex]) : '';
-        const comparisonValueStr = comparisonIndex >= 0
-          ? TableCompute.comparisonValueText(comparisonCell, visibleCols[comparisonIndex].decimals, row) : '';
-        const comparisonTimeStr = comparisonIndex >= 0
-          ? TableCompute.comparisonElapsedTimeText(
-              windowStarts[comparisonIndex], elapsedSeconds[comparisonIndex], visibleCols[comparisonIndex].range_key)
-          : null;
-        const deviationTitle = comparisonIndex < 0 ? '' : comparisonValueStr
-          ? (comparisonTimeStr ? t('Gegenüber {label} bis {time}: {value}',{label: comparisonLabel, time: comparisonTimeStr, value: comparisonValueStr}) : t('Gegenüber {label}: {value}',{label: comparisonLabel, value: comparisonValueStr}))
-          : t('Gegenüber {label}',{label: comparisonLabel});
         const widthCss = col.width ? `width:${col.width}px;max-width:${col.width}px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;` : '';
-        const heatmapCss = (col.heatmap && (row.row_type === 'entity' || row.row_type === 'group'))
-          ? TableCompute.heatmapStyle(values[ci] && values[ci][ri], columnHeatmapRange(ci, ri)) : '';
-        const cellStyleAttr = (widthCss || heatmapCss) ? ` style="${widthCss}${heatmapCss}"` : '';
-        html += `<td class="${cellClasses.join(' ')}"${cellStyleAttr}><span class="tbl-cell"><span class="tbl-cell-number"><span class="tbl-number-whole">${escapeHtml(numberParts.whole)}</span><span class="tbl-number-separator">${escapeHtml(numberParts.separator)}</span><span class="tbl-number-fraction">${escapeHtml(numberParts.fraction)}</span></span>${unit ? `<span class="tbl-cell-unit">${escapeHtml(unit)}</span>` : ''}</span>${deviation ? `<span class="tbl-cell-deviation" data-tooltip-fixed="${escapeHtml(deviationTitle)}">${escapeHtml(deviation)}</span>` : ''}</td>`;
+        html += kit.valueTd(ci, ri, {widthCss});
       });
       html += `${sumRight ? sumTd(row, ri) : ''}</tr>`;
     });
+    html += '</tbody></table>';
+    return html;
+  }
+
+  // Getauschte Tabelle (style.transpose, ROADMAP 1.86): Zeiträume als Zeilen, Größen als Spalten. Gerechnet wird
+  // nichts neu — dieselben Werte, Abschnitte und Zellen (cellKit) wie normal, nur anders angeordnet:
+  // * Trennlinie → Abschnittsbeginn (senkrechte Linie), mit Beschriftung zusätzlich Kopf über ihren Spalten;
+  //   eine Leerzeile (hide_line) beginnt den Abschnitt mit Abstand statt Linie.
+  // * Gruppen-Beschriftung der Zeiträume (group_label) → Zwischenzeile über den Zeiträumen der Gruppe.
+  // * Σ-Spalte → Σ-Zeile („Links“ oben, „Rechts“ unten), die Überschneidungs-Warnung an ihrer Beschriftung.
+  // * fette/hervorgehobene Zeile → fette/hervorgehobene Spalte (Zellklassen statt tr-Klasse).
+  // Gespeicherte Spaltenbreiten gelten hier nicht (sie gehören zu den Zeiträumen) und bleiben unangetastet.
+  // args.editor (nur Tabelleneditor): {letters: Buchstabe je Zeile aus allRows, numbers: Nummer je sichtbarem
+  // Zeitraum, linkBase: Adresse der App für Links auf Entitäten}.
+  function buildTransposedHtml(args) {
+    const {visibleCols, visibleRowIndexes, visibleRows, style, windowStarts, windowEnds, isCurrent, sumOverlapping} = args;
+    const editor = args.editor || null;
+    const kit = cellKit(args);
+
+    // Spalten der getauschten Tabelle = sichtbare Datenzeilen, gegliedert in Abschnitte an den Trennlinien.
+    const sections = [];
+    let current = {label: '', line: false, gap: false, items: []};
+    visibleRows.forEach((row, ri) => {
+      if (row.row_type === 'separator') {
+        if (current.items.length) sections.push(current);
+        current = {label: row.show_label && row.label ? row.label.trim() : '', line: !row.hide_line, gap: !!row.hide_line, items: []};
+        return;
+      }
+      if (kit.isRowEmpty(row, ri)) return;
+      current.items.push(ri);
+    });
+    if (current.items.length) sections.push(current);
+    const entries = [];
+    sections.forEach((section, si) => section.items.forEach((ri, ii) => {
+      const classes = [];
+      if (ii === 0 && si > 0) classes.push(section.line ? 'tbl-t-section' : 'tbl-t-gap');
+      const row = visibleRows[ri];
+      if (row.bold) classes.push('tbl-t-bold');
+      if (row.row_type === 'formula' && row.accent) classes.push('tbl-t-accent');
+      entries.push({ri, row, classes});
+    }));
+    const span = entries.length + 1;
+
+    const showRowSum = !!style.show_row_sum;
+    const sumTop = showRowSum && style.row_sum_position !== 'right';
+    const sumBottom = showRowSum && !sumTop;
+    const sumLabel = (style.row_sum_label || '').trim() || 'Σ';
+    const sumRow = () => {
+      const overlapNote = t('Einige Spalten überschneiden sich zeitlich (z. B. Woche und Tag). Ihre Werte zählen in der Summe doppelt.');
+      const tip = sumOverlapping ? ` data-tooltip-fixed="${escapeHtml(overlapNote)}"` : '';
+      let tr = `<tr class="tbl-t-sumrow${sumBottom ? ' tbl-t-sumrow-bottom' : ''}"><td class="tbl-label-col tbl-sum-head"${tip}>${escapeHtml(sumLabel)}${sumOverlapping ? '<span class="tbl-sum-warn" aria-hidden="true">!</span>' : ''}</td>`;
+      entries.forEach(e => { tr += kit.sumTd(e.row, e.ri, e.classes); });
+      return tr + '</tr>';
+    };
+
+    const styleClasses = TableCompute.styleClasses(style);
+    let html = `<table class="dt compact dtile-mini-table ${styleClasses}"><thead>`;
+    if (sections.some(section => section.label)) {
+      html += '<tr class="tbl-header-row tbl-group-header-row"><th class="tbl-label-col">&nbsp;</th>';
+      sections.forEach((section, si) => {
+        const classes = ['tbl-group-header'];
+        if (si > 0) classes.push(section.line ? 'tbl-t-section' : 'tbl-t-gap');
+        html += `<th colspan="${section.items.length}" class="${classes.join(' ')}">${escapeHtml(section.label)}</th>`;
+      });
+      html += '</tr>';
+    }
+    html += '<tr class="tbl-header-row"><th class="tbl-label-col">&nbsp;</th>';
+    entries.forEach(e => {
+      const letter = editor && editor.letters ? editor.letters[visibleRowIndexes[e.ri]] : null;
+      const badge = letter ? `<span class="tbl-t-letter">${escapeHtml(letter)}</span>` : '';
+      const single = e.row.row_type === 'entity' && e.row.entity_ids && e.row.entity_ids.length === 1;
+      const label = editor && editor.linkBase != null && single
+        ? `<a href="${escapeHtml(`${editor.linkBase}/entities/${encodeURIComponent(e.row.entity_ids[0])}`)}">${escapeHtml(e.row.label)}</a>`
+        : escapeHtml(e.row.label);
+      html += `<th${e.classes.length ? ` class="${e.classes.join(' ')}"` : ''}>${badge}${label}</th>`;
+    });
+    html += '</tr></thead><tbody>';
+    if (sumTop) html += sumRow();
+    let dataRowIndex = 0;
+    let previousGroup = '';
+    visibleCols.forEach((col, ci) => {
+      const group = (col.group_label || '').trim();
+      if (group && group !== previousGroup) {
+        html += `<tr class="tbl-t-midrow"><td colspan="${span}">${escapeHtml(group)}</td></tr>`;
+      }
+      previousGroup = group;
+      const periodNote = TableCompute.currentPeriodNote(col, isCurrent[ci], windowEnds[ci]);
+      const periodTooltipAttr = periodNote ? ` data-tooltip-fixed="${escapeHtml(periodNote)}"` : '';
+      const periodHint = periodNote ? '<span class="tbl-period-hint">i</span>' : '';
+      const number = editor && editor.numbers ? `<span class="tbl-t-number">${escapeHtml(String(editor.numbers[ci]))}</span>` : '';
+      const labelClasses = ['tbl-label-col'];
+      if (TableCompute.isComparisonColumn(col)) labelClasses.push('tbl-comparison-col');
+      const rowClass = dataRowIndex % 2 === 1 ? ' class="tbl-zebra-alt"' : '';
+      dataRowIndex += 1;
+      html += `<tr${rowClass}><td class="${labelClasses.join(' ')}"${periodTooltipAttr}>${number}${escapeHtml(TableCompute.resolveLabel(col.label, windowStarts[ci]))}${periodHint}</td>`;
+      entries.forEach(e => { html += kit.valueTd(ci, e.ri, {extraClasses: e.classes}); });
+      html += '</tr>';
+    });
+    if (sumBottom) html += sumRow();
     html += '</tbody></table>';
     return html;
   }
@@ -295,5 +417,5 @@
     }
   }
 
-  window.TableTileRender = {selectVisible, compute, buildHtml, afterInsert};
+  window.TableTileRender = {selectVisible, compute, buildHtml, buildTransposedHtml, afterInsert};
 })();
