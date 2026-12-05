@@ -314,7 +314,9 @@
   // * fette/hervorgehobene Zeile → fette/hervorgehobene Spalte (Zellklassen statt tr-Klasse).
   // Gespeicherte Spaltenbreiten gelten hier nicht (sie gehören zu den Zeiträumen) und bleiben unangetastet.
   // args.editor (nur Tabelleneditor): {letters: Buchstabe je Zeile aus allRows, numbers: Nummer je sichtbarem
-  // Zeitraum, linkBase: Adresse der App für Links auf Entitäten}.
+  // Zeitraum, linkBase: Adresse der App für Links auf Entitäten}. Buchstaben und Nummern stehen nur als
+  // data-t-letter/data-t-number an Kopfzelle bzw. Zeile; der Editor misst sie und zeichnet die grauen Kreise
+  // außerhalb der Tabelle wie in der normalen Ausrichtung (syncTransposedMarks()).
   function buildTransposedHtml(args) {
     const {visibleCols, visibleRowIndexes, visibleRows, style, windowStarts, windowEnds, isCurrent, sumOverlapping} = args;
     const editor = args.editor || null;
@@ -357,7 +359,32 @@
     };
 
     const styleClasses = TableCompute.styleClasses(style);
-    let html = `<table class="dt compact dtile-mini-table ${styleClasses}"><thead>`;
+    // „Spalten gleichmäßig“: dieselbe Rechnung wie equalValueWidth in buildHtml() — alle Größen-Spalten so breit
+    // wie der längste Zelleninhalt, mit festem <colgroup> und Mindestbreite, damit die Tabelle scrollt statt die
+    // Spalten auf 100 % zu quetschen (dann würden Namen und Zahlen abgeschnitten).
+    let layout = '';
+    if (style.equal_value_cols && entries.length) {
+      let longest = 0;
+      // Die Namen stehen im Kopf und dürfen dort umbrechen: von ihnen zählt nur das längste Wort.
+      entries.forEach(e => {
+        String(e.row.label || '').split(/\s+/).forEach(word => { longest = Math.max(longest, word.length); });
+        visibleCols.forEach((col, ci) => {
+          let cell = args.values[ci] && args.values[ci][e.ri];
+          if (e.row.percent_of_total) cell = TableCompute.percentOfTotalCell(cell, kit.sectionMemberCells(ci, e.ri));
+          cell = TableCompute.durationCell(cell, e.row);
+          const parts = TableCompute.cellNumberParts(cell, e.row.percent_of_total ? '1' : col.decimals, !!style.explicit_missing);
+          const unit = style.show_units === false ? '' : TableCompute.cellUnit(cell);
+          longest = Math.max(longest, `${parts.whole}${parts.separator}${parts.fraction}${unit ? ` ${unit}` : ''}`.length);
+        });
+      });
+      const valueWidth = Math.max(70, Math.min(260, longest * 8 + 32));
+      const longestPeriod = visibleCols.reduce((n, col, ci) => Math.max(n, TableCompute.resolveLabel(col.label, windowStarts[ci]).length), 0);
+      const labelWidth = Math.max(120, Math.min(320, longestPeriod * 8 + 44));
+      const total = labelWidth + valueWidth * entries.length;
+      layout = ` style="width:max(100%,${total}px);min-width:${total}px;table-layout:fixed;"><colgroup><col style="width:${labelWidth}px">`
+        + entries.map(() => `<col style="width:${valueWidth}px">`).join('') + '</colgroup';
+    }
+    let html = `<table class="dt compact dtile-mini-table ${styleClasses}"${layout}><thead>`;
     if (sections.some(section => section.label)) {
       html += '<tr class="tbl-header-row tbl-group-header-row"><th class="tbl-label-col">&nbsp;</th>';
       sections.forEach((section, si) => {
@@ -370,12 +397,12 @@
     html += '<tr class="tbl-header-row"><th class="tbl-label-col">&nbsp;</th>';
     entries.forEach(e => {
       const letter = editor && editor.letters ? editor.letters[visibleRowIndexes[e.ri]] : null;
-      const badge = letter ? `<span class="tbl-t-letter">${escapeHtml(letter)}</span>` : '';
       const single = e.row.row_type === 'entity' && e.row.entity_ids && e.row.entity_ids.length === 1;
       const label = editor && editor.linkBase != null && single
         ? `<a href="${escapeHtml(`${editor.linkBase}/entities/${encodeURIComponent(e.row.entity_ids[0])}`)}">${escapeHtml(e.row.label)}</a>`
         : escapeHtml(e.row.label);
-      html += `<th${e.classes.length ? ` class="${e.classes.join(' ')}"` : ''}>${badge}${label}</th>`;
+      const mark = letter ? ` data-t-letter="${escapeHtml(letter)}"` : '';
+      html += `<th${e.classes.length ? ` class="${e.classes.join(' ')}"` : ''}${mark}>${label}</th>`;
     });
     html += '</tr></thead><tbody>';
     if (sumTop) html += sumRow();
@@ -390,12 +417,12 @@
       const periodNote = TableCompute.currentPeriodNote(col, isCurrent[ci], windowEnds[ci]);
       const periodTooltipAttr = periodNote ? ` data-tooltip-fixed="${escapeHtml(periodNote)}"` : '';
       const periodHint = periodNote ? '<span class="tbl-period-hint">i</span>' : '';
-      const number = editor && editor.numbers ? `<span class="tbl-t-number">${escapeHtml(String(editor.numbers[ci]))}</span>` : '';
+      const number = editor && editor.numbers ? ` data-t-number="${escapeHtml(String(editor.numbers[ci]))}"` : '';
       const labelClasses = ['tbl-label-col'];
       if (TableCompute.isComparisonColumn(col)) labelClasses.push('tbl-comparison-col');
-      const rowClass = dataRowIndex % 2 === 1 ? ' class="tbl-zebra-alt"' : '';
+      const rowClass = (dataRowIndex % 2 === 1 ? ' class="tbl-zebra-alt"' : '') + number;
       dataRowIndex += 1;
-      html += `<tr${rowClass}><td class="${labelClasses.join(' ')}"${periodTooltipAttr}>${number}${escapeHtml(TableCompute.resolveLabel(col.label, windowStarts[ci]))}${periodHint}</td>`;
+      html += `<tr${rowClass}><td class="${labelClasses.join(' ')}"${periodTooltipAttr}>${escapeHtml(TableCompute.resolveLabel(col.label, windowStarts[ci]))}${periodHint}</td>`;
       entries.forEach(e => { html += kit.valueTd(ci, e.ri, {extraClasses: e.classes}); });
       html += '</tr>';
     });
