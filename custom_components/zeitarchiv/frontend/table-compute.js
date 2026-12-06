@@ -100,23 +100,29 @@ window.TableCompute = (() => {
     return cell && !cell.error && cell.value != null && !cell.durationText && !cell.seconds ? (cell.unit || '') : '';
   }
 
-  // row.display_format "duration": Stunden als "TT hh:mm" (volle Minuten,
-  // abgeschnitten). Rein Anzeige — Zellwerte und Summen bleiben in Stunden.
-  function durationText(hours) {
+  // row.display_format "duration": Stunden als "TT hh:mm", "duration_hm":
+  // als "hh:mm" ohne Tage (Stunden laufen über 24 weiter). Volle Minuten,
+  // abgeschnitten. Rein Anzeige — Zellwerte und Summen bleiben in Stunden.
+  function durationText(hours, withDays = true) {
     let minutes = Math.floor(hours * 60 + 1e-6);
+    const pad = n => String(n).padStart(2, '0');
+    if (!withDays) return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
     const days = Math.floor(minutes / 1440);
     minutes -= days * 1440;
-    const pad = n => String(n).padStart(2, '0');
     return `${pad(days)} ${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
+  }
+
+  function isDurationFormat(format) {
+    return format === 'duration' || format === 'duration_hm';
   }
 
   // Gilt nur bei Einheit h und endlichem, nicht negativem Wert; sonst bleibt
   // die Zelle unverändert (Zahl + Einheit).
   function durationCell(cell, row) {
-    if (!row || row.display_format !== 'duration') return cell;
+    if (!row || !isDurationFormat(row.display_format)) return cell;
     if (!cell || cell.error || cell.value == null || cell.unit !== 'h') return cell;
     if (!Number.isFinite(cell.value) || cell.value < 0) return cell;
-    return {...cell, durationText: durationText(cell.value)};
+    return {...cell, durationText: durationText(cell.value, row.display_format === 'duration')};
   }
 
   function cellNumberParts(cell, decimals, explicitMissing = false) {
@@ -817,7 +823,7 @@ window.TableCompute = (() => {
   }
 
   return {
-    evalFormula, inheritedFormulaUnit, fmtNum, cellValueText, cellUnit, cellNumberParts, cellText, durationText, durationCell,
+    evalFormula, inheritedFormulaUnit, fmtNum, cellValueText, cellUnit, cellNumberParts, cellText, durationText, durationCell, isDurationFormat,
     isComparisonColumn, comparisonIndexForBase, deviationText, comparisonValueText, comparisonElapsedTimeText, percentOfTotalCell, heatmapStyle,
     rowLetters, computeValues, queryBody, computeRowSums, sumOverlap, styleClasses, currentPeriodNote, currentPeriodShortSuffix,
     resolveLabel, LABEL_VARIABLES,

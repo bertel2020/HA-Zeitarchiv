@@ -8,6 +8,7 @@
 
 - **Lovelace-Karte**: Tabellen mit dem neuen Zeitraum-Typ „Quartal“ (ab Zeitarchiv-App mit Quartal) werden mit Hinweis „im laufenden Quartal“ angezeigt
 - **Lovelace-Karte**: Tabellen mit „Achsen tauschen“ erscheinen getauscht wie in der App
+- **Lovelace-Karte**: Zeilen mit der Anzeige „Dauer (hh:mm)“ zeigen Stunden ohne Tage wie in der App
 - **Sprachen**: Einrichtung, Optionen und Lovelace-Karte auf Französisch, Spanisch und Portugiesisch (Portugal)
   - Die Karte folgt der Sprache von Home Assistant; andere Sprachen bekommen Englisch
 
