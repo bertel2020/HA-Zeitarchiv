@@ -9,7 +9,7 @@
 - **Lovelace card**: tables with the new period type "Quarter" (Zeitarchiv app with quarter support) show the note "in the current quarter"
 - **Lovelace card**: tables with "Swap axes" appear swapped like in the app
 - **Lovelace card**: rows with the display "Duration (hh:mm)" show hours without days, like in the app
-- **Languages**: setup, options and the Lovelace card in French, Spanish and Portuguese (Portugal)
+- **Languages**: setup, options and the Lovelace card in French, Spanish, Portuguese (Portugal) and Polish
   - The card follows the language of Home Assistant; other languages get English
 
 ## 1.10.1 - 2026-12-03
