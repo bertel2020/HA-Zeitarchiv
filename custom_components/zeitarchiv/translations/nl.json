@@ -1,0 +1,263 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Zeitarchiv instellen",
+        "description": "Verbinding met een Zeitarchiv-app. Je kunt meerdere benoemde doelen naast elkaar instellen, bijvoorbeeld een productie- en een testsysteem. De API-token vind je in de instellingen van de app.",
+        "data": {
+          "name": "Verbindingsnaam",
+          "host": "Host",
+          "port": "Poort",
+          "api_token": "API-token"
+        },
+        "data_description": {
+          "name": "Vrij te kiezen, bijv. “Productie” of “Test”. Verschijnt in de titel van de integratie en in de apparaatnaam.",
+          "host": "Hostnaam of IP-adres waarop Home Assistant de Zeitarchiv-app bereikt.",
+          "port": "Poort van de Zeitarchiv-app, standaard 8127.",
+          "api_token": "Te vinden in de Zeitarchiv-app onder Instellingen → Verbinding."
+        }
+      },
+      "reconfigure": {
+        "title": "Zeitarchiv – verbinding wijzigen",
+        "description": "Host/poort/token achteraf aanpassen — bijv. als de token in de instellingen van de app (onderdeel “Verbinding”) opnieuw is gegenereerd of verwijderd.",
+        "data": {
+          "name": "Verbindingsnaam",
+          "host": "Host",
+          "port": "Poort",
+          "api_token": "API-token"
+        },
+        "data_description": {
+          "name": "Vrij te kiezen, bijv. “Productie” of “Test”. Verschijnt in de titel van de integratie en in de apparaatnaam.",
+          "host": "Hostnaam of IP-adres waarop Home Assistant de Zeitarchiv-app bereikt.",
+          "port": "Poort van de Zeitarchiv-app, standaard 8127.",
+          "api_token": "Te vinden in de Zeitarchiv-app onder Instellingen → Verbinding."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Zeitarchiv – token geweigerd",
+        "description": "De app heeft de opgeslagen API-token geweigerd — waarschijnlijk is die in de instellingen van de app (onderdeel “Verbinding”) opnieuw gegenereerd of verwijderd. Voer de nieuwe token in.",
+        "data": {
+          "api_token": "API-token"
+        },
+        "data_description": {
+          "api_token": "De actuele token uit de Zeitarchiv-app, Instellingen → Verbinding."
+        }
+      },
+      "reauth_confirm_demo_warning": {
+        "title": "Zeitarchiv – doel draait in demomodus",
+        "description": "De nieuwe token hoort bij een instantie die op dit moment in demomodus draait — waarschijnlijk omdat de app is omgeschakeld terwijl “{connection}” nog de oude token had. Toch overnemen? Als je annuleert, blijft de vorige token ongewijzigd en werkt die vanzelf weer zodra de app terug naar productie wordt geschakeld.",
+        "data": {
+          "confirm": "Toch overnemen"
+        },
+        "data_description": {
+          "confirm": "Vink dit alleen aan als deze verbinding echt naar de demo-instantie moet schrijven."
+        }
+      }
+    },
+    "error": {
+      "invalid_name": "Voer een verbindingsnaam in.",
+      "cannot_connect": "Verbinding met de app mislukt. Draait de app en is de poort bereikbaar?",
+      "invalid_auth": "De app heeft de API-token geweigerd.",
+      "unknown": "Onverwachte fout.",
+      "already_configured": "Er bestaat al een verbinding voor deze host, poort en token."
+    },
+    "abort": {
+      "reconfigure_successful": "Verbinding bijgewerkt.",
+      "reauth_successful": "Nieuwe token opgeslagen.",
+      "demo_mode_reauth_cancelled": "Geannuleerd — de vorige token blijft ongewijzigd.",
+      "already_configured": "Er bestaat al een verbinding voor deze host, poort en token."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Zeitarchiv – instellingen",
+        "description": "Leg met labels vast welke entiteiten Zeitarchiv vastlegt, of zet filters veilig over tussen Home Assistant-systemen.",
+        "menu_options": {
+          "filters": "Archieffilters bewerken",
+          "overview": "Momenteel vastgelegde entiteiten",
+          "card_sharing": "Kaart delen",
+          "export": "Filters exporteren als YAML",
+          "import": "Filters importeren uit YAML"
+        },
+        "menu_option_descriptions": {
+          "filters": "Kies bij voorkeur labels; andere selectiemethoden en uitsluitingen zijn optioneel.",
+          "overview": "Vastgelegde, toestandsloze en uitgesloten entiteiten controleren.",
+          "card_sharing": "Toont de Zeitarchiv-kaart ook aan gebruikers zonder beheerdersrechten, bijvoorbeeld op wandtablets.",
+          "export": "Huidige filters kopiëren zonder host en API-token.",
+          "import": "Een Zeitarchiv-export inlezen en de huidige filters vervangen."
+        }
+      },
+      "filters": {
+        "title": "Zeitarchiv – archieffilters",
+        "description": "Labels zijn de aanbevolen selectiemethode. Vastgelegd worden entiteiten met een label en entiteiten van apparaten en ruimtes met een label. Meerdere labels werken als OF-koppeling; latere labelwijzigingen gelden voor volgende toestandswijzigingen zonder opnieuw op te slaan. Resolutie en bewaring stel je in Zeitarchiv zelf in (Instellingen → Archivering).",
+        "data": {
+          "labels": "Labels (aanbevolen)"
+        },
+        "data_description": {
+          "labels": "Een label kan direct aan een entiteit, een apparaat of een ruimte zijn toegewezen. Uitsluitingen hebben altijd voorrang."
+        },
+        "sections": {
+          "additional_selection": {
+            "name": "Meer selectiemogelijkheden",
+            "description": "Optioneel ook afzonderlijke entiteiten, ruimtes, apparaten of patronen vastleggen.",
+            "data": {
+              "entities": "Afzonderlijke entiteiten",
+              "areas": "Ruimtes",
+              "devices": "Apparaten",
+              "entity_patterns": "Entiteitpatronen opnemen"
+            },
+            "data_description": {
+              "entity_patterns": "Eén patroon per regel. Zonder punt wordt alleen de object-ID gecontroleerd (`*_vermogen`), met punt de volledige entity-ID (`sensor.weer_*`). `*` en `?` zijn toegestaan."
+            }
+          },
+          "exclusions": {
+            "name": "Uitsluitingen",
+            "description": "Uitzonderingen gelden ongeacht hoe een entiteit is geselecteerd.",
+            "data": {
+              "exclude_entities": "Uitgesloten entiteiten",
+              "exclude_entity_patterns": "Entiteitpatronen uitsluiten"
+            },
+            "data_description": {
+              "exclude_entity_patterns": "Eén patroon per regel. Uitsluitingen hebben altijd voorrang, bijvoorbeeld `*_id` of `sensor.*_raw`."
+            }
+          },
+          "value_processing": {
+            "name": "Waardeverwerking",
+            "description": "Bepaalt hoe numerieke meetwaarden vóór de overdracht worden voorbereid.",
+            "data": {
+              "decimal_places": "Decimalen"
+            },
+            "data_description": {
+              "decimal_places": "Numerieke meetwaarden worden vóór de overdracht afgerond; instelbaar is 0 tot 3 decimalen. Aanbevolen: 3 (standaard). Minder decimalen kunnen opslag besparen, maar kosten bij fijne meetwaarden nauwkeurigheid. Schakeltoestanden worden hoe dan ook als 1/0 opgeslagen."
+            }
+          }
+        }
+      },
+      "filter_preview": {
+        "title": "Zeitarchiv – filtervoorbeeld",
+        "description": "De selectie is toegepast op de momenteel bekende entiteiten. Geselecteerde labels: **{label_count}**. Apparaten en ruimtes met een label verschijnen met hun bijbehorende entity-ID's.\n\n**Waardeverwerking:** numerieke meetwaarden worden vóór de overdracht afgerond op maximaal **{decimal_places} decimalen**. Schakeltoestanden worden opgeslagen als **1/0**.\n\n**Geselecteerd door het filter: {current_count}** ({domain_summary})\n\n{current_entities}\n\n**Geregistreerd, momenteel zonder toestand: {without_state_count}**\n\n{without_state_entities}\n\n**Verwijderd door uitsluitingen: {excluded_count}**\n\n{excluded_entities}\n\n{limit_note}\n\nMet **Verzenden** worden deze filters opgeslagen."
+      },
+      "overview": {
+        "title": "Zeitarchiv – momenteel vastgelegde entiteiten",
+        "description": "Dit overzicht past de opgeslagen filters toe op de momenteel bekende entiteiten. Geselecteerde labels: **{label_count}**.\n\n**Waardeverwerking:** numerieke meetwaarden worden vóór de overdracht afgerond op maximaal **{decimal_places} decimalen**. Schakeltoestanden worden opgeslagen als **1/0**.\n\n**Geselecteerd door het filter: {current_count}** ({domain_summary})\n\n{current_entities}\n\n**Geregistreerd, momenteel zonder toestand: {without_state_count}**\n\n{without_state_entities}\n\n**Verwijderd door uitsluitingen: {excluded_count}**\n\n{excluded_entities}\n\n{limit_note}\n\nMet **Verzenden** ga je terug naar de instellingen; er worden geen filters gewijzigd."
+      },
+      "card_sharing": {
+        "title": "Zeitarchiv – kaart delen",
+        "description": "Hier gekozen grafieken en tabellen ziet elke aangemelde gebruiker in de Zeitarchiv-kaart, ook zonder beheerdersrechten. De sparkline onder een tegelkaart mag sowieso door alle gebruikers worden opgevraagd. De kaart met vrij gekozen entiteiten blijft voorbehouden aan beheerders.",
+        "data": {
+          "card_shared_charts": "Opgeslagen grafieken",
+          "card_shared_tables": "Opgeslagen tabellen"
+        }
+      },
+      "export": {
+        "title": "Zeitarchiv – filters exporteren",
+        "description": "Kopieer de YAML-inhoud en sla die op als bestand, of plak die op een ander systeem bij “Filters importeren uit YAML”. Host en API-token zijn niet inbegrepen. Let op: labels, ruimtes en apparaten gebruiken interne ID's. Met “Verzenden” ga je terug naar het menu.",
+        "data": {
+          "yaml_config": "YAML-configuratie"
+        }
+      },
+      "import": {
+        "title": "Zeitarchiv – filters importeren",
+        "description": "Plak een eerder geëxporteerde Zeitarchiv-YAML-inhoud. De import vervangt alle huidige filters. Labels, ruimtes en apparaten werken alleen als hun interne ID's op dit systeem overeenkomen. Oude exports met domeinen worden eenmalig omgezet naar de momenteel bekende concrete entiteiten.",
+        "data": {
+          "yaml_config": "YAML-configuratie"
+        }
+      }
+    },
+    "error": {
+      "invalid_yaml": "De YAML-syntaxis is ongeldig.",
+      "invalid_structure": "De inhoud is geen geldige Zeitarchiv-filterexport.",
+      "unsupported_format": "Formaat of versie van deze export wordt niet ondersteund.",
+      "invalid_domain": "De export bevat een niet-ondersteund domein.",
+      "invalid_entity": "De export bevat een ongeldige entity-ID.",
+      "invalid_pattern": "Het patroon is ongeldig. Toegestaan zijn entity-ID-tekens plus * en ?.",
+      "too_many_patterns": "Per patroonveld zijn maximaal 100 items toegestaan."
+    },
+    "abort": {
+      "card_unavailable": "De Zeitarchiv-app is niet bereikbaar of te oud voor de kaart. Controleer of werk de app bij."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_success": {
+        "name": "Laatste overdracht"
+      },
+      "queue_size": {
+        "name": "Wachtrij"
+      },
+      "sent_count": {
+        "name": "Overgedragen records (sinds start)"
+      },
+      "dropped_count": {
+        "name": "Verworpen gebeurtenissen (sinds start)"
+      },
+      "latest_backup": {
+        "name": "Laatste back-up"
+      },
+      "mode": {
+        "name": "Bedrijfsmodus",
+        "state": {
+          "produktiv": "Productie",
+          "demo": "Demomodus"
+        }
+      }
+    },
+    "binary_sensor": {
+      "backup_failed": {
+        "name": "Back-up mislukt"
+      },
+      "entities_inactive": {
+        "name": "Inactieve entiteiten gedetecteerd"
+      },
+      "health_issue": {
+        "name": "Onderhoudsmelding"
+      },
+      "text_states": {
+        "name": "Niet-archiveerbare entiteiten"
+      }
+    }
+  },
+  "issues": {
+    "backup_job_failed": {
+      "title": "Zeitarchiv-back-up mislukt",
+      "description": "De laatste back-uprun voor “{connection}” is mislukt: {detail}\n\nDetails en verdere stappen in de Zeitarchiv-app (Instellingen → Reservekopie)."
+    },
+    "retention_job_failed": {
+      "title": "Zeitarchiv-bewaring mislukt",
+      "description": "De laatste bewaarrun voor “{connection}” is mislukt: {detail}\n\nDetails in de Zeitarchiv-app (Instellingen → Archivering)."
+    },
+    "housekeeping_inactive_entities_error": {
+      "title": "Zeitarchiv: entiteiten lang inactief",
+      "description": "Voor “{connection}” melden een of meer entiteiten zich al meerdere dagen niet meer: {detail}\n\nDetails in de Zeitarchiv-app."
+    },
+    "integration_outdated": {
+      "title": "Zeitarchiv-integratie verouderd",
+      "description": "De verbinding “{connection}” meldt een verouderde integratieversie: {detail}\n\nWerk bij via HACS of handmatig."
+    },
+    "housekeeping_host_disk_space_low": {
+      "title": "Schijfruimte op host raakt op",
+      "description": "Voor “{connection}” raakt de vrije schijfruimte op het bestandssysteem van de host op: {detail}\n\nDetails in de Zeitarchiv-app (Instellingen → Housekeeping)."
+    },
+    "demo_mode_paused": {
+      "title": "Zeitarchiv-verbinding gepauzeerd",
+      "description": "De verbinding “{connection}” verzendt momenteel niet, omdat de app in demomodus draait — geen tokenprobleem. Gaat vanzelf verder zodra de app terug naar productie wordt geschakeld."
+    },
+    "text_states_not_archived": {
+      "title": "Zeitarchiv: entiteiten met tekstwaarden worden nog niet gearchiveerd",
+      "description": "Voor “{connection}” zijn entiteiten geselecteerd waarvan de toestand tekst is in plaats van een getal: {entities}\n\nDe verbonden Zeitarchiv-app kan teksttoestanden nog niet verwerken. Na een update van de app worden deze entiteiten automatisch gearchiveerd en verdwijnt deze melding vanzelf. Ze verdwijnt ook als de entiteiten uit de selectie worden verwijderd."
+    },
+    "entities_state_type_mismatch": {
+      "title": "Zeitarchiv: waarden verworpen, type klopt niet",
+      "description": "“{connection}” verwerpt waarden, omdat een entiteit tekst levert in plaats van getallen of omgekeerd: {detail}\n\nDe eerste waarde bepaalt het type van een entiteit. Levert ze blijvend het andere type, verwijder de entiteit dan in de Zeitarchiv-app (ze begint dan opnieuw) of deselecteer ze in de integratie."
+    },
+    "entities_state_limit_reached": {
+      "title": "Zeitarchiv: toestanden verworpen, limiet bereikt",
+      "description": "“{connection}” verwerpt nieuwe toestanden: {detail}\n\nVrijetekstsensoren horen niet gearchiveerd te worden — deselecteer de entiteit in de integratie."
+    },
+    "entities_unit_mismatch": {
+      "title": "Zeitarchiv: eenheid gewijzigd, niet om te rekenen",
+      "description": "“{connection}” ontvangt voor entiteiten een andere eenheid dan opgeslagen, die niet om te rekenen is: {detail}\n\nDe waarden worden ongewijzigd opgeslagen; de reeks bevat daarna beide eenheden. Controleer de entiteit in de Zeitarchiv-app."
+    }
+  }
+}

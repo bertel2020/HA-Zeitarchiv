@@ -26,7 +26,7 @@ def _texts(node, path=()):
 def test_every_language_has_the_texts_and_placeholders_of_english() -> None:
     english = dict(_texts(json.loads((TRANSLATIONS / "en.json").read_text(encoding="utf-8"))))
     languages = sorted(TRANSLATIONS.glob("*.json"))
-    assert {path.stem for path in languages} >= {"de", "en", "fr", "es", "pt"}
+    assert {path.stem for path in languages} >= {"de", "en", "fr", "es", "pt", "pl", "nl", "it"}
     for path in languages:
         texts = dict(_texts(json.loads(path.read_text(encoding="utf-8"))))
         assert set(texts) == set(english), (path.name, sorted(set(texts) ^ set(english))[:10])
