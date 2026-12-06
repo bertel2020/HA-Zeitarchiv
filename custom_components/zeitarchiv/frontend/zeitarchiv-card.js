@@ -703,9 +703,15 @@ const pickLang = (language, available) => {
   return base === 'de' || available.includes(base) ? base : 'en';
 };
 
-// Mehrzahl wie locales.py der App: Französisch zählt 0 und 1,5 zur Einzahl, sonst nur genau 1.
+// Mehrzahl wie locales.py der App: Französisch zählt 0 und 1,5 zur Einzahl, sonst nur genau 1; Polnisch
+// unterscheidet dazu few (2–4, 22–24 …, ohne 12–14) und many (übrige ganze Zahlen), Brüche sind other.
 const pluralForm = (lang, n) => {
   const value = Math.abs(Number(n));
+  if (lang === 'pl') {
+    if (value !== Math.trunc(value)) return 'other';
+    if (value === 1) return 'one';
+    return value % 10 >= 2 && value % 10 <= 4 && !(value % 100 >= 12 && value % 100 <= 14) ? 'few' : 'many';
+  }
   return (lang === 'fr' ? value < 2 : value === 1) ? 'one' : 'other';
 };
 
@@ -742,7 +748,8 @@ const buildRuntime = (sources, {timezone, language, dark}) => {
   t.n = (one, other, n, values) => {
     const form = pluralForm(lang, n);
     const entry = Object.prototype.hasOwnProperty.call(dictionary, one) ? dictionary[one] : null;
-    const result = entry && typeof entry === 'object' ? entry[form] : (entry ?? (form === 'one' ? one : other));
+    // Englische Einträge (Fallback) kennen kein few/many: dort gilt other.
+    const result = entry && typeof entry === 'object' ? (entry[form] ?? entry.other) : (entry ?? (form === 'one' ? one : other));
     return fill(result, {count: n, ...(values || {})});
   };
   evaluate(sources.numberFormat, ['window', 'document'], [win, doc], 'number-format.js');
