@@ -6,12 +6,12 @@
 // gab das Ergebnis aber unterschiedlich aus.
 //
 // LOCALE ist bewusst die einzige Stelle, die ein Format kennt: es kommt aus
-// window.ZA_FORMAT (de-DE / en-GB / en-US, Einstellung "Zahlen- und Datumsformat",
-// siehe i18n.js und app/formats.py) — toLocaleString() liefert dafür automatisch das
+// window.ZA_NUMBER_FORMAT (die Zahlen-Locale zur Einstellung "Zahlen- und Datumsformat",
+// siehe i18n.js und app/formats.py; die Lovelace-Karte setzt nur window.ZA_FORMAT) — toLocaleString() liefert dafür automatisch das
 // richtige Dezimal-/Tausendertrennzeichen, ohne dass die einzelnen
 // Chart-/Tabellen-Dateien selbst etwas über das Format wissen müssen.
 window.NumberFormat = (() => {
-  const LOCALE = window.ZA_FORMAT;
+  const LOCALE = (window.ZA_NUMBER_FORMAT || window.ZA_FORMAT);
 
   // Wie fmtValue()/fmtNum() bisher pro Datei: mit explizitem decimals immer
   // exakt auf diese Stellenzahl (auch mit anhängenden Nullen), sonst bis zu

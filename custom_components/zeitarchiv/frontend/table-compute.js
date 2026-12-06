@@ -774,7 +774,7 @@ window.TableCompute = (() => {
   // Object.keys() auf tokenValues in resolveLabel(), weil die Anzeige-
   // Reihenfolge (grob → fein) bewusst anders ist als der Ersetzungs-Code sie
   // bräuchte.
-  // Eingefügt wird der Name in der Sprache der Oberfläche ({year} statt {jahr}).
+  // Eingefügt wird der Name in der Sprache der Oberfläche: deutsch ({jahr}), sonst englisch ({year}).
   const LABEL_VARIABLES = [
     ['jahr', t('Jahr')], ['jahr_kurz', t('Jahr (kurz)')], ['quartal', t('Quartal')],
     ['monat', t('Monat')], ['monat_kurz', t('Monat (kurz)')], ['monat_nr', t('Monat (Nr.)')],
@@ -782,7 +782,7 @@ window.TableCompute = (() => {
     ['wochentag', t('Wochentag')], ['wochentag_kurz', t('Wochentag (kurz)')], ['dekade', t('Dekade')],
   ].map(([token, label]) => {
     const english = Object.keys(LABEL_TOKEN_ALIASES).find((key) => LABEL_TOKEN_ALIASES[key] === token);
-    return [document.documentElement.lang === 'en' ? english : token, label];
+    return [document.documentElement.lang === 'de' ? token : english, label];
   });
 
   // CSS-Klassen für die Darstellungs-Optionen (Zebra/Rahmen/Dichte/Kopfzeile)

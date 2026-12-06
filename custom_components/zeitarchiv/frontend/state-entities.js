@@ -282,7 +282,7 @@ window.StateEntities = (() => {
           const v = bucket.states.get(idx);
           const value = shares
             ? `${NumberFormat.fmtDuration(v.seconds)} · ${fmtShare(total ? v.seconds / total * 100 : 0)}`
-            : (v.entries === 1 ? t('1 Beginn') : t('{count} Beginne', {count: v.entries.toLocaleString(window.ZA_FORMAT)}));
+            : (v.entries === 1 ? t('1 Beginn') : t('{count} Beginne', {count: v.entries.toLocaleString((window.ZA_NUMBER_FORMAT || window.ZA_FORMAT))}));
           return `<span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:2px;${swatchStyle(idx)}"></span> ${escapeHtml(label(panel.row.states, idx))} <strong>${value}</strong>`;
         });
         return `${head}<br>${lines.join('<br>')}`;
@@ -427,7 +427,7 @@ window.StateEntities = (() => {
         const head = `${n > 1 ? `${escapeHtml(row.name)} · ` : ''}${escapeHtml(weekdays[weekday])}, ${hour}–${hour + 1} ${escapeHtml(t('Uhr'))}`;
         if (!count && !available) return `${head}<br>${escapeHtml(t('keine Daten'))}`;
         const fewer = count < HEATMAP_MIN_OBSERVATIONS;
-        const num = {count: count.toLocaleString(loc)};
+        const num = {count: count.toLocaleString((window.ZA_NUMBER_FORMAT || window.ZA_FORMAT))};
         let text;
         if (count === 1) text = fewer ? t('nur 1 Beobachtung') : t('1 Beobachtung');
         else text = fewer ? t('nur {count} Beobachtungen', num) : t('{count} Beobachtungen', num);
@@ -624,7 +624,7 @@ window.StateEntities = (() => {
 
   function fmtShare(share) {
     const digits = share < 1 ? 1 : 0;
-    return `${share.toLocaleString(window.ZA_FORMAT, {minimumFractionDigits: digits, maximumFractionDigits: digits})} %`;
+    return `${share.toLocaleString((window.ZA_NUMBER_FORMAT || window.ZA_FORMAT), {minimumFractionDigits: digits, maximumFractionDigits: digits})} %`;
   }
 
   // Ein einzelner Schalter im Donut: Anteil „An“ und „Aus“ am Zeitraum — mit einem einzigen Wert
