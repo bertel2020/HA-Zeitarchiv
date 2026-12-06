@@ -28,6 +28,87 @@ const TEXTS = {
     style_line: 'Line', style_area: 'Area', style_bars: 'Bars',
     color_accent: 'Accent color', color_trend: 'By trend (rising or falling)',
   },
+  fr: {
+    name: 'Évolution Zeitarchiv',
+    latest: 'dernier',
+    changed: 'variation',
+    range_24h: '24 h',
+    range_7d: '7 jours',
+    range_30d: '30 jours',
+    notArchived: 'Non archivée',
+    noData: 'Aucune donnée',
+    unsupported: 'Non affichable',
+    unreachable: 'Zeitarchiv injoignable',
+    stale: 'État il y a {min} min',
+    unauthorized: 'Administrateurs uniquement',
+    app_outdated: 'Application trop ancienne',
+    unknown: 'Erreur',
+    range: 'Période',
+    style: 'Apparence',
+    color: 'Couleur',
+    min_max: 'Marquer min et max',
+    show_change: 'Afficher la variation',
+    include_zero: 'Inclure le zéro',
+    style_line: 'Ligne',
+    style_area: 'Aire',
+    style_bars: 'Barres',
+    color_accent: 'Couleur d\'accent',
+    color_trend: 'Selon la tendance (hausse ou baisse)',
+  },
+  es: {
+    name: 'Evolución Zeitarchiv',
+    latest: 'último',
+    changed: 'cambio',
+    range_24h: '24 h',
+    range_7d: '7 días',
+    range_30d: '30 días',
+    notArchived: 'No archivada',
+    noData: 'Sin datos',
+    unsupported: 'No se puede mostrar',
+    unreachable: 'Zeitarchiv no accesible',
+    stale: 'Datos de hace {min} min',
+    unauthorized: 'Solo administradores',
+    app_outdated: 'Aplicación demasiado antigua',
+    unknown: 'Error',
+    range: 'Periodo',
+    style: 'Apariencia',
+    color: 'Color',
+    min_max: 'Marcar mín y máx',
+    show_change: 'Mostrar cambio',
+    include_zero: 'Incluir el cero',
+    style_line: 'Línea',
+    style_area: 'Área',
+    style_bars: 'Barras',
+    color_accent: 'Color de acento',
+    color_trend: 'Según la tendencia (sube o baja)',
+  },
+  pt: {
+    name: 'Evolução Zeitarchiv',
+    latest: 'último',
+    changed: 'variação',
+    range_24h: '24 h',
+    range_7d: '7 dias',
+    range_30d: '30 dias',
+    notArchived: 'Não arquivada',
+    noData: 'Sem dados',
+    unsupported: 'Não apresentável',
+    unreachable: 'Zeitarchiv inacessível',
+    stale: 'Dados de há {min} min',
+    unauthorized: 'Apenas administradores',
+    app_outdated: 'Aplicação demasiado antiga',
+    unknown: 'Erro',
+    range: 'Período',
+    style: 'Aspeto',
+    color: 'Cor',
+    min_max: 'Marcar mín e máx',
+    show_change: 'Mostrar variação',
+    include_zero: 'Incluir o zero',
+    style_line: 'Linha',
+    style_area: 'Área',
+    style_bars: 'Barras',
+    color_accent: 'Cor de destaque',
+    color_trend: 'Segundo a tendência (sobe ou desce)',
+  },
 };
 
 const RANGES = ['24h', '7d', '30d'];
@@ -38,8 +119,13 @@ const NUMERIC_DOMAINS = /^(sensor|input_number|number|counter)\./;
 const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 
 const language = (hass) => hass?.locale?.language || hass?.language || document.documentElement.lang || 'en';
+// „pt-BR“ → „pt“, „de-AT“ → „de“; unbekannte Sprachen bekommen Englisch.
+const pickLang = (lang) => {
+  const base = String(lang || 'en').toLowerCase().split(/[-_]/)[0];
+  return base in TEXTS ? base : 'en';
+};
 const text = (hass, key, values) => {
-  const table = language(hass).startsWith('de') ? TEXTS.de : TEXTS.en;
+  const table = TEXTS[pickLang(language(hass))];
   let result = table[key] ?? TEXTS.en[key] ?? key;
   if (values) result = result.replace(/\{(\w+)\}/g, (m, k) => (k in values ? values[k] : m));
   return result;
@@ -274,7 +360,7 @@ const registerSparkline = () => {
   if (!window.customCardFeatures.some((feature) => feature.type === 'zeitarchiv-sparkline')) {
     window.customCardFeatures.push({
       type: 'zeitarchiv-sparkline',
-      name: TEXTS[(document.documentElement.lang || 'en').startsWith('de') ? 'de' : 'en'].name,
+      name: TEXTS[pickLang(document.documentElement.lang)].name,
       configurable: true,
       // Nur Zahlen-Entitäten; ob das Zeitarchiv sie archiviert, zeigt das Feature selbst an.
       isSupported: (hass, context) => NUMERIC_DOMAINS.test(context?.entity_id || ''),

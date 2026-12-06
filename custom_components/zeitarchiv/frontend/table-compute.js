@@ -436,7 +436,7 @@ window.TableCompute = (() => {
         // gerechnet wird weiter in Sekunden.
         const seconds = aggregation !== 'count_sum' && members.every(s => s.aggregation_type === 'switch');
         values[ci][ri] = aggregation === 'count_sum'
-          ? {value, unit: value === 1 ? t('Einschaltung') : t('Einschaltungen'), comparisonValue, decimals: 0}
+          ? {value, unit: t.n('Einschaltung', 'Einschaltungen', value), comparisonValue, decimals: 0}
           : {value, unit: memberUnits.length === 1 ? memberUnits[0] : '', comparisonValue, decimals: entityDecimals, ...(seconds ? {seconds: true} : {})};
       });
     });

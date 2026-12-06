@@ -282,7 +282,7 @@ window.StateEntities = (() => {
           const v = bucket.states.get(idx);
           const value = shares
             ? `${NumberFormat.fmtDuration(v.seconds)} · ${fmtShare(total ? v.seconds / total * 100 : 0)}`
-            : (v.entries === 1 ? t('1 Beginn') : t('{count} Beginne', {count: v.entries.toLocaleString((window.ZA_NUMBER_FORMAT || window.ZA_FORMAT))}));
+            : t.n('{count} Beginn', '{count} Beginne', v.entries, {count: v.entries.toLocaleString((window.ZA_NUMBER_FORMAT || window.ZA_FORMAT))});
           return `<span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:2px;${swatchStyle(idx)}"></span> ${escapeHtml(label(panel.row.states, idx))} <strong>${value}</strong>`;
         });
         return `${head}<br>${lines.join('<br>')}`;
@@ -615,7 +615,7 @@ window.StateEntities = (() => {
     const total = parts.reduce((sum, part) => sum + part[1], 0);
     const lines = [...parts].sort((x, y) => y[1] - x[1]).map(([idx, seconds, begins]) => {
       // Ein Zustand, der vor der Spalte begann, hat hier keinen Beginn: nichts hinschreiben.
-      const begin = begins === 0 ? '' : ` · ${begins === 1 ? t('1 Beginn') : t('{count} Beginne', {count: begins})}`;
+      const begin = begins === 0 ? '' : ` · ${t.n('{count} Beginn', '{count} Beginne', begins)}`;
       return `<span class="state-dot" style="${swatchStyle(idx)}"></span> ${escapeHtml(label(states, idx))} `
         + `<strong>${NumberFormat.fmtDuration(seconds)}</strong> · ${fmtShare(seconds / total * 100)}${begin}`;
     });

@@ -462,7 +462,7 @@
           ? ` data-floor="${escapeHtml(floor)}" role="button" tabindex="0" aria-expanded="${!isClosed}"` : '';
         html += `<tr class="wt-floor${isClosed ? ' is-closed' : ''}${opts.interactive ? ' is-toggle' : ''}"><th colspan="${span2}"${attrs}>`
           + `<span class="wt-floor-chev" aria-hidden="true">▾</span> ${escapeHtml(floor || t('Ohne Etage'))}`
-          + `<span class="wt-floor-count">${inFloor.length === 1 ? t('1 Raum') : t('{count} Räume', {count: inFloor.length})}</span></th></tr>`;
+          + `<span class="wt-floor-count">${t.n('{count} Raum', '{count} Räume', inFloor.length)}</span></th></tr>`;
         if (!isClosed) for (const name of inFloor) html += roomBlock(name);
       }
       return html + '</tbody>';

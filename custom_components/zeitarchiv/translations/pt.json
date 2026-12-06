@@ -1,0 +1,263 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configurar o Zeitarchiv",
+        "description": "Ligação a uma app Zeitarchiv. É possível configurar em paralelo vários destinos com nome, por exemplo um sistema de produção e um de teste. O token de API encontra-se nas definições da app.",
+        "data": {
+          "name": "Nome da ligação",
+          "host": "Anfitrião",
+          "port": "Porta",
+          "api_token": "Token de API"
+        },
+        "data_description": {
+          "name": "Livre escolha, p. ex. «Sistema de produção» ou «Sistema de teste». Aparece no título da integração e no nome do dispositivo.",
+          "host": "Nome de anfitrião ou endereço IP através do qual o Home Assistant acede à app Zeitarchiv.",
+          "port": "Porta da app Zeitarchiv, 8127 por predefinição.",
+          "api_token": "Encontra-se na app Zeitarchiv em Definições → Ligação."
+        }
+      },
+      "reconfigure": {
+        "title": "Zeitarchiv – Alterar ligação",
+        "description": "Ajustar posteriormente o anfitrião, a porta ou o token — p. ex. se o token tiver sido gerado novamente ou eliminado nas definições da app (secção «Ligação»).",
+        "data": {
+          "name": "Nome da ligação",
+          "host": "Anfitrião",
+          "port": "Porta",
+          "api_token": "Token de API"
+        },
+        "data_description": {
+          "name": "Livre escolha, p. ex. «Sistema de produção» ou «Sistema de teste». Aparece no título da integração e no nome do dispositivo.",
+          "host": "Nome de anfitrião ou endereço IP através do qual o Home Assistant acede à app Zeitarchiv.",
+          "port": "Porta da app Zeitarchiv, 8127 por predefinição.",
+          "api_token": "Encontra-se na app Zeitarchiv em Definições → Ligação."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Zeitarchiv – Token recusado",
+        "description": "A app recusou o token de API guardado — provavelmente foi gerado novamente ou eliminado nas definições da app (secção «Ligação»). Introduzir o novo token.",
+        "data": {
+          "api_token": "Token de API"
+        },
+        "data_description": {
+          "api_token": "O token atual da app Zeitarchiv, Definições → Ligação."
+        }
+      },
+      "reauth_confirm_demo_warning": {
+        "title": "Zeitarchiv – O destino está em modo de demonstração",
+        "description": "O novo token pertence a uma instância que está neste momento em modo de demonstração — provavelmente porque a app foi comutada enquanto «{connection}» ainda tinha o token antigo. Aplicar mesmo assim? Em caso de cancelamento, o token atual mantém-se inalterado e volta a funcionar automaticamente assim que a app regressar ao modo de produção.",
+        "data": {
+          "confirm": "Aplicar mesmo assim"
+        },
+        "data_description": {
+          "confirm": "Marcar apenas se esta ligação dever realmente escrever na instância de demonstração."
+        }
+      }
+    },
+    "error": {
+      "invalid_name": "Introduza um nome para a ligação.",
+      "cannot_connect": "Falha na ligação à app. Está em execução e a porta está acessível?",
+      "invalid_auth": "O token de API foi recusado pela app.",
+      "unknown": "Erro inesperado.",
+      "already_configured": "Já existe uma ligação para este anfitrião, porta e token."
+    },
+    "abort": {
+      "reconfigure_successful": "Ligação atualizada.",
+      "reauth_successful": "Novo token guardado.",
+      "demo_mode_reauth_cancelled": "Cancelado — o token atual mantém-se inalterado.",
+      "already_configured": "Já existe uma ligação para este anfitrião, porta e token."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Zeitarchiv – Definições",
+        "description": "Definir com etiquetas as entidades que o Zeitarchiv regista, ou transferir filtros em segurança entre sistemas Home Assistant.",
+        "menu_options": {
+          "filters": "Editar filtros de arquivo",
+          "overview": "Entidades registadas atualmente",
+          "card_sharing": "Partilhar cartão",
+          "export": "Exportar filtros como YAML",
+          "import": "Importar filtros de YAML"
+        },
+        "menu_option_descriptions": {
+          "filters": "Selecionar preferencialmente etiquetas; as outras formas de seleção e as exclusões são opcionais.",
+          "overview": "Verificar as entidades registadas, sem estado e excluídas.",
+          "card_sharing": "Mostra o cartão do Zeitarchiv também a utilizadores sem direitos de administrador, por exemplo em tablets de parede.",
+          "export": "Copiar os filtros atuais sem anfitrião nem token de API.",
+          "import": "Ler uma exportação do Zeitarchiv e substituir os filtros atuais."
+        }
+      },
+      "filters": {
+        "title": "Zeitarchiv – Filtros de arquivo",
+        "description": "As etiquetas são a seleção recomendada. São registadas as entidades com etiqueta direta, bem como as entidades de dispositivos e áreas com etiqueta. Várias etiquetas combinam-se com OU; alterações posteriores às etiquetas aplicam-se às mudanças de estado seguintes sem ser necessário guardar novamente. A resolução e a retenção são definidas no próprio Zeitarchiv (Definições → Arquivamento).",
+        "data": {
+          "labels": "Etiquetas (recomendado)"
+        },
+        "data_description": {
+          "labels": "Uma etiqueta pode ser atribuída diretamente a uma entidade, a um dispositivo ou a uma área. As exclusões têm sempre prioridade."
+        },
+        "sections": {
+          "additional_selection": {
+            "name": "Outras opções de seleção",
+            "description": "Registar opcionalmente também entidades, áreas, dispositivos ou padrões individuais.",
+            "data": {
+              "entities": "Entidades individuais",
+              "areas": "Áreas",
+              "devices": "Dispositivos",
+              "entity_patterns": "Incluir padrões de entidade"
+            },
+            "data_description": {
+              "entity_patterns": "Um padrão por linha. Sem ponto, apenas o ID do objeto é verificado (`*_leistung`); com ponto, o entity_id completo (`sensor.wetter_*`). São permitidos `*` e `?`."
+            }
+          },
+          "exclusions": {
+            "name": "Exclusões",
+            "description": "As exceções aplicam-se independentemente da forma como uma entidade foi selecionada.",
+            "data": {
+              "exclude_entities": "Entidades excluídas",
+              "exclude_entity_patterns": "Excluir padrões de entidade"
+            },
+            "data_description": {
+              "exclude_entity_patterns": "Um padrão por linha. As exclusões têm sempre prioridade, por exemplo `*_id` ou `sensor.*_raw`."
+            }
+          },
+          "value_processing": {
+            "name": "Processamento de valores",
+            "description": "Define como os valores de medição numéricos são preparados antes da transmissão.",
+            "data": {
+              "decimal_places": "Casas decimais"
+            },
+            "data_description": {
+              "decimal_places": "Os valores de medição numéricos são arredondados antes da transmissão; é possível definir de 0 a 3 casas decimais. Recomendação: 3 (predefinição). Menos casas podem poupar armazenamento, mas reduzem a precisão em medições finas. Os estados de comutação são sempre guardados como 1/0."
+            }
+          }
+        }
+      },
+      "filter_preview": {
+        "title": "Zeitarchiv – Pré-visualização do filtro",
+        "description": "A seleção foi resolvida com base nas entidades conhecidas atualmente. Etiquetas selecionadas: **{label_count}**. Os dispositivos e áreas com etiqueta aparecem com os respetivos entity_id.\n\n**Processamento de valores:** os valores de medição numéricos são arredondados a, no máximo, **{decimal_places} casas decimais** antes da transmissão. Os estados de comutação são guardados como **1/0**.\n\n**Selecionadas pelo filtro: {current_count}** ({domain_summary})\n\n{current_entities}\n\n**Registadas, atualmente sem estado: {without_state_count}**\n\n{without_state_entities}\n\n**Removidas por exclusões: {excluded_count}**\n\n{excluded_entities}\n\n{limit_note}\n\nCom **Submeter**, estes filtros são guardados."
+      },
+      "overview": {
+        "title": "Zeitarchiv – Entidades registadas atualmente",
+        "description": "Esta vista geral avalia os filtros guardados com base nas entidades conhecidas atualmente. Etiquetas selecionadas: **{label_count}**.\n\n**Processamento de valores:** os valores de medição numéricos são arredondados a, no máximo, **{decimal_places} casas decimais** antes da transmissão. Os estados de comutação são guardados como **1/0**.\n\n**Selecionadas pelo filtro: {current_count}** ({domain_summary})\n\n{current_entities}\n\n**Registadas, atualmente sem estado: {without_state_count}**\n\n{without_state_entities}\n\n**Removidas por exclusões: {excluded_count}**\n\n{excluded_entities}\n\n{limit_note}\n\nCom **Submeter**, regressa-se às definições; nenhum filtro é alterado."
+      },
+      "card_sharing": {
+        "title": "Zeitarchiv – Partilhar cartão",
+        "description": "Os gráficos e tabelas escolhidos aqui ficam visíveis para qualquer utilizador com sessão iniciada no cartão do Zeitarchiv, mesmo sem direitos de administrador. A sparkline sob um cartão de mosaico pode, de qualquer forma, ser consultada por todos os utilizadores. O cartão com entidades escolhidas livremente continua reservado aos administradores.",
+        "data": {
+          "card_shared_charts": "Gráficos guardados",
+          "card_shared_tables": "Tabelas guardadas"
+        }
+      },
+      "export": {
+        "title": "Zeitarchiv – Exportar filtros",
+        "description": "Copiar o conteúdo YAML e guardá-lo como ficheiro ou colá-lo noutro sistema em «Importar filtros de YAML». O anfitrião e o token de API não estão incluídos. Ter em conta que as etiquetas, áreas e dispositivos usam IDs internos. Com «Submeter», regressa-se ao menu.",
+        "data": {
+          "yaml_config": "Configuração YAML"
+        }
+      },
+      "import": {
+        "title": "Zeitarchiv – Importar filtros",
+        "description": "Colar um conteúdo YAML do Zeitarchiv exportado anteriormente. A importação substitui todos os filtros atuais. As etiquetas, áreas e dispositivos só funcionam se os respetivos IDs internos coincidirem neste sistema. As exportações antigas com domínios são convertidas uma única vez nas entidades concretas conhecidas atualmente.",
+        "data": {
+          "yaml_config": "Configuração YAML"
+        }
+      }
+    },
+    "error": {
+      "invalid_yaml": "A sintaxe do YAML é inválida.",
+      "invalid_structure": "O conteúdo não é uma exportação de filtros do Zeitarchiv válida.",
+      "unsupported_format": "O formato ou a versão desta exportação não é suportado.",
+      "invalid_domain": "A exportação contém um domínio não suportado.",
+      "invalid_entity": "A exportação contém um entity_id inválido.",
+      "invalid_pattern": "O padrão é inválido. São permitidos os caracteres de um entity_id, bem como * e ?.",
+      "too_many_patterns": "São permitidas no máximo 100 entradas por campo de padrões."
+    },
+    "abort": {
+      "card_unavailable": "A app Zeitarchiv não está acessível ou é demasiado antiga para o cartão. Verifique ou atualize a app."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_success": {
+        "name": "Última transmissão"
+      },
+      "queue_size": {
+        "name": "Fila de espera"
+      },
+      "sent_count": {
+        "name": "Registos transmitidos (desde o arranque)"
+      },
+      "dropped_count": {
+        "name": "Eventos descartados (desde o arranque)"
+      },
+      "latest_backup": {
+        "name": "Última cópia de segurança"
+      },
+      "mode": {
+        "name": "Modo de funcionamento",
+        "state": {
+          "produktiv": "Produção",
+          "demo": "Modo de demonstração"
+        }
+      }
+    },
+    "binary_sensor": {
+      "backup_failed": {
+        "name": "Falha na cópia de segurança"
+      },
+      "entities_inactive": {
+        "name": "Entidades inativas detetadas"
+      },
+      "health_issue": {
+        "name": "Aviso de manutenção"
+      },
+      "text_states": {
+        "name": "Entidades não arquiváveis"
+      }
+    }
+  },
+  "issues": {
+    "backup_job_failed": {
+      "title": "Falha na cópia de segurança do Zeitarchiv",
+      "description": "A última cópia de segurança de «{connection}» falhou: {detail}\n\nDetalhes e próximos passos na app Zeitarchiv (Definições → Cópia de segurança)."
+    },
+    "retention_job_failed": {
+      "title": "Falha na retenção do Zeitarchiv",
+      "description": "A última execução da retenção de «{connection}» falhou: {detail}\n\nDetalhes na app Zeitarchiv (Definições → Arquivamento)."
+    },
+    "housekeeping_inactive_entities_error": {
+      "title": "Zeitarchiv: entidades inativas há muito tempo",
+      "description": "Em «{connection}», uma ou mais entidades não dão sinal há vários dias: {detail}\n\nDetalhes na app Zeitarchiv."
+    },
+    "integration_outdated": {
+      "title": "Integração Zeitarchiv desatualizada",
+      "description": "A ligação «{connection}» indica uma versão desatualizada da integração: {detail}\n\nAtualize através do HACS ou manualmente."
+    },
+    "housekeeping_host_disk_space_low": {
+      "title": "Espaço em disco do anfitrião a esgotar-se",
+      "description": "Em «{connection}», o espaço livre no sistema de ficheiros do anfitrião está a esgotar-se: {detail}\n\nDetalhes na app Zeitarchiv (Definições → Housekeeping)."
+    },
+    "demo_mode_paused": {
+      "title": "Ligação do Zeitarchiv em pausa",
+      "description": "A ligação «{connection}» não está a enviar dados porque a app está em modo de demonstração — não é um problema de token. Retoma automaticamente assim que a app regressar ao modo de produção."
+    },
+    "text_states_not_archived": {
+      "title": "Zeitarchiv: as entidades com valores de texto ainda não são arquivadas",
+      "description": "Em «{connection}» estão selecionadas entidades cujo estado é um texto em vez de um número: {entities}\n\nA app Zeitarchiv ligada ainda não aceita estados de texto. Após uma atualização da app, estas entidades serão arquivadas automaticamente e o aviso desaparece por si. Também desaparece se as entidades forem removidas da seleção."
+    },
+    "entities_state_type_mismatch": {
+      "title": "Zeitarchiv: valores descartados, tipo incompatível",
+      "description": "«{connection}» descarta valores porque uma entidade envia texto em vez de números ou vice-versa: {detail}\n\nO primeiro valor determina o tipo de uma entidade. Se esta enviar permanentemente o outro tipo, eliminar a entidade na app Zeitarchiv (recomeça então do zero) ou desmarcá-la na integração."
+    },
+    "entities_state_limit_reached": {
+      "title": "Zeitarchiv: estados descartados, limite atingido",
+      "description": "«{connection}» descarta novos estados: {detail}\n\nOs sensores de texto livre não devem ser arquivados — desmarcar a entidade na integração."
+    },
+    "entities_unit_mismatch": {
+      "title": "Zeitarchiv: unidade alterada, conversão impossível",
+      "description": "«{connection}» recebe para algumas entidades uma unidade diferente da guardada, que não pode ser convertida: {detail}\n\nOs valores são guardados sem alterações; a série passa a conter ambas as unidades. Verifique a entidade na app Zeitarchiv."
+    }
+  }
+}
