@@ -2,6 +2,12 @@
 
 > English version: [CHANGELOG.md](CHANGELOG.md)
 
+## Unreleased
+
+### Geändert
+
+- **Polnisch**: Die Lovelace-Karte sagt „Samowystarczalność“ statt „Autarkia“ für Autarkie
+
 ## 1.11.0 - 2026-12-06
 
 ### Neu

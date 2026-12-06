@@ -2,6 +2,12 @@
 
 > Deutsche Version: [CHANGELOG.de.md](CHANGELOG.de.md)
 
+## Unreleased
+
+### Changed
+
+- **Polish**: the Lovelace card says "Samowystarczalność" instead of "Autarkia" for self-sufficiency
+
 ## 1.11.0 - 2026-12-06
 
 ### New

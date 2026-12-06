@@ -756,7 +756,7 @@ const TEXTS = {
     'desc_energie.matrix': 'Jedna wielkość energii na miesiąc i rok jako tabela (lata × miesiące).',
     'desc_energie.monatsvergleich': 'Porównanie wartości miesięcznych jednej wielkości energii z kilku lat.',
     'desc_energie.anteile': 'Udziały odbiorników lub źródeł zasilania w danym okresie.',
-    'desc_energie.kennzahlen': 'Kafelki z ilościami energii i porównaniem z poprzednim okresem, opcjonalnie z przebiegiem; także autarkia i autokonsumpcja.',
+    'desc_energie.kennzahlen': 'Kafelki z ilościami energii i porównaniem z poprzednim okresem, opcjonalnie z przebiegiem; także samowystarczalność i autokonsumpcja.',
     'desc_energie.speicher': 'Magazyn energii ze stanem naładowania; dla jednego dnia z krzywą stanu naładowania.',
     'desc_energie.rekorde': 'Rekordy energii, np. dzień najwyższej produkcji, najwyższe oddawanie do sieci i najwyższe zużycie.',
     'desc_energie.kenntage': 'Dni charakterystyczne na rok; do wyboru lata oraz „do dziś” lub pełne lata.',
