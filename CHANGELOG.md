@@ -2,16 +2,32 @@
 
 > Deutsche Version: [CHANGELOG.de.md](CHANGELOG.de.md)
 
-## Unreleased
+## 1.11.0 - 2026-12-06
 
 ### New
 
-- **Lovelace card**: tables with the new period type "Quarter" (Zeitarchiv app with quarter support) show the note "in the current quarter"
-- **Lovelace card**: tables with "Swap axes" appear swapped like in the app
-- **Lovelace card**: rows with the display "Duration (hh:mm)" show hours without days, like in the app
+- **Lovelace card**
+  - Tables with the new period type "Quarter" (Zeitarchiv app with quarter support) show the note "in the current quarter"
+  - Tables with "Swap axes" appear swapped like in the app
+  - Rows with the display "Duration (hh:mm)" show hours without days, like in the app
+  - Zeitarchiv history: new color "By trend, rise in red (e.g. consumption)" for values where less is better
 - **Languages**: setup, options and the Lovelace card in French, Spanish, Portuguese (Portugal), Polish, Dutch and Italian
   - The card follows the language of Home Assistant; other languages get English
   - Thanks to @Locodice67 for the French translation proposal; many of its wordings are now included
+
+### Changed
+
+- **Lovelace card**
+  - Tables wider than the card show a fade at the edge where more columns follow, and can be scrolled with the keyboard
+  - The card title has the same size as on the other Home Assistant cards
+  - Charts from dashboard elements use lighter colors in the dark theme where the previous ones were hard to see
+
+### Fixed
+
+- **Lovelace card**
+  - The card picker showed the card description and the name "Zeitarchiv history" in English
+  - Zeitarchiv history: bars with only negative values reached beyond the feature into the tile
+  - Screen readers: legend entries say whether a series is shown; with a tap action, legend and table stay reachable; charts from dashboard elements without a title have a name
 
 ## 1.10.1 - 2026-12-03
 

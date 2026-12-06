@@ -2,16 +2,32 @@
 
 > English version: [CHANGELOG.md](CHANGELOG.md)
 
-## Unreleased
+## 1.11.0 - 2026-12-06
 
 ### Neu
 
-- **Lovelace-Karte**: Tabellen mit dem neuen Zeitraum-Typ „Quartal“ (ab Zeitarchiv-App mit Quartal) werden mit Hinweis „im laufenden Quartal“ angezeigt
-- **Lovelace-Karte**: Tabellen mit „Achsen tauschen“ erscheinen getauscht wie in der App
-- **Lovelace-Karte**: Zeilen mit der Anzeige „Dauer (hh:mm)“ zeigen Stunden ohne Tage wie in der App
+- **Lovelace-Karte**
+  - Tabellen mit dem neuen Zeitraum-Typ „Quartal“ (ab Zeitarchiv-App mit Quartal) werden mit Hinweis „im laufenden Quartal“ angezeigt
+  - Tabellen mit „Achsen tauschen“ erscheinen getauscht wie in der App
+  - Zeilen mit der Anzeige „Dauer (hh:mm)“ zeigen Stunden ohne Tage wie in der App
+  - Zeitarchiv-Verlauf: neue Farbe „Nach Trend, Anstieg rot (z. B. Verbrauch)“ für Werte, bei denen weniger besser ist
 - **Sprachen**: Einrichtung, Optionen und Lovelace-Karte auf Französisch, Spanisch, Portugiesisch (Portugal), Polnisch, Niederländisch und Italienisch
   - Die Karte folgt der Sprache von Home Assistant; andere Sprachen bekommen Englisch
   - Danke an @Locodice67 für den Vorschlag zur französischen Übersetzung; viele seiner Formulierungen sind übernommen
+
+### Geändert
+
+- **Lovelace-Karte**
+  - Tabellen, die breiter als die Karte sind, zeigen am Rand einen Verlauf, wo weitere Spalten folgen, und lassen sich per Tastatur rollen
+  - Der Kartentitel ist so groß wie bei den anderen Karten von Home Assistant
+  - Diagramme aus Dashboard-Bausteinen nutzen im dunklen Thema hellere Farben, wo die bisherigen schlecht zu sehen waren
+
+### Behoben
+
+- **Lovelace-Karte**
+  - Der Kartenwähler zeigte die Beschreibung der Karte und den Namen „Zeitarchiv-Verlauf“ auf Englisch
+  - Zeitarchiv-Verlauf: Balken mit nur negativen Werten ragten über die Funktion in die Kachel
+  - Screenreader: Legendeneinträge sagen, ob eine Serie zu sehen ist; mit Tipp-Aktion bleiben Legende und Tabelle erreichbar; Diagramme aus Dashboard-Bausteinen ohne Titel haben einen Namen
 
 ## 1.10.1 - 2026-12-03
 
