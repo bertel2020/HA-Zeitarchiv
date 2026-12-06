@@ -16,6 +16,7 @@ const TEXTS = {
     show_change: 'Änderung anzeigen', include_zero: 'Nullpunkt einbeziehen',
     style_line: 'Linie', style_area: 'Fläche', style_bars: 'Balken',
     color_accent: 'Akzentfarbe', color_trend: 'Nach Trend (steigt oder fällt)',
+    color_trend_inverse: 'Nach Trend, Anstieg rot (z. B. Verbrauch)',
   },
   en: {
     name: 'Zeitarchiv history', latest: 'latest', changed: 'change',
@@ -27,6 +28,7 @@ const TEXTS = {
     show_change: 'Show change', include_zero: 'Include zero',
     style_line: 'Line', style_area: 'Area', style_bars: 'Bars',
     color_accent: 'Accent color', color_trend: 'By trend (rising or falling)',
+    color_trend_inverse: 'By trend, rise in red (e.g. consumption)',
   },
   fr: {
     name: 'Évolution Zeitarchiv',
@@ -54,6 +56,7 @@ const TEXTS = {
     style_bars: 'Barres',
     color_accent: 'Couleur d\'accent',
     color_trend: 'Selon la tendance (hausse ou baisse)',
+    color_trend_inverse: 'Selon la tendance, hausse en rouge (p. ex. consommation)',
   },
   es: {
     name: 'Evolución Zeitarchiv',
@@ -81,6 +84,7 @@ const TEXTS = {
     style_bars: 'Barras',
     color_accent: 'Color de acento',
     color_trend: 'Según la tendencia (sube o baja)',
+    color_trend_inverse: 'Según la tendencia, subida en rojo (p. ej., consumo)',
   },
   pt: {
     name: 'Evolução Zeitarchiv',
@@ -108,6 +112,7 @@ const TEXTS = {
     style_bars: 'Barras',
     color_accent: 'Cor de destaque',
     color_trend: 'Segundo a tendência (sobe ou desce)',
+    color_trend_inverse: 'Segundo a tendência, subida a vermelho (p. ex. consumo)',
   },
   pl: {
     name: 'Przebieg Zeitarchiv',
@@ -135,6 +140,7 @@ const TEXTS = {
     style_bars: 'Słupki',
     color_accent: 'Kolor akcentu',
     color_trend: 'Według trendu (rośnie lub spada)',
+    color_trend_inverse: 'Według trendu, wzrost na czerwono (np. zużycie)',
   },
   nl: {
     name: 'Zeitarchiv-verloop',
@@ -162,6 +168,7 @@ const TEXTS = {
     style_bars: 'Staven',
     color_accent: 'Accentkleur',
     color_trend: 'Volgens trend (stijgend of dalend)',
+    color_trend_inverse: 'Volgens trend, stijging in rood (bijv. verbruik)',
   },
   it: {
     name: 'Andamento Zeitarchiv',
@@ -189,6 +196,7 @@ const TEXTS = {
     style_bars: 'Barre',
     color_accent: 'Colore di accento',
     color_trend: 'Per tendenza (sale o scende)',
+    color_trend_inverse: 'Per tendenza, aumento in rosso (es. consumo)',
   },
 };
 
@@ -229,8 +237,10 @@ const sparkSvg = (values, o) => {
   const x = (i) => (count === 1 ? W / 2 : pad + ((W - 2 * pad) * i) / (count - 1));
   const y = (v) => H - pad - ((H - 2 * pad) * (v - min)) / (max - min);
   const rising = values[count - 1] >= values[0];
-  const color = o.color === 'trend'
-    ? (rising ? 'var(--success-color, #43a047)' : 'var(--error-color, #db4437)')
+  // 'trend': Anstieg grün; 'trend_inverse': Anstieg rot, für Größen, bei denen weniger besser ist (Verbrauch).
+  const good = o.color === 'trend_inverse' ? !rising : rising;
+  const color = o.color === 'trend' || o.color === 'trend_inverse'
+    ? (good ? 'var(--success-color, #43a047)' : 'var(--error-color, #db4437)')
     : 'var(--primary-color, #03a9f4)';
   const points = values.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`);
   let svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(o.label || '')}">`;
@@ -302,7 +312,7 @@ class ZeitarchivSparkline extends HTMLElement {
       schema: [
         select('range', RANGES.map((value) => ({value, label: label(`range_${value}`)}))),
         select('style', ['line', 'area', 'bars'].map((value) => ({value, label: label(`style_${value}`)}))),
-        select('color', ['accent', 'trend'].map((value) => ({value, label: label(`color_${value}`)}))),
+        select('color', ['accent', 'trend', 'trend_inverse'].map((value) => ({value, label: label(`color_${value}`)}))),
         {name: 'min_max', selector: {boolean: {}}},
         {name: 'show_change', selector: {boolean: {}}},
         {name: 'include_zero', selector: {boolean: {}}},
@@ -410,7 +420,7 @@ class ZeitarchivSparkline extends HTMLElement {
       ? `<span class="warn">${text(this._hass, 'stale', {min: Math.max(1, Math.round((Date.now() - this._lastGood) / 60000))})}</span>`
       : `<span>${text(this._hass, `range_${c.range}`)}</span>`;
     const right = c.show_change
-      ? `<span class="${change >= 0 ? 'up' : 'down'}">${change >= 0 ? '+' : '−'}${number.format(Math.abs(change))}${unit}</span>`
+      ? `<span class="${(change >= 0) !== (c.color === 'trend_inverse') ? 'up' : 'down'}">${change >= 0 ? '+' : '−'}${number.format(Math.abs(change))}${unit}</span>`
       : '<span></span>';
     const last = number.format(values[values.length - 1]);
     const label = `${text(this._hass, 'name')}, ${text(this._hass, `range_${c.range}`)}: ${text(this._hass, 'latest')} ${[last, data.unit].filter(Boolean).join(' ')}, ${text(this._hass, 'changed')} ${change >= 0 ? '+' : '−'}${number.format(Math.abs(change))}`;

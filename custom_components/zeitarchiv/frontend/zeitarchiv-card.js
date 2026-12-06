@@ -1232,7 +1232,10 @@ const STYLE = `
   ha-card { overflow: hidden; }
   ha-card.clickable { cursor: pointer; }
   .action-target:focus-visible, .tablebox:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; border-radius: 4px; }
-  .header { padding: 12px 16px 0; font-size: var(--ha-card-header-font-size, 18px); font-weight: 500; color: var(--primary-text-color); }
+  /* Wie der Titel der Karten von Home Assistant (.card-header): 24 px, normal, folgt der Textgröße des Themas. */
+  .header { padding: 20px 16px 0; font-size: var(--ha-card-header-font-size, var(--ha-font-size-2xl, 24px));
+            font-weight: var(--ha-font-weight-normal, 400); line-height: var(--ha-line-height-condensed, 1.2); letter-spacing: -0.012em;
+            color: var(--ha-card-header-color, var(--primary-text-color)); }
   .body { position: relative; padding: 8px 8px 12px; }
   .chart { width: 100%; }
   .note { padding: 16px; color: var(--secondary-text-color); }
@@ -2031,7 +2034,8 @@ class ZeitarchivCard extends HTMLElement {
     const option = make(runtime.ElementChartRender, colors, {band: this._config.band !== false, narrow: this._els.chart.clientWidth < 520}, palette);
     if (!option) { this._showNote('noData'); return; }
     this._chart.setOption(option, true);
-    this._els.chart.setAttribute('aria-label', `${this._config.title || result.title || ''}`);
+    // Wie bei den Charts „Diagramm …“: ohne eigenen Titel hatte das Bild sonst einen leeren Namen.
+    this._els.chart.setAttribute('aria-label', text(this._hass, 'chartLabel', {title: this._config.title || result.title || result.name || ''}));
     this._applyAction();
     this._chart.resize();
     this._shown = true;
