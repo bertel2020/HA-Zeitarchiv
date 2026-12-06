@@ -11,6 +11,7 @@
 - **Lovelace-Karte**: Zeilen mit der Anzeige „Dauer (hh:mm)“ zeigen Stunden ohne Tage wie in der App
 - **Sprachen**: Einrichtung, Optionen und Lovelace-Karte auf Französisch, Spanisch, Portugiesisch (Portugal) und Polnisch
   - Die Karte folgt der Sprache von Home Assistant; andere Sprachen bekommen Englisch
+  - Danke an @Locodice67 für den Vorschlag zur französischen Übersetzung; viele seiner Formulierungen sind übernommen
 
 ## 1.10.1 - 2026-12-03
 

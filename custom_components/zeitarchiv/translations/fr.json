@@ -19,7 +19,7 @@
       },
       "reconfigure": {
         "title": "Zeitarchiv – Modifier la connexion",
-        "description": "Modifier l'hôte, le port ou le jeton ultérieurement — par ex. si le jeton a été régénéré ou supprimé dans les paramètres de l'app (section « Connexion »).",
+        "description": "Mettez à jour l'hôte, le port et le jeton — par exemple si le jeton a été régénéré ou supprimé dans les paramètres de l'app (section « Connexion »).",
         "data": {
           "name": "Nom de la connexion",
           "host": "Hôte",
@@ -44,10 +44,10 @@
         }
       },
       "reauth_confirm_demo_warning": {
-        "title": "Zeitarchiv – La cible fonctionne en mode démo",
-        "description": "Le nouveau jeton appartient à une instance qui fonctionne actuellement en mode démo — probablement parce que l'app a été basculée alors que « {connection} » avait encore l'ancien jeton. L'appliquer quand même ? En cas d'annulation, le jeton actuel reste inchangé et fonctionnera de nouveau automatiquement dès que l'app repassera en mode production.",
+        "title": "Zeitarchiv – la cible fonctionne en mode démo",
+        "description": "Le nouveau jeton appartient à une instance qui fonctionne actuellement en mode démo — probablement parce que l'app a été basculée alors que « {connection} » utilisait encore l'ancien jeton. L'utiliser quand même ? Si vous annulez, le jeton précédent reste inchangé et fonctionnera de nouveau de lui-même dès que l'app repassera en production.",
         "data": {
-          "confirm": "Appliquer quand même"
+          "confirm": "L'utiliser quand même"
         },
         "data_description": {
           "confirm": "Cochez uniquement si cette connexion doit réellement écrire dans l'instance de démo."
@@ -55,16 +55,16 @@
       }
     },
     "error": {
-      "invalid_name": "Veuillez saisir un nom de connexion.",
-      "cannot_connect": "La connexion à l'app a échoué. Est-elle en cours d'exécution et le port est-il accessible ?",
-      "invalid_auth": "Le jeton API a été refusé par l'app.",
+      "invalid_name": "Saisissez un nom de connexion.",
+      "cannot_connect": "Impossible de se connecter à l'app. Est-elle démarrée et le port est-il accessible ?",
+      "invalid_auth": "L'app a refusé le jeton API.",
       "unknown": "Erreur inattendue.",
       "already_configured": "Une connexion existe déjà pour cet hôte, ce port et ce jeton."
     },
     "abort": {
       "reconfigure_successful": "Connexion mise à jour.",
       "reauth_successful": "Nouveau jeton enregistré.",
-      "demo_mode_reauth_cancelled": "Annulé — le jeton actuel reste inchangé.",
+      "demo_mode_reauth_cancelled": "Annulé — le jeton précédent reste inchangé.",
       "already_configured": "Une connexion existe déjà pour cet hôte, ce port et ce jeton."
     }
   },
@@ -72,51 +72,51 @@
     "step": {
       "init": {
         "title": "Zeitarchiv – Paramètres",
-        "description": "Définissez à l'aide d'étiquettes les entités que Zeitarchiv enregistre, ou transférez des filtres en toute sécurité entre systèmes Home Assistant.",
+        "description": "Utilisez des étiquettes pour choisir ce que Zeitarchiv enregistre, ou transférez les filtres en toute sécurité entre des systèmes Home Assistant.",
         "menu_options": {
           "filters": "Modifier les filtres d'archivage",
-          "overview": "Entités actuellement enregistrées",
+          "overview": "Entités actuellement incluses",
           "card_sharing": "Partager la carte",
           "export": "Exporter les filtres en YAML",
           "import": "Importer les filtres depuis YAML"
         },
         "menu_option_descriptions": {
-          "filters": "Sélectionnez de préférence des étiquettes ; les autres modes de sélection et les exclusions sont facultatifs.",
-          "overview": "Vérifier les entités enregistrées, sans état et exclues.",
+          "filters": "Privilégiez les étiquettes ; les autres méthodes de sélection et les exclusions sont facultatives.",
+          "overview": "Examinez les entités incluses, sans état actuel et exclues.",
           "card_sharing": "Affiche la carte Zeitarchiv aussi aux utilisateurs sans droits d'administrateur, par exemple sur des tablettes murales.",
-          "export": "Copier les filtres actuels sans hôte ni jeton API.",
-          "import": "Lire un export Zeitarchiv et remplacer les filtres actuels."
+          "export": "Copiez les filtres actuels sans l'hôte ni le jeton API.",
+          "import": "Chargez un export Zeitarchiv et remplacez les filtres actuels."
         }
       },
       "filters": {
         "title": "Zeitarchiv – Filtres d'archivage",
-        "description": "Les étiquettes sont la sélection recommandée. Sont enregistrées les entités étiquetées directement ainsi que les entités des appareils et zones étiquetés. Plusieurs étiquettes se combinent par un OU ; les modifications ultérieures des étiquettes s'appliquent aux changements d'état suivants sans nouvel enregistrement. Vous réglez la résolution et la conservation dans Zeitarchiv même (Paramètres → Archivage).",
+        "description": "Les étiquettes constituent la méthode de sélection recommandée. Les entités étiquetées directement et les entités appartenant à des appareils étiquetés ou à des zones étiquetées sont incluses. Plusieurs étiquettes sont combinées avec une logique OU ; les modifications ultérieures des étiquettes s'appliquent aux changements d'état suivants sans qu'il soit nécessaire d'enregistrer à nouveau les options. Configurez la résolution et la conservation dans Zeitarchiv lui-même (Paramètres → Archivage).",
         "data": {
-          "labels": "Étiquettes (recommandé)"
+          "labels": "Étiquettes (recommandées)"
         },
         "data_description": {
           "labels": "Une étiquette peut être attribuée directement à une entité, un appareil ou une zone. Les exclusions sont toujours prioritaires."
         },
         "sections": {
           "additional_selection": {
-            "name": "Autres possibilités de sélection",
-            "description": "Enregistrer en complément, si besoin, des entités, zones, appareils ou motifs individuels.",
+            "name": "Méthodes de sélection supplémentaires",
+            "description": "Incluez éventuellement des entités individuelles, des zones, des appareils ou des motifs.",
             "data": {
               "entities": "Entités individuelles",
               "areas": "Zones",
               "devices": "Appareils",
-              "entity_patterns": "Inclure des motifs d'entités"
+              "entity_patterns": "Motifs d'entités à inclure"
             },
             "data_description": {
-              "entity_patterns": "Un motif par ligne. Sans point, seul l'ID d'objet est vérifié (`*_leistung`) ; avec un point, l'entity_id complet (`sensor.wetter_*`). `*` et `?` sont autorisés."
+              "entity_patterns": "Un motif par ligne. Les motifs sans point correspondent à l'ID d'objet (`*_power`), les motifs avec un point à l'ID d'entité complet (`sensor.weather_*`). `*` et `?` sont pris en charge."
             }
           },
           "exclusions": {
             "name": "Exclusions",
-            "description": "Les exceptions s'appliquent quelle que soit la manière dont une entité a été sélectionnée.",
+            "description": "Les exceptions s'appliquent quel que soit le mode de sélection d'une entité.",
             "data": {
               "exclude_entities": "Entités exclues",
-              "exclude_entity_patterns": "Exclure des motifs d'entités"
+              "exclude_entity_patterns": "Motifs d'entités à exclure"
             },
             "data_description": {
               "exclude_entity_patterns": "Un motif par ligne. Les exclusions sont toujours prioritaires, par exemple `*_id` ou `sensor.*_raw`."
@@ -129,18 +129,18 @@
               "decimal_places": "Décimales"
             },
             "data_description": {
-              "decimal_places": "Les mesures numériques sont arrondies avant la transmission ; de 0 à 3 décimales sont possibles. Recommandation : 3 (par défaut). Moins de décimales peut économiser de l'espace de stockage, mais réduire la précision pour les mesures fines. Les états de commutation sont dans tous les cas enregistrés en 1/0."
+              "decimal_places": "Les mesures numériques sont arrondies avant la transmission ; vous pouvez choisir entre 0 et 3 décimales. Recommandé : 3 (par défaut). Moins de décimales peuvent économiser de l'espace de stockage, mais réduire la précision des mesures fines. Les états des interrupteurs sont enregistrés en 1/0 indépendamment de ce réglage."
             }
           }
         }
       },
       "filter_preview": {
         "title": "Zeitarchiv – Aperçu des filtres",
-        "description": "La sélection a été résolue par rapport aux entités actuellement connues. Étiquettes sélectionnées : **{label_count}**. Les appareils et zones étiquetés apparaissent avec leurs entity_id associés.\n\n**Traitement des valeurs :** les mesures numériques sont arrondies à **{decimal_places} décimales** au maximum avant la transmission. Les états de commutation sont enregistrés en **1/0**.\n\n**Sélectionnées par le filtre : {current_count}** ({domain_summary})\n\n{current_entities}\n\n**Enregistrées, actuellement sans état : {without_state_count}**\n\n{without_state_entities}\n\n**Retirées par les exclusions : {excluded_count}**\n\n{excluded_entities}\n\n{limit_note}\n\n**Valider** enregistre ces filtres."
+        "description": "La sélection a été évaluée par rapport aux entités actuellement connues. Étiquettes sélectionnées : **{label_count}**. Les appareils et zones étiquetés apparaissent avec leurs ID d'entité associés.\n\n**Traitement des valeurs :** les mesures numériques sont arrondies à **{decimal_places}** décimale(s) au maximum avant la transmission. Les états des interrupteurs sont enregistrés en **1/0**.\n\n**Sélectionnées par le filtre : {current_count}** ({domain_summary})\n\n{current_entities}\n\n**Enregistrées sans état actuel : {without_state_count}**\n\n{without_state_entities}\n\n**Supprimées par les exclusions : {excluded_count}**\n\n{excluded_entities}\n\n{limit_note}\n\nSélectionnez **Valider** pour enregistrer ces filtres."
       },
       "overview": {
-        "title": "Zeitarchiv – Entités actuellement enregistrées",
-        "description": "Cet aperçu évalue les filtres enregistrés par rapport aux entités actuellement connues. Étiquettes sélectionnées : **{label_count}**.\n\n**Traitement des valeurs :** les mesures numériques sont arrondies à **{decimal_places} décimales** au maximum avant la transmission. Les états de commutation sont enregistrés en **1/0**.\n\n**Sélectionnées par le filtre : {current_count}** ({domain_summary})\n\n{current_entities}\n\n**Enregistrées, actuellement sans état : {without_state_count}**\n\n{without_state_entities}\n\n**Retirées par les exclusions : {excluded_count}**\n\n{excluded_entities}\n\n{limit_note}\n\n**Valider** vous ramène aux paramètres ; aucun filtre n'est modifié."
+        "title": "Zeitarchiv – Entités actuellement incluses",
+        "description": "Cet aperçu évalue les filtres enregistrés par rapport aux entités actuellement connues. Étiquettes sélectionnées : **{label_count}**.\n\n**Traitement des valeurs :** les mesures numériques sont arrondies à **{decimal_places}** décimale(s) au maximum avant la transmission. Les états des interrupteurs sont enregistrés en **1/0**.\n\n**Sélectionnées par le filtre : {current_count}** ({domain_summary})\n\n{current_entities}\n\n**Enregistrées sans état actuel : {without_state_count}**\n\n{without_state_entities}\n\n**Supprimées par les exclusions : {excluded_count}**\n\n{excluded_entities}\n\n{limit_note}\n\nSélectionnez **Valider** pour revenir aux paramètres ; aucun filtre n'est modifié."
       },
       "card_sharing": {
         "title": "Zeitarchiv – Partager la carte",
@@ -152,27 +152,27 @@
       },
       "export": {
         "title": "Zeitarchiv – Exporter les filtres",
-        "description": "Copiez le contenu YAML et enregistrez-le dans un fichier ou collez-le sur un autre système sous « Importer les filtres depuis YAML ». L'hôte et le jeton API ne sont pas inclus. Notez que les étiquettes, zones et appareils utilisent des ID internes. « Valider » vous ramène au menu.",
+        "description": "Copiez le contenu YAML et enregistrez-le dans un fichier, ou collez-le dans « Importer les filtres depuis YAML » sur un autre système. L'hôte et le jeton API ne sont pas inclus. Notez que les étiquettes, les zones et les appareils utilisent des ID internes. Sélectionnez « Valider » pour revenir au menu.",
         "data": {
           "yaml_config": "Configuration YAML"
         }
       },
       "import": {
         "title": "Zeitarchiv – Importer les filtres",
-        "description": "Collez un contenu YAML Zeitarchiv exporté auparavant. L'import remplace tous les filtres actuels. Les étiquettes, zones et appareils ne fonctionnent que si leurs ID internes correspondent sur ce système. Les anciens exports avec des domaines sont convertis une seule fois en entités concrètes actuellement connues.",
+        "description": "Collez un document YAML Zeitarchiv précédemment exporté. L'importation remplace tous les filtres actuels. Les étiquettes, les zones et les appareils ne fonctionnent que si leurs ID internes correspondent sur ce système. Les domaines des anciens exports sont convertis une seule fois en entités réelles actuellement connues.",
         "data": {
           "yaml_config": "Configuration YAML"
         }
       }
     },
     "error": {
-      "invalid_yaml": "La syntaxe du YAML est invalide.",
+      "invalid_yaml": "La syntaxe YAML n'est pas valide.",
       "invalid_structure": "Le contenu n'est pas un export de filtres Zeitarchiv valide.",
-      "unsupported_format": "Le format ou la version de cet export n'est pas pris en charge.",
+      "unsupported_format": "Ce format ou cette version d'export n'est pas pris en charge.",
       "invalid_domain": "L'export contient un domaine non pris en charge.",
-      "invalid_entity": "L'export contient un entity_id invalide.",
-      "invalid_pattern": "Le motif est invalide. Sont autorisés les caractères d'un entity_id ainsi que * et ?.",
-      "too_many_patterns": "100 entrées au maximum sont autorisées par champ de motifs."
+      "invalid_entity": "L'export contient un ID d'entité non valide.",
+      "invalid_pattern": "Le motif n'est pas valide. Les caractères des ID d'entité ainsi que * et ? sont autorisés.",
+      "too_many_patterns": "Chaque champ de motif accepte au maximum 100 entrées."
     },
     "abort": {
       "card_unavailable": "L'app Zeitarchiv est injoignable ou trop ancienne pour la carte. Veuillez vérifier ou mettre à jour l'app."
@@ -190,7 +190,7 @@
         "name": "Enregistrements transmis (depuis le démarrage)"
       },
       "dropped_count": {
-        "name": "Événements rejetés (depuis le démarrage)"
+        "name": "Événements abandonnés (depuis le démarrage)"
       },
       "latest_backup": {
         "name": "Dernière sauvegarde"
@@ -208,7 +208,7 @@
         "name": "Échec de la sauvegarde"
       },
       "entities_inactive": {
-        "name": "Entités inactives détectées"
+        "name": "Entités inactives"
       },
       "health_issue": {
         "name": "Avis de maintenance"
@@ -221,27 +221,27 @@
   "issues": {
     "backup_job_failed": {
       "title": "Échec de la sauvegarde Zeitarchiv",
-      "description": "La dernière sauvegarde pour « {connection} » a échoué : {detail}\n\nDétails et étapes suivantes dans l'app Zeitarchiv (Paramètres → Sauvegarde)."
+      "description": "La dernière exécution de sauvegarde pour « {connection} » a échoué : {detail}\n\nConsultez l'app Zeitarchiv (Paramètres → Sauvegarde) pour plus de détails et les étapes suivantes."
     },
     "retention_job_failed": {
       "title": "Échec de la conservation Zeitarchiv",
-      "description": "La dernière exécution de la conservation pour « {connection} » a échoué : {detail}\n\nDétails dans l'app Zeitarchiv (Paramètres → Archivage)."
+      "description": "La dernière exécution de la conservation pour « {connection} » a échoué : {detail}\n\nConsultez l'app Zeitarchiv (Paramètres → Archivage) pour plus de détails."
     },
     "housekeeping_inactive_entities_error": {
-      "title": "Zeitarchiv : entités inactives depuis longtemps",
-      "description": "Pour « {connection} », une ou plusieurs entités ne se manifestent plus depuis plusieurs jours : {detail}\n\nDétails dans l'app Zeitarchiv."
+      "title": "Zeitarchiv : entités inactives depuis un certain temps",
+      "description": "Une ou plusieurs entités pour « {connection} » n'ont pas transmis de valeur depuis plusieurs jours : {detail}\n\nConsultez l'app Zeitarchiv pour plus de détails."
     },
     "integration_outdated": {
       "title": "Intégration Zeitarchiv obsolète",
       "description": "La connexion « {connection} » signale une version obsolète de l'intégration : {detail}\n\nVeuillez la mettre à jour via HACS ou manuellement."
     },
     "housekeeping_host_disk_space_low": {
-      "title": "L'espace disque de l'hôte devient insuffisant",
-      "description": "Pour « {connection} », l'espace libre sur le système de fichiers de l'hôte devient insuffisant : {detail}\n\nDétails dans l'app Zeitarchiv (Paramètres → Housekeeping)."
+      "title": "Espace disque de l'hôte faible",
+      "description": "L'espace disque libre sur le système de fichiers de l'hôte est faible pour « {connection} » : {detail}\n\nConsultez l'app Zeitarchiv (Paramètres → Housekeeping) pour plus de détails."
     },
     "demo_mode_paused": {
       "title": "Connexion Zeitarchiv en pause",
-      "description": "La connexion « {connection} » n'envoie actuellement rien, car l'app fonctionne en mode démo — ce n'est pas un problème de jeton. Elle reprend automatiquement dès que l'app repasse en mode production."
+      "description": "La connexion « {connection} » n'envoie rien pour le moment car l'app fonctionne en mode démo — il ne s'agit pas d'un problème de jeton. Elle reprendra d'elle-même dès que l'app repassera en production."
     },
     "text_states_not_archived": {
       "title": "Zeitarchiv : les entités à valeurs textuelles ne sont pas encore archivées",

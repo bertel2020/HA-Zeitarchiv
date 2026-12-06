@@ -11,6 +11,7 @@
 - **Lovelace card**: rows with the display "Duration (hh:mm)" show hours without days, like in the app
 - **Languages**: setup, options and the Lovelace card in French, Spanish, Portuguese (Portugal) and Polish
   - The card follows the language of Home Assistant; other languages get English
+  - Thanks to @Locodice67 for the French translation proposal; many of its wordings are now included
 
 ## 1.10.1 - 2026-12-03
 
