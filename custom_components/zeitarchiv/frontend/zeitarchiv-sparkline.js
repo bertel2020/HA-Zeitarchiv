@@ -236,7 +236,9 @@ const sparkSvg = (values, o) => {
   let svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(o.label || '')}">`;
   if (o.style === 'bars') {
     const width = Math.max(1.5, ((W - 2 * pad) / count) * 0.62);
-    const base = y(Math.max(min, 0));
+    // Die Balken stehen auf der Null, liegt sie im Bereich, sonst auf dem Rand, der ihr am nächsten ist: bei nur
+    // negativen Werten (etwa Einspeisung) lag y(0) sonst über der Fläche und die Balken ragten in die Kachel.
+    const base = y(Math.min(Math.max(0, min), max));
     values.forEach((v, i) => {
       const top = y(v);
       svg += `<rect x="${(x(i) - width / 2).toFixed(1)}" y="${Math.min(top, base).toFixed(1)}" width="${width.toFixed(1)}" height="${Math.max(1, Math.abs(base - top)).toFixed(1)}" rx="1" fill="${color}" opacity=".85"/>`;
@@ -441,7 +443,9 @@ const registerSparkline = () => {
   if (!window.customCardFeatures.some((feature) => feature.type === 'zeitarchiv-sparkline')) {
     window.customCardFeatures.push({
       type: 'zeitarchiv-sparkline',
-      name: TEXTS[pickLang(document.documentElement.lang)].name,
+      // Erst beim Lesen übersetzt: das Modul läuft oft, bevor Home Assistant die Sprache am Dokument setzt, und
+      // ein fest eingetragener Name blieb dann englisch.
+      get name() { return TEXTS[pickLang(document.documentElement.lang)].name; },
       configurable: true,
       // Nur Zahlen-Entitäten; ob das Zeitarchiv sie archiviert, zeigt das Feature selbst an.
       isSupported: (hass, context) => NUMERIC_DOMAINS.test(context?.entity_id || ''),

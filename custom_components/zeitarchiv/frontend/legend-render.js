@@ -131,7 +131,8 @@
       const inactive = hiddenSet.has(item.name) ? ' inactive' : '';
       // Die Dauer-Zeile eines Schalters ist keine Serie im Chart und lässt sich nicht umschalten.
       if (item.extra) return `<span class="chart-legend-item static">${legendSwatch(item)}<span class="name">${escapeHtml(item.name)}</span>${values}</span>`;
-      return `<span class="chart-legend-item${inactive}" data-series="${escapeHtml(item.name)}" role="button" tabindex="0">`
+      // aria-pressed: ob die Serie zu sehen ist; das Durchstreichen allein erreicht Screenreader nicht.
+      return `<span class="chart-legend-item${inactive}" data-series="${escapeHtml(item.name)}" role="button" tabindex="0" aria-pressed="${!inactive}">`
            + legendSwatch(item)
            + `<span class="name">${escapeHtml(item.name)}</span>${values}</span>`;
     };
@@ -163,7 +164,7 @@
         return `<tr class="chart-legend-table-row static"><td class="legend-name-col"><span class="legend-name-cell">`
              + `${legendSwatch(item)}<span class="name">${escapeHtml(item.name)}</span></span></td>${cells}</tr>`;
       }
-      return `<tr class="chart-legend-table-row${inactive}${member ? ' chart-legend-group-member' : ''}" data-series="${escapeHtml(item.name)}" role="button" tabindex="0">`
+      return `<tr class="chart-legend-table-row${inactive}${member ? ' chart-legend-group-member' : ''}" data-series="${escapeHtml(item.name)}" role="button" tabindex="0" aria-pressed="${!inactive}">`
            + `<td class="legend-name-col"><span class="legend-name-cell">`
            + legendSwatch(item)
            + `<span class="name">${escapeHtml(item.name)}</span></span></td>${cells}</tr>`;

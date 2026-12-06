@@ -1065,9 +1065,12 @@ const ELEMENT_FIELDS = new Set(['role', 'years', 'mode', 'limit', 'metric', 'ban
 // Die Fassung des Vertrags mit der App (card_routes.SPEC_VERSION).
 const SPEC_VERSION = 1;
 
-// Standardpalette der App (--chart-1 bis --chart-8), in hellem und dunklem Thema gleich.
+// Standardpalette der App (--chart-1 bis --chart-8).
 const APP_PALETTE = ['#0C6B5D', '#B15E1B', '#3B6FA0', '#8B5FBF', '#C4472B', '#4C8C4A', '#B0932A', '#5C6B73'];
-const PALETTES = {light: APP_PALETTE, dark: APP_PALETTE};
+// Im dunklen Thema dieselben Töne; nur die drei, die auf einer dunklen Karte (#1c1c1c) unter etwa 3,3 : 1 lagen
+// (--chart-1 nur 2,7 : 1), sind aufgehellt: #0C6B5D, #3B6FA0 und #5C6B73 um 20, 15 und 15 % mit Weiß gemischt.
+const APP_PALETTE_DARK = ['#3D897D', '#B15E1B', '#5885AE', '#8B5FBF', '#C4472B', '#4C8C4A', '#B0932A', '#748188'];
+const PALETTES = {light: APP_PALETTE, dark: APP_PALETTE_DARK};
 
 const text = (hass, key, values) => {
   const table = TEXTS[pickLang(hass?.locale?.language || hass?.language, Object.keys(TEXTS))];
@@ -1228,7 +1231,7 @@ const STYLE = `
   :host { display: block; }
   ha-card { overflow: hidden; }
   ha-card.clickable { cursor: pointer; }
-  ha-card.clickable:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; }
+  .action-target:focus-visible, .tablebox:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; border-radius: 4px; }
   .header { padding: 12px 16px 0; font-size: var(--ha-card-header-font-size, 18px); font-weight: 500; color: var(--primary-text-color); }
   .body { position: relative; padding: 8px 8px 12px; }
   .chart { width: 100%; }
@@ -1244,6 +1247,13 @@ const STYLE = `
   .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
   .tablebox { overflow: auto; padding: 4px 8px 12px; color: var(--primary-text-color); }
   .tablebox table { margin: 0; }
+  /* Seitlich mehr Spalten, als hineinpassen: ein Verlauf am Rand zeigt, dass es dort weitergeht (die Rollbalken
+     von macOS, iOS und Android sind unsichtbar, solange nicht gerollt wird). */
+  .tablewrap { position: relative; }
+  .scrollcue { position: absolute; top: 0; bottom: 12px; width: 28px; pointer-events: none; opacity: 0; transition: opacity .15s; }
+  .scrollcue.left { left: 0; background: linear-gradient(to left, transparent, var(--ha-card-background, var(--card-background-color, #fff))); }
+  .scrollcue.right { right: 0; background: linear-gradient(to right, transparent, var(--ha-card-background, var(--card-background-color, #fff))); }
+  .tablewrap.more-left .scrollcue.left, .tablewrap.more-right .scrollcue.right { opacity: 1; }
   .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; padding: 4px 0; }
   .kpi-tile { padding: 8px 10px; border-radius: 8px; background: var(--secondary-background-color, rgba(127, 127, 127, .08)); min-width: 0; }
   .kpi-label { font-size: 12px; color: var(--secondary-text-color); }
@@ -1295,7 +1305,11 @@ class ZeitarchivCard extends HTMLElement {
         <div class="body">
           <div class="chart" role="img" hidden></div>
           <div class="legend" hidden></div>
-          <div class="tablebox" hidden></div>
+          <div class="tablewrap">
+            <div class="tablebox" hidden></div>
+            <div class="scrollcue left" aria-hidden="true"></div>
+            <div class="scrollcue right" aria-hidden="true"></div>
+          </div>
           <style class="tablecss"></style>
           <div class="note" role="status"></div>
         </div>
@@ -1305,9 +1319,12 @@ class ZeitarchivCard extends HTMLElement {
       header: this.shadowRoot.querySelector('.header'), legend: this.shadowRoot.querySelector('.legend'), chart: this.shadowRoot.querySelector('.chart'),
       note: this.shadowRoot.querySelector('.note'), badge: this.shadowRoot.querySelector('.badge'),
       table: this.shadowRoot.querySelector('.tablebox'),
+      tableWrap: this.shadowRoot.querySelector('.tablewrap'),
       tableCss: this.shadowRoot.querySelector('.tablecss'),
     };
     this._els.card = this.shadowRoot.querySelector('ha-card');
+    this._actionTarget = null;
+    this._els.table.addEventListener('scroll', () => this._updateScrollCue());
     this._wireTableTips();
     this._wireAction();
     this._wireLegend();
@@ -1319,9 +1336,9 @@ class ZeitarchivCard extends HTMLElement {
     const card = this._els.card;
     card.addEventListener('click', () => this._fireAction());
     card.addEventListener('keydown', (event) => {
-      // Nur, wenn die Karte selbst den Fokus hat: Enter/Leertaste auf einem Legendeneintrag bubbelte sonst hierher,
-      // löste die tap_action aus und verhinderte mit preventDefault() das Umschalten der Serie.
-      if (event.target !== card) return;
+      // Nur, wenn die Schaltfläche der Karte selbst den Fokus hat: Enter/Leertaste auf einem Legendeneintrag bubbelte
+      // sonst hierher, löste die tap_action aus und verhinderte mit preventDefault() das Umschalten der Serie.
+      if (!this._actionTarget || event.target !== this._actionTarget) return;
       if ((event.key === 'Enter' || event.key === ' ') && this._actionOn()) { event.preventDefault(); this._fireAction(); }
     });
   }
@@ -1342,17 +1359,39 @@ class ZeitarchivCard extends HTMLElement {
     }));
   }
 
-  // Als Schaltfläche kennzeichnen (Tastatur, Screenreader). Der Beschriftungstext ist der des Charts, weil eine
-  // Schaltfläche ihren Inhalt für Screenreader zusammenfasst.
+  // Als Schaltfläche (Tastatur, Screenreader) gilt nicht die ganze Karte: in einer Schaltfläche wären die
+  // Legendeneinträge und die rollbare Tabelle für Screenreader nicht mehr einzeln erreichbar. Schaltfläche ist die
+  // Hauptfläche: das Chart (seine Beschreibung bleibt der Name), sonst der Titel, sonst die Tabelle. Ein Mausklick
+  // irgendwo auf der Karte löst die Aktion weiterhin aus (außer auf der Legende).
   _applyAction() {
-    const card = this._els.card;
+    const {card, chart, header, table} = this._els;
     const on = this._actionOn();
     card.classList.toggle('clickable', on);
-    if (!on) { card.removeAttribute('role'); card.removeAttribute('tabindex'); card.removeAttribute('aria-label'); return; }
-    card.setAttribute('role', 'button');
-    card.setAttribute('tabindex', '0');
-    const label = this._els.chart.getAttribute('aria-label') || this._els.header.textContent;
-    if (label) card.setAttribute('aria-label', label);
+    const target = !on ? null : [chart, header, table].find((el) => !el.hidden) || null;
+    this._actionTarget = target;
+    chart.setAttribute('role', target === chart ? 'button' : 'img');
+    for (const el of [chart, header, table]) {
+      el.classList.toggle('action-target', el === target);
+      if (el === target) el.setAttribute('tabindex', '0'); else el.removeAttribute('tabindex');
+    }
+    for (const el of [header, table]) {
+      if (el === target) el.setAttribute('role', 'button'); else el.removeAttribute('role');
+    }
+    if (target === table && header.textContent) table.setAttribute('aria-label', header.textContent);
+    else table.removeAttribute('aria-label');
+    this._updateScrollCue();
+  }
+
+  // Verlauf am linken und rechten Rand, solange die Tabelle seitlich weitergeht; eine rollbare Tabelle muss auch per
+  // Tastatur erreichbar sein (Pfeiltasten), darum dann tabindex.
+  _updateScrollCue() {
+    const box = this._els.table;
+    const over = !box.hidden && box.scrollWidth > box.clientWidth + 1;
+    this._els.tableWrap.classList.toggle('more-left', over && box.scrollLeft > 1);
+    this._els.tableWrap.classList.toggle('more-right', over && box.scrollLeft + box.clientWidth < box.scrollWidth - 1);
+    if (this._actionTarget !== box) {
+      if (over) box.setAttribute('tabindex', '0'); else box.removeAttribute('tabindex');
+    }
   }
 
   // Hinweise der Tabelle (data-tooltip-fixed). fixed-tooltip.js der App lauscht am document.body und sähe im
@@ -1465,8 +1504,9 @@ class ZeitarchivCard extends HTMLElement {
       this._observer.observe(this);
     }
     if (typeof ResizeObserver !== 'undefined') {
-      this._resize = new ResizeObserver(() => { this._chart?.resize(); this._restyleLegend(); });
+      this._resize = new ResizeObserver(() => { this._chart?.resize(); this._restyleLegend(); this._updateScrollCue(); });
       this._resize.observe(this._els.chart);
+      this._resize.observe(this._els.table);
     }
     // disconnectedCallback meldet das Abo ab; wird die Karte wieder eingehängt (Ansichtswechsel, Bearbeitungsmodus), muss es neu entstehen.
     if (this._hass && this._config) { this._followEnergy(); this._load(); }
@@ -1595,6 +1635,7 @@ class ZeitarchivCard extends HTMLElement {
     this._els.legend.hidden = true;
     this._els.table.hidden = true;
     this._shown = false;
+    this._applyAction();
   }
 
   _setHeader(name) {
@@ -1818,6 +1859,7 @@ class ZeitarchivCard extends HTMLElement {
       const item = document.createElement('button');
       item.type = 'button';
       item.className = `legend-item${this._hidden.has(name) ? ' inactive' : ''}`;
+      item.setAttribute('aria-pressed', String(!this._hidden.has(name)));
       const dot = document.createElement('span');
       dot.className = 'legend-dot';
       dot.style.background = (index >= 0 && this._chart.getVisual({seriesIndex: index}, 'color')) || 'var(--primary-color)';
@@ -1827,6 +1869,7 @@ class ZeitarchivCard extends HTMLElement {
         event.stopPropagation();
         if (this._hidden.has(name)) this._hidden.delete(name); else this._hidden.add(name);
         item.classList.toggle('inactive', this._hidden.has(name));
+        item.setAttribute('aria-pressed', String(!this._hidden.has(name)));
         this._setSeriesVisible(name, !this._hidden.has(name));
       });
       box.appendChild(item);
@@ -2421,7 +2464,8 @@ const registerCard = () => {
     window.customCards.push({
       type: 'zeitarchiv-card',
       name: 'Zeitarchiv',
-      description: TEXTS.en.description,
+      // Erst beim Lesen übersetzt: das Modul läuft oft, bevor Home Assistant die Sprache am Dokument setzt.
+      get description() { return text({locale: {language: document.documentElement.lang || 'en'}}, 'description'); },
       preview: true,
     });
   }
