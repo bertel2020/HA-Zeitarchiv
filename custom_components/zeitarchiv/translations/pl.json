@@ -1,0 +1,263 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Konfiguracja Zeitarchiv",
+        "description": "Połączenie z aplikacją Zeitarchiv. Możesz skonfigurować równolegle kilka nazwanych celów, na przykład system produkcyjny i testowy. Token API znajdziesz w ustawieniach aplikacji.",
+        "data": {
+          "name": "Nazwa połączenia",
+          "host": "Host",
+          "port": "Port",
+          "api_token": "Token API"
+        },
+        "data_description": {
+          "name": "Dowolna nazwa, np. „System produkcyjny” lub „System testowy”. Pojawia się w tytule integracji i w nazwie urządzenia.",
+          "host": "Nazwa hosta lub adres IP, pod którym Home Assistant osiąga aplikację Zeitarchiv.",
+          "port": "Port aplikacji Zeitarchiv, domyślnie 8127.",
+          "api_token": "Znajdziesz go w aplikacji Zeitarchiv w sekcji Ustawienia → Połączenie."
+        }
+      },
+      "reconfigure": {
+        "title": "Zeitarchiv – zmiana połączenia",
+        "description": "Zmień host, port lub token, np. gdy token został wygenerowany ponownie lub usunięty w ustawieniach aplikacji (sekcja „Połączenie”).",
+        "data": {
+          "name": "Nazwa połączenia",
+          "host": "Host",
+          "port": "Port",
+          "api_token": "Token API"
+        },
+        "data_description": {
+          "name": "Dowolna nazwa, np. „System produkcyjny” lub „System testowy”. Pojawia się w tytule integracji i w nazwie urządzenia.",
+          "host": "Nazwa hosta lub adres IP, pod którym Home Assistant osiąga aplikację Zeitarchiv.",
+          "port": "Port aplikacji Zeitarchiv, domyślnie 8127.",
+          "api_token": "Znajdziesz go w aplikacji Zeitarchiv w sekcji Ustawienia → Połączenie."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Zeitarchiv – token odrzucony",
+        "description": "Aplikacja odrzuciła zapisany token API — prawdopodobnie został wygenerowany ponownie lub usunięty w ustawieniach aplikacji (sekcja „Połączenie”). Wpisz nowy token.",
+        "data": {
+          "api_token": "Token API"
+        },
+        "data_description": {
+          "api_token": "Aktualny token z aplikacji Zeitarchiv, Ustawienia → Połączenie."
+        }
+      },
+      "reauth_confirm_demo_warning": {
+        "title": "Zeitarchiv – cel działa w trybie demo",
+        "description": "Nowy token należy do instancji, która działa obecnie w trybie demo — prawdopodobnie dlatego, że aplikacja została przełączona, gdy „{connection}” miało jeszcze stary token. Mimo to zastosować? Po anulowaniu dotychczasowy token pozostaje bez zmian i sam znów zacznie działać, gdy aplikacja wróci do trybu produkcyjnego.",
+        "data": {
+          "confirm": "Zastosuj mimo to"
+        },
+        "data_description": {
+          "confirm": "Zaznacz tylko wtedy, gdy to połączenie rzeczywiście ma zapisywać do instancji demo."
+        }
+      }
+    },
+    "error": {
+      "invalid_name": "Wpisz nazwę połączenia.",
+      "cannot_connect": "Nie udało się połączyć z aplikacją. Czy działa i czy port jest osiągalny?",
+      "invalid_auth": "Aplikacja odrzuciła token API.",
+      "unknown": "Nieoczekiwany błąd.",
+      "already_configured": "Połączenie dla tego hosta, portu i tokenu już istnieje."
+    },
+    "abort": {
+      "reconfigure_successful": "Połączenie zaktualizowane.",
+      "reauth_successful": "Nowy token zapisany.",
+      "demo_mode_reauth_cancelled": "Anulowano — dotychczasowy token pozostaje bez zmian.",
+      "already_configured": "Połączenie dla tego hosta, portu i tokenu już istnieje."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Zeitarchiv – ustawienia",
+        "description": "Za pomocą etykiet określ, które encje rejestruje Zeitarchiv, lub bezpiecznie przenieś filtry między systemami Home Assistant.",
+        "menu_options": {
+          "filters": "Edytuj filtry archiwum",
+          "overview": "Aktualnie rejestrowane encje",
+          "card_sharing": "Udostępnij kartę",
+          "export": "Eksportuj filtry jako YAML",
+          "import": "Importuj filtry z YAML"
+        },
+        "menu_option_descriptions": {
+          "filters": "Najlepiej wybierz etykiety; inne sposoby wyboru i wykluczenia są opcjonalne.",
+          "overview": "Sprawdź encje rejestrowane, bez stanu i wykluczone.",
+          "card_sharing": "Pokazuje kartę Zeitarchiv także użytkownikom bez uprawnień administratora, na przykład na tabletach ściennych.",
+          "export": "Skopiuj aktualne filtry bez hosta i tokenu API.",
+          "import": "Wczytaj eksport Zeitarchiv i zastąp aktualne filtry."
+        }
+      },
+      "filters": {
+        "title": "Zeitarchiv – filtry archiwum",
+        "description": "Zalecanym sposobem wyboru są etykiety. Rejestrowane są encje oznaczone bezpośrednio oraz encje oznaczonych urządzeń i obszarów. Kilka etykiet działa jak połączenie LUB; późniejsze zmiany etykiet obowiązują dla kolejnych zmian stanu bez ponownego zapisywania. Rozdzielczość i przechowywanie ustawiasz w samym Zeitarchiv (Ustawienia → Archiwizacja).",
+        "data": {
+          "labels": "Etykiety (zalecane)"
+        },
+        "data_description": {
+          "labels": "Etykieta może być przypisana bezpośrednio do encji, urządzenia lub obszaru. Wykluczenia mają zawsze pierwszeństwo."
+        },
+        "sections": {
+          "additional_selection": {
+            "name": "Dodatkowe możliwości wyboru",
+            "description": "Opcjonalnie rejestruj dodatkowo pojedyncze encje, obszary, urządzenia lub wzorce.",
+            "data": {
+              "entities": "Pojedyncze encje",
+              "areas": "Obszary",
+              "devices": "Urządzenia",
+              "entity_patterns": "Uwzględnij wzorce encji"
+            },
+            "data_description": {
+              "entity_patterns": "Jeden wzorzec na wiersz. Bez kropki sprawdzany jest tylko identyfikator obiektu (`*_leistung`), z kropką pełny identyfikator encji (`sensor.wetter_*`). Dozwolone są `*` i `?`."
+            }
+          },
+          "exclusions": {
+            "name": "Wykluczenia",
+            "description": "Wyjątki obowiązują niezależnie od tego, w jaki sposób encja została wybrana.",
+            "data": {
+              "exclude_entities": "Wykluczone encje",
+              "exclude_entity_patterns": "Wyklucz wzorce encji"
+            },
+            "data_description": {
+              "exclude_entity_patterns": "Jeden wzorzec na wiersz. Wykluczenia mają zawsze pierwszeństwo, na przykład `*_id` lub `sensor.*_raw`."
+            }
+          },
+          "value_processing": {
+            "name": "Przetwarzanie wartości",
+            "description": "Określa, jak wartości pomiarowe są przygotowywane przed przesłaniem.",
+            "data": {
+              "decimal_places": "Miejsca po przecinku"
+            },
+            "data_description": {
+              "decimal_places": "Liczbowe wartości pomiarowe są zaokrąglane przed przesłaniem; można ustawić od 0 do 3 miejsc po przecinku. Zalecenie: 3 (domyślnie). Mniej miejsc może oszczędzić miejsce na dysku, ale przy dokładnych pomiarach obniża precyzję. Stany przełączników są niezależnie od tego zapisywane jako 1/0."
+            }
+          }
+        }
+      },
+      "filter_preview": {
+        "title": "Zeitarchiv – podgląd filtrów",
+        "description": "Wybór został rozwiązany względem aktualnie znanych encji. Wybrane etykiety: **{label_count}**. Oznaczone urządzenia i obszary pojawiają się z przypisanymi do nich identyfikatorami encji.\n\n**Przetwarzanie wartości:** Liczbowe wartości pomiarowe są przed przesłaniem zaokrąglane do maksymalnie **{decimal_places} miejsc po przecinku**. Stany przełączników są zapisywane jako **1/0**.\n\n**Wybrane przez filtr: {current_count}** ({domain_summary})\n\n{current_entities}\n\n**Zarejestrowane, obecnie bez stanu: {without_state_count}**\n\n{without_state_entities}\n\n**Usunięte przez wykluczenia: {excluded_count}**\n\n{excluded_entities}\n\n{limit_note}\n\nPrzyciskiem **Zatwierdź** zapiszesz te filtry."
+      },
+      "overview": {
+        "title": "Zeitarchiv – aktualnie rejestrowane encje",
+        "description": "To zestawienie ocenia zapisane filtry względem aktualnie znanych encji. Wybrane etykiety: **{label_count}**.\n\n**Przetwarzanie wartości:** Liczbowe wartości pomiarowe są przed przesłaniem zaokrąglane do maksymalnie **{decimal_places} miejsc po przecinku**. Stany przełączników są zapisywane jako **1/0**.\n\n**Wybrane przez filtr: {current_count}** ({domain_summary})\n\n{current_entities}\n\n**Zarejestrowane, obecnie bez stanu: {without_state_count}**\n\n{without_state_entities}\n\n**Usunięte przez wykluczenia: {excluded_count}**\n\n{excluded_entities}\n\n{limit_note}\n\nPrzyciskiem **Zatwierdź** wrócisz do ustawień; filtry nie zostaną zmienione."
+      },
+      "card_sharing": {
+        "title": "Zeitarchiv – udostępnianie karty",
+        "description": "Wybrane tutaj wykresy i tabele widzi w karcie Zeitarchiv każdy zalogowany użytkownik, także bez uprawnień administratora. Sparkline pod kartą kafelka mogą i tak pobierać wszyscy użytkownicy. Karta z dowolnie wybranymi encjami pozostaje zarezerwowana dla administratorów.",
+        "data": {
+          "card_shared_charts": "Zapisane wykresy",
+          "card_shared_tables": "Zapisane tabele"
+        }
+      },
+      "export": {
+        "title": "Zeitarchiv – eksport filtrów",
+        "description": "Skopiuj zawartość YAML i zapisz ją jako plik albo wklej w innym systemie w opcji „Importuj filtry z YAML”. Host i token API nie są dołączone. Pamiętaj, że etykiety, obszary i urządzenia używają wewnętrznych identyfikatorów. Przyciskiem „Zatwierdź” wrócisz do menu.",
+        "data": {
+          "yaml_config": "Konfiguracja YAML"
+        }
+      },
+      "import": {
+        "title": "Zeitarchiv – import filtrów",
+        "description": "Wklej wcześniej wyeksportowaną zawartość YAML z Zeitarchiv. Import zastępuje wszystkie aktualne filtry. Etykiety, obszary i urządzenia działają tylko wtedy, gdy ich wewnętrzne identyfikatory w tym systemie są zgodne. Stare eksporty z domenami zostaną jednorazowo przekształcone w aktualnie znane konkretne encje.",
+        "data": {
+          "yaml_config": "Konfiguracja YAML"
+        }
+      }
+    },
+    "error": {
+      "invalid_yaml": "YAML jest składniowo nieprawidłowy.",
+      "invalid_structure": "Zawartość nie jest prawidłowym eksportem filtrów Zeitarchiv.",
+      "unsupported_format": "Format lub wersja tego eksportu nie jest obsługiwana.",
+      "invalid_domain": "Eksport zawiera nieobsługiwaną domenę.",
+      "invalid_entity": "Eksport zawiera nieprawidłowy identyfikator encji.",
+      "invalid_pattern": "Wzorzec jest nieprawidłowy. Dozwolone są znaki identyfikatora encji oraz * i ?.",
+      "too_many_patterns": "W każdym polu wzorców dozwolonych jest maksymalnie 100 wpisów."
+    },
+    "abort": {
+      "card_unavailable": "Aplikacja Zeitarchiv jest nieosiągalna lub zbyt stara dla karty. Sprawdź lub zaktualizuj aplikację."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_success": {
+        "name": "Ostatnie przesłanie"
+      },
+      "queue_size": {
+        "name": "Kolejka"
+      },
+      "sent_count": {
+        "name": "Przesłane rekordy (od uruchomienia)"
+      },
+      "dropped_count": {
+        "name": "Odrzucone zdarzenia (od uruchomienia)"
+      },
+      "latest_backup": {
+        "name": "Ostatnia kopia zapasowa"
+      },
+      "mode": {
+        "name": "Tryb pracy",
+        "state": {
+          "produktiv": "Produkcyjny",
+          "demo": "Tryb demo"
+        }
+      }
+    },
+    "binary_sensor": {
+      "backup_failed": {
+        "name": "Kopia zapasowa nie powiodła się"
+      },
+      "entities_inactive": {
+        "name": "Wykryto nieaktywne encje"
+      },
+      "health_issue": {
+        "name": "Komunikat konserwacyjny"
+      },
+      "text_states": {
+        "name": "Encje niemożliwe do archiwizacji"
+      }
+    }
+  },
+  "issues": {
+    "backup_job_failed": {
+      "title": "Kopia zapasowa Zeitarchiv nie powiodła się",
+      "description": "Ostatnie tworzenie kopii zapasowej dla „{connection}” nie powiodło się: {detail}\n\nSzczegóły i dalsze kroki znajdziesz w aplikacji Zeitarchiv (Ustawienia → Kopia zapasowa)."
+    },
+    "retention_job_failed": {
+      "title": "Przechowywanie Zeitarchiv nie powiodło się",
+      "description": "Ostatnie zadanie przechowywania dla „{connection}” nie powiodło się: {detail}\n\nSzczegóły znajdziesz w aplikacji Zeitarchiv (Ustawienia → Archiwizacja)."
+    },
+    "housekeeping_inactive_entities_error": {
+      "title": "Zeitarchiv: encje długo nieaktywne",
+      "description": "Dla „{connection}” jedna lub więcej encji nie zgłasza się od kilku dni: {detail}\n\nSzczegóły znajdziesz w aplikacji Zeitarchiv."
+    },
+    "integration_outdated": {
+      "title": "Integracja Zeitarchiv jest nieaktualna",
+      "description": "Połączenie „{connection}” zgłasza nieaktualną wersję integracji: {detail}\n\nZaktualizuj ją przez HACS lub ręcznie."
+    },
+    "housekeeping_host_disk_space_low": {
+      "title": "Kończy się miejsce na dysku hosta",
+      "description": "Dla „{connection}” kończy się wolne miejsce w systemie plików hosta: {detail}\n\nSzczegóły znajdziesz w aplikacji Zeitarchiv (Ustawienia → Housekeeping)."
+    },
+    "demo_mode_paused": {
+      "title": "Połączenie Zeitarchiv wstrzymane",
+      "description": "Połączenie „{connection}” obecnie nie wysyła danych, ponieważ aplikacja działa w trybie demo — to nie jest problem z tokenem. Wznowi się samo, gdy aplikacja wróci do trybu produkcyjnego."
+    },
+    "text_states_not_archived": {
+      "title": "Zeitarchiv: encje z wartościami tekstowymi nie są jeszcze archiwizowane",
+      "description": "Dla „{connection}” wybrano encje, których stan jest tekstem zamiast liczby: {entities}\n\nPołączona aplikacja Zeitarchiv nie przyjmuje jeszcze stanów tekstowych. Po aktualizacji aplikacji te encje zostaną automatycznie zarchiwizowane, a komunikat zniknie sam. Zniknie także, gdy usuniesz te encje z wyboru."
+    },
+    "entities_state_type_mismatch": {
+      "title": "Zeitarchiv: wartości odrzucone, typ się nie zgadza",
+      "description": "„{connection}” odrzuca wartości, ponieważ encja dostarcza tekst zamiast liczb lub odwrotnie: {detail}\n\nPierwsza wartość ustala typ encji. Jeśli encja stale dostarcza drugi typ, usuń ją w aplikacji Zeitarchiv (zacznie wtedy od nowa) lub odznacz ją w integracji."
+    },
+    "entities_state_limit_reached": {
+      "title": "Zeitarchiv: stany odrzucone, osiągnięto limit",
+      "description": "„{connection}” odrzuca nowe stany: {detail}\n\nSensory z dowolnym tekstem nie powinny być archiwizowane — odznacz encję w integracji."
+    },
+    "entities_unit_mismatch": {
+      "title": "Zeitarchiv: zmieniona jednostka, nie da się przeliczyć",
+      "description": "„{connection}” otrzymuje dla encji inną jednostkę niż zapisana, której nie da się przeliczyć: {detail}\n\nWartości są zapisywane bez zmian, a seria zawiera potem obie jednostki. Sprawdź encję w aplikacji Zeitarchiv."
+    }
+  }
+}
