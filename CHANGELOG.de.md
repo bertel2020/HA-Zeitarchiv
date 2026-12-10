@@ -7,6 +7,9 @@
 ### Neu
 
 - **KI-Assistent**: Die Energiebilanz gibt es auch für eine Kalenderwoche (Montag bis Sonntag); braucht Zeitarchiv mit dem Zeitraum „Woche“
+- **Lovelace-Karte**: Das Element „Speicher“ zeigt auch für eine Woche die Ladestand-Kurve je Stunde, mit Tagesmarken und Wochentagen
+  - Abschaltbar über „Verlauf anzeigen“
+  - Braucht Zeitarchiv mit dem Zeitraum „Woche“
 
 ### Geändert
 

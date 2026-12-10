@@ -99,7 +99,7 @@ const TEXTS = {
     'desc_energie.monatsvergleich': 'Die Monatswerte einer Energiegröße über mehrere Jahre im Vergleich.',
     'desc_energie.anteile': 'Anteile der Verbraucher oder der Versorgung für einen Zeitraum.',
     'desc_energie.kennzahlen': 'Kacheln mit Energiemengen und dem Vergleich zur Vorperiode, wahlweise mit Verlauf; auch Autarkie und Eigenverbrauch.',
-    'desc_energie.speicher': 'Der Batteriespeicher mit Ladestand; bei einem Tag mit der Kurve des Ladestands.',
+    'desc_energie.speicher': 'Der Batteriespeicher mit Ladestand; bei Tag und Woche mit der Kurve des Ladestands je Stunde.',
     'desc_energie.rekorde': 'Rekorde der Energie, etwa der stärkste Erzeugungstag, die höchste Einspeisung und der höchste Verbrauch.',
     'desc_energie.kenntage': 'Kenntage je Jahr; wählbar sind die Jahre und „bis heute“ oder ganze Jahre.',
     'desc_energie.veraenderungen': 'Was sich bei den Verbrauchern verändert hat; die Zahl der Verbraucher ist wählbar.',
@@ -201,7 +201,7 @@ const TEXTS = {
     'desc_energie.monatsvergleich': 'The monthly values of one energy measure compared over several years.',
     'desc_energie.anteile': 'Shares of the consumers or of the supply for a period.',
     'desc_energie.kennzahlen': 'Tiles with energy amounts and the comparison with the previous period, optionally with a trend; also self-sufficiency and self-consumption.',
-    'desc_energie.speicher': 'The battery storage with its charge level; for a day with the curve of the state of charge.',
+    'desc_energie.speicher': 'The battery storage with its charge level; for a day or week with the hourly curve of the state of charge.',
     'desc_energie.rekorde': 'Energy records, such as the strongest generation day, the highest feed-in and the highest consumption.',
     'desc_energie.kenntage': 'Key days per year; you choose the years and "until today" or whole years.',
     'desc_energie.veraenderungen': 'What has changed among the consumers; the number of consumers is selectable.',
@@ -340,7 +340,7 @@ const TEXTS = {
     'desc_energie.monatsvergleich': 'Les valeurs mensuelles d\'une grandeur d\'énergie comparées sur plusieurs années.',
     'desc_energie.anteile': 'Parts des consommateurs ou de l\'approvisionnement sur une période.',
     'desc_energie.kennzahlen': 'Tuiles avec les quantités d\'énergie et la comparaison avec la période précédente, au choix avec l\'évolution ; également autonomie et autoconsommation.',
-    'desc_energie.speicher': 'La batterie avec son état de charge ; pour une journée, avec la courbe de l\'état de charge.',
+    'desc_energie.speicher': 'La batterie avec son état de charge ; pour une journée ou une semaine, avec la courbe horaire de l\'état de charge.',
     'desc_energie.rekorde': 'Records d\'énergie, comme le jour de plus forte production, l\'injection la plus élevée et la consommation la plus élevée.',
     'desc_energie.kenntage': 'Jours caractéristiques par année ; au choix les années et « jusqu\'à aujourd\'hui » ou des années complètes.',
     'desc_energie.veraenderungen': 'Ce qui a changé chez les consommateurs ; le nombre de consommateurs est réglable.',
@@ -479,7 +479,7 @@ const TEXTS = {
     'desc_energie.monatsvergleich': 'Los valores mensuales de una magnitud de energía comparados a lo largo de varios años.',
     'desc_energie.anteile': 'Proporciones de los consumidores o del suministro en un periodo.',
     'desc_energie.kennzahlen': 'Mosaicos con cantidades de energía y la comparación con el periodo anterior, opcionalmente con la evolución; también autosuficiencia y autoconsumo.',
-    'desc_energie.speicher': 'La batería con su estado de carga; para un día, con la curva del estado de carga.',
+    'desc_energie.speicher': 'La batería con su estado de carga; para un día o una semana, con la curva horaria del estado de carga.',
     'desc_energie.rekorde': 'Récords de energía, como el día de mayor generación, el mayor vertido a la red y el mayor consumo.',
     'desc_energie.kenntage': 'Días característicos por año; puedes elegir los años y «hasta hoy» o años completos.',
     'desc_energie.veraenderungen': 'Lo que ha cambiado en los consumidores; el número de consumidores es configurable.',
@@ -618,7 +618,7 @@ const TEXTS = {
     'desc_energie.monatsvergleich': 'Os valores mensais de uma grandeza de energia comparados ao longo de vários anos.',
     'desc_energie.anteile': 'Proporções dos consumidores ou do abastecimento num período.',
     'desc_energie.kennzahlen': 'Mosaicos com quantidades de energia e a comparação com o período anterior, opcionalmente com a evolução; também autossuficiência e autoconsumo.',
-    'desc_energie.speicher': 'A bateria com o seu estado de carga; para um dia, com a curva do estado de carga.',
+    'desc_energie.speicher': 'A bateria com o seu estado de carga; para um dia ou uma semana, com a curva horária do estado de carga.',
     'desc_energie.rekorde': 'Recordes de energia, como o dia de maior produção, a maior injeção na rede e o maior consumo.',
     'desc_energie.kenntage': 'Dias característicos por ano; é possível escolher os anos e «até hoje» ou anos completos.',
     'desc_energie.veraenderungen': 'O que mudou nos consumidores; o número de consumidores é configurável.',
@@ -757,7 +757,7 @@ const TEXTS = {
     'desc_energie.monatsvergleich': 'Porównanie wartości miesięcznych jednej wielkości energii z kilku lat.',
     'desc_energie.anteile': 'Udziały odbiorników lub źródeł zasilania w danym okresie.',
     'desc_energie.kennzahlen': 'Kafelki z ilościami energii i porównaniem z poprzednim okresem, opcjonalnie z przebiegiem; także samowystarczalność i autokonsumpcja.',
-    'desc_energie.speicher': 'Magazyn energii ze stanem naładowania; dla jednego dnia z krzywą stanu naładowania.',
+    'desc_energie.speicher': 'Magazyn energii ze stanem naładowania; dla dnia lub tygodnia z godzinową krzywą stanu naładowania.',
     'desc_energie.rekorde': 'Rekordy energii, np. dzień najwyższej produkcji, najwyższe oddawanie do sieci i najwyższe zużycie.',
     'desc_energie.kenntage': 'Dni charakterystyczne na rok; do wyboru lata oraz „do dziś” lub pełne lata.',
     'desc_energie.veraenderungen': 'Co zmieniło się u odbiorników; liczbę odbiorników można wybrać.',
@@ -896,7 +896,7 @@ const TEXTS = {
     'desc_energie.monatsvergleich': 'De maandwaarden van één energiegrootheid vergeleken over meerdere jaren.',
     'desc_energie.anteile': 'Aandelen van de verbruikers of van de voorziening voor een periode.',
     'desc_energie.kennzahlen': 'Tegels met energiehoeveelheden en de vergelijking met de vorige periode, desgewenst met verloop; ook zelfvoorziening en eigen verbruik.',
-    'desc_energie.speicher': 'De thuisbatterij met laadtoestand; bij één dag met de curve van de laadtoestand.',
+    'desc_energie.speicher': 'De thuisbatterij met laadtoestand; bij een dag of week met de curve van de laadtoestand per uur.',
     'desc_energie.rekorde': 'Energierecords, zoals de sterkste opwekdag, de hoogste teruglevering en het hoogste verbruik.',
     'desc_energie.kenntage': 'Kenmerkende dagen per jaar; je kiest de jaren en “tot vandaag” of hele jaren.',
     'desc_energie.veraenderungen': 'Wat er bij de verbruikers is veranderd; het aantal verbruikers is instelbaar.',
@@ -1035,7 +1035,7 @@ const TEXTS = {
     'desc_energie.monatsvergleich': 'I valori mensili di una grandezza energetica a confronto su più anni.',
     'desc_energie.anteile': 'Quote delle utenze o della fornitura per un periodo.',
     'desc_energie.kennzahlen': 'Riquadri con quantità di energia e il confronto con il periodo precedente, a scelta con andamento; anche autosufficienza e autoconsumo.',
-    'desc_energie.speicher': 'La batteria di accumulo con lo stato di carica; per un giorno con la curva dello stato di carica.',
+    'desc_energie.speicher': 'La batteria di accumulo con lo stato di carica; per un giorno o una settimana con la curva oraria dello stato di carica.',
     'desc_energie.rekorde': 'Record dell\'energia, come il giorno di massima produzione, la massima immissione in rete e il consumo più alto.',
     'desc_energie.kenntage': 'Giorni caratteristici per anno; scegli gli anni e «fino a oggi» o anni interi.',
     'desc_energie.veraenderungen': 'Cosa è cambiato tra le utenze; il numero di utenze è selezionabile.',
@@ -1267,6 +1267,10 @@ const STYLE = `
   .kpi-delta.kpi-good { color: var(--success-color, #43a047); }
   .kpi-delta.kpi-bad { color: var(--error-color, #db4437); }
   .kpi-spark { display: block; width: 100%; height: 26px; margin-top: 4px; color: var(--primary-color); }
+  .kpi-spark-week { height: 40px; }
+  .kpi-spark-sep { stroke: var(--divider-color); stroke-width: 1; }
+  .kpi-spark-days { display: flex; margin-top: 2px; font-size: 10px; color: var(--secondary-text-color); }
+  .kpi-spark-days span { min-width: 0; overflow: hidden; text-align: center; }
   .stor-head { display: flex; align-items: center; gap: 14px; margin-bottom: 4px; }
   .stor-batt { width: 52px; height: 24px; flex: none; color: var(--primary-color); }
   .kpi-empty { padding: 12px; color: var(--secondary-text-color); }

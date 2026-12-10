@@ -6,12 +6,15 @@
   const num = (value, decimals) => NumberFormat.fmt(value, decimals);
 
   // Der Verlauf als Linie; Lücken (null) trennen die Linie. Die Farbe kommt aus der Umgebung (currentColor).
-  function sparkline(values) {
+  // days (optional, Woche): Tagesanfänge [{at, label}] als Index in values. Dann wird die Kurve höher, mit feinen
+  // Trennlinien je Tag und den Wochentagen darunter, sonst ließe sich bei 168 Punkten kein Ausschlag einem Tag zuordnen.
+  function sparkline(values, days) {
     const points = (values || []).map((value) => (typeof value === 'number' && Number.isFinite(value) ? value : null));
     const present = points.filter((value) => value != null);
     if (present.length < 2) return '';
+    const marks = Array.isArray(days) ? days.filter((day) => Number.isInteger(day.at) && day.at >= 0 && day.at < (values || []).length) : [];
     const W = 120;
-    const H = 26;
+    const H = marks.length ? 40 : 26;
     const pad = 2;
     const min = Math.min(...present);
     const max = Math.max(...present);
@@ -31,7 +34,18 @@
     if (current.length) lines.push(current);
     const paths = lines.filter((line) => line.length > 1)
       .map((line) => `<polyline points="${line.join(' ')}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>`);
-    return `<svg class="kpi-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${paths.join('')}</svg>`;
+    if (!marks.length) {
+      return `<svg class="kpi-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${paths.join('')}</svg>`;
+    }
+    const seps = marks.filter((day) => day.at > 0)
+      .map((day) => `<line class="kpi-spark-sep" x1="${x(day.at).toFixed(1)}" x2="${x(day.at).toFixed(1)}" y1="0" y2="${H}" vector-effect="non-scaling-stroke"/>`);
+    // Breite je Tag nach Anzahl der Stunden (23/25 an der Zeitumstellung), damit die Namen unter ihrem Abschnitt stehen.
+    const labels = marks.map((day, i) => {
+      const end = i + 1 < marks.length ? marks[i + 1].at : points.length;
+      return `<span style="flex:${end - day.at} 1 0">${escapeHtml(day.label || '')}</span>`;
+    });
+    return `<svg class="kpi-spark kpi-spark-week" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${seps.join('')}${paths.join('')}</svg>`
+      + `<div class="kpi-spark-days" aria-hidden="true">${labels.join('')}</div>`;
   }
 
   // Änderung zur Vorperiode: Prozent, sonst absolut; die Farbe sagt, ob sie günstig ist, nicht, ob die Zahl steigt.
@@ -121,7 +135,7 @@
     const lines = (item.lines || []).map((line) => `<div class="kpi-sub">${escapeHtml(line.label)} ${escapeHtml(num(line.value, Math.abs(line.value) < 100 ? 1 : 0))}\u00a0${escapeHtml(line.unit || '')}</div>`).join('');
     const value = item.value == null ? '–' : `${escapeHtml(num(item.value, Math.abs(item.value) < 100 ? 1 : 0))}${unitHtml(item.unit)}`;
     return `<div class="stor"><div class="stor-head">${battery}<div><div class="kpi-label">${escapeHtml(item.label || '')}</div>`
-      + `<div class="kpi-value">${value}</div>${change ? `<div class="kpi-sub">${change}</div>` : ''}</div></div>${lines}${sparkline(data.soc)}</div>`;
+      + `<div class="kpi-value">${value}</div>${change ? `<div class="kpi-sub">${change}</div>` : ''}</div></div>${lines}${sparkline(data.soc, data.soc_days)}</div>`;
   }
 
   // Rekorde: je ein Kachel mit dem höchsten Tageswert und dem Datum; ohne Tageswerte (enough) gibt es keine.

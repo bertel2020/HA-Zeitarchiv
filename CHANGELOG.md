@@ -7,6 +7,9 @@
 ### New
 
 - **AI assistant**: the energy overview also answers for a calendar week (Monday to Sunday); needs Zeitarchiv with the week period
+- **Lovelace card**: the "Storage" element shows the hourly state-of-charge curve for a week too, with day marks and weekday names
+  - Can be turned off with "Show trend"
+  - Needs Zeitarchiv with the week period
 
 ### Changed
 
