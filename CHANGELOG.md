@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+### New
+
+- **AI assistant**: the energy overview also answers for a calendar week (Monday to Sunday); needs Zeitarchiv with the week period
+
 ### Changed
 
 - **Polish**: the Lovelace card says "Samowystarczalność" instead of "Autarkia" for self-sufficiency

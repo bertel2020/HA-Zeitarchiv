@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+### Neu
+
+- **KI-Assistent**: Die Energiebilanz gibt es auch für eine Kalenderwoche (Montag bis Sonntag); braucht Zeitarchiv mit dem Zeitraum „Woche“
+
 ### Geändert
 
 - **Polnisch**: Die Lovelace-Karte sagt „Samowystarczalność“ statt „Autarkia“ für Autarkie

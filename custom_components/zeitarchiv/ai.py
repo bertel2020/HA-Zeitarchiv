@@ -75,7 +75,7 @@ SCHEMAS: dict[str, probatio.Schema] = {
         probatio.Optional("same_elapsed"): bool,
     }),
     "get_energy_overview": probatio.Schema({
-        probatio.Required("period"): probatio.In(["day", "month", "year"]),
+        probatio.Required("period"): probatio.In(["day", "week", "month", "year"]),
         probatio.Optional("date"): str,
     }),
     "get_notices": probatio.Schema({}),

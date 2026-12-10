@@ -382,3 +382,15 @@ async def test_the_notices_tool_stays_available_to_user_accounts(
 
     assert result.error is False
     ai_client.ai_call.assert_called_once_with("get_notices", {}, "user")
+
+
+def test_energy_overview_accepts_the_iso_week() -> None:
+    """Die App kennt die Woche in der Energiebilanz seit Roadmap 1.94; Stunde und Jahrzehnt weiter nicht."""
+    from custom_components.zeitarchiv.ai import SCHEMAS
+
+    schema = SCHEMAS["get_energy_overview"]
+    for period in ("day", "week", "month", "year"):
+        assert schema({"period": period})["period"] == period
+    for period in ("hour", "decade"):
+        with pytest.raises(probatio.Invalid):
+            schema({"period": period})
