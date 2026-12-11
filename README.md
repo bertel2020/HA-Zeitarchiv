@@ -461,6 +461,9 @@ period: month        # day, week, month, year, 24h, 7d, 30d
 style: stacked       # auto (per entity), stacked, percent (shares in percent)
 ```
 
+`day`, `week`, `month` and `year` show the current calendar period (`week` from Monday until now), `24h`, `7d` and
+`30d` a rolling one up to now. The card does not page back to earlier periods; for older values choose a longer period.
+
 - **Administrators only by default.** Home Assistant has no per-chart permissions, so the card
   shows nothing to other users. To run it on a wall tablet or under a family account, choose in
   the integration settings (**Configure → Share card**) the charts and tables every signed-in

@@ -482,6 +482,9 @@ period: month        # day, week, month, year, 24h, 7d, 30d
 style: stacked       # auto (je Entität), stacked (gestapelt), percent (Anteile in Prozent)
 ```
 
+`day`, `week`, `month` und `year` zeigen den laufenden Kalenderzeitraum (`week` ab Montag bis jetzt), `24h`, `7d` und
+`30d` einen fortlaufenden bis jetzt. Zu früheren Zeiträumen blättert die Karte nicht; für ältere Werte einen längeren Zeitraum wählen.
+
 - **Standardmäßig nur für Administratoren.** Home Assistant kennt keine Rechte je Chart, deshalb
   zeigt die Karte anderen Benutzern nichts. Soll sie auch auf einem Wandtablet oder unter einem
   Familienkonto laufen, wähle in den Einstellungen der Integration (**Konfigurieren → Karte
