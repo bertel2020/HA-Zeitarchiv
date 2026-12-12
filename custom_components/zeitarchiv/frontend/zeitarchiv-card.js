@@ -1436,15 +1436,20 @@ class ZeitarchivCard extends HTMLElement {
     const hide = () => {
       clearTimeout(timer);
       timer = null;
+      target?.removeAttribute('aria-describedby');
       tip?.remove();
       tip = null;
       target = null;
     };
+    const hideDescribed = () => target?.removeAttribute('aria-describedby');
     const show = (el) => {
       tip = document.createElement('div');
       tip.className = 'dtile-tooltip-fixed';
+      tip.id = 'za-table-tip';
+      tip.setAttribute('role', 'tooltip');
       tip.textContent = el.getAttribute('data-tooltip-fixed');
       target = el;
+      el.setAttribute('aria-describedby', tip.id);
       this.shadowRoot.appendChild(tip);
       const rect = el.getBoundingClientRect();
       const size = tip.getBoundingClientRect();
@@ -1461,8 +1466,27 @@ class ZeitarchivCard extends HTMLElement {
     box.addEventListener('mouseout', (event) => {
       if (event.target.closest?.('[data-tooltip-fixed]')) hide();
     });
+    // Tastatur und Screenreader: Zellen mit Hinweis sind fokussierbar (_focusableTips), der Hinweis erscheint sofort
+    // beim Fokus und verschwindet mit Escape oder beim Verlassen.
+    box.addEventListener('focusin', (event) => {
+      const el = event.target.closest?.('[data-tooltip-fixed]');
+      if (!el || el === target || !el.getAttribute('data-tooltip-fixed')) return;
+      hide();
+      show(el);
+    });
+    box.addEventListener('focusout', (event) => {
+      if (event.target.closest?.('[data-tooltip-fixed]')) hide();
+    });
+    box.addEventListener('keydown', (event) => { if (event.key === 'Escape') hide(); });
     box.addEventListener('scroll', hide);
     this._hideTableTip = hide;
+  }
+
+  // Zellen mit Hinweis per Tabulator erreichbar machen; die Tabellen kommen als Kopie der App ohne tabindex.
+  _focusableTips() {
+    this._els.table.querySelectorAll('[data-tooltip-fixed]').forEach((el) => {
+      if (el.getAttribute('data-tooltip-fixed') && !el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+    });
   }
 
   static getConfigElement() { return document.createElement('zeitarchiv-card-editor'); }
@@ -1564,7 +1588,8 @@ class ZeitarchivCard extends HTMLElement {
     this._resize?.disconnect();
     clearTimeout(this._redrawTimer);
     this._drawnWidth = null;
-    if (this._chart) { this._chart.dispose(); this._chart = null; }
+    // Ohne Chart gibt es kein „gutes Bild“ mehr, das ein Ausfall nach dem Wiedereinhängen stehen lassen könnte.
+    if (this._chart) { this._chart.dispose(); this._chart = null; this._shown = false; }
   }
 
   // Donut-Mittentexte und die Auflösung des Zustands-Zeitstrahls hängen von der Chartbreite beim Zeichnen ab: ändert sich die
@@ -1766,8 +1791,11 @@ class ZeitarchivCard extends HTMLElement {
     if (key !== 'unknown' && key !== 'script' && err.code !== 'unauthorized') console.debug('Zeitarchiv-Karte:', err.code, err.message);
     else console.warn('Zeitarchiv-Karte:', err);
     // Ein Ausfall nach einem guten Stand lässt das Bild stehen und sagt nur, wie alt es ist.
-    if (this._shown && this._lastGood && ['unreachable', 'busy', 'auth_failed', 'too_large', 'app_error'].includes(key)) {
-      this._els.badge.textContent = text(this._hass, key === 'app_error' ? 'staleError' : 'stale', {min: Math.max(1, Math.round((Date.now() - this._lastGood) / 60000))});
+    // Auch Fehler ohne bekannten Code (Verbindungsabbruch, HA-Neustart) gehören dazu; Skriptfehler (key 'script') nicht.
+    if (this._shown && this._lastGood && ['unreachable', 'busy', 'auth_failed', 'too_large', 'app_error', 'unknown'].includes(key)) {
+      // Nur „nicht erreichbar“ sagt das auch; bei den übrigen Fehlern steht die Ursache im Hinweistext des Badges.
+      this._els.badge.textContent = text(this._hass, key === 'unreachable' ? 'stale' : 'staleError', {min: Math.max(1, Math.round((Date.now() - this._lastGood) / 60000))});
+      this._els.badge.title = key === 'unreachable' || key === 'unknown' ? '' : text(this._hass, key);
       this._els.badge.hidden = false;
       return;
     }
@@ -2018,6 +2046,7 @@ class ZeitarchivCard extends HTMLElement {
     this._els.table.style.maxHeight = this._explicitHeight ? `${Math.max(120, Number(this._config.height) || 260)}px` : '';
     this._els.table.innerHTML = TableTileRender.buildHtml({...table, style: result.table.style || {}});
     TableTileRender.afterInsert(this._els.table);
+    this._focusableTips();
     this._applyAction();
     this._shown = true;
   }
@@ -2058,6 +2087,7 @@ class ZeitarchivCard extends HTMLElement {
     this._els.table.hidden = false;
     this._els.table.style.maxHeight = this._explicitHeight ? `${Math.max(120, Number(this._config.height) || 260)}px` : '';
     this._els.table.innerHTML = draw(runtime.ElementTableRender);
+    this._focusableTips();
     this._applyAction();
     this._shown = true;
   }
@@ -2079,6 +2109,7 @@ class ZeitarchivCard extends HTMLElement {
     this._els.table.hidden = false;
     this._els.table.style.maxHeight = this._explicitHeight ? `${Math.max(120, Number(this._config.height) || 260)}px` : '';
     this._els.table.innerHTML = html();
+    this._focusableTips();
     this._applyAction();
     this._shown = true;
   }
