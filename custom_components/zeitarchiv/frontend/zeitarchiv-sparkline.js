@@ -340,7 +340,8 @@ class ZeitarchivSparkline extends HTMLElement {
   set hass(hass) {
     const first = !this._hass;
     this._hass = hass;
-    if (first) this._load();
+    // Noch nicht eingehängt: connectedCallback lädt, sonst gingen zwei Abfragen raus.
+    if (first && this.isConnected) this._load();
   }
 
   set context(context) {
@@ -353,7 +354,8 @@ class ZeitarchivSparkline extends HTMLElement {
     if (typeof IntersectionObserver !== 'undefined') {
       this._observer = new IntersectionObserver((entries) => {
         this._visible = entries.some((entry) => entry.isIntersecting);
-        if (this._visible && Date.now() - this._lastGood > REFRESH_SECONDS * 1000) this._load();
+        // Läuft der erste Abruf noch, gilt die Sparkline als veraltet (noch nie geladen): das löste ihn gleich noch einmal aus.
+        if (this._visible && !this._loading && Date.now() - this._lastGood > REFRESH_SECONDS * 1000) this._load();
       });
       this._observer.observe(this);
     }
