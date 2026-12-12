@@ -63,7 +63,7 @@ const TEXTS = {
     element_values: 'Werte', element_sparkline: 'Verlauf anzeigen',
     element_metric: 'Kennzahl', element_band: 'Spanne der Jahre anzeigen',
     metric_temperature: 'Temperatur', metric_precip: 'Niederschlag', metric_sun: 'Sonnenstunden',
-    metric_avg: 'Temperatur Ø', metric_max: 'Temperatur Max', metric_min: 'Temperatur Min',
+    metric_avg: 'Temperatur Ø', weather_metric_max: 'Temperatur Max', weather_metric_min: 'Temperatur Min',
     element_role: 'Wert', element_years: 'Jahre', element_group: 'Gruppe',
     group_basis: 'Übersicht', group_wind: 'Wind und Sonne', group_klima: 'Temperatur und Klima',
     role_erzeugung: 'Erzeugung', role_einspeisung: 'Einspeisung', role_netzbezug: 'Netzbezug', role_verbrauch: 'Verbrauch',
@@ -165,7 +165,7 @@ const TEXTS = {
     element_values: 'Values', element_sparkline: 'Show trend',
     element_metric: 'Measure', element_band: 'Show range of years',
     metric_temperature: 'Temperature', metric_precip: 'Precipitation', metric_sun: 'Sunshine hours',
-    metric_avg: 'Temperature avg.', metric_max: 'Temperature max.', metric_min: 'Temperature min.',
+    metric_avg: 'Temperature avg.', weather_metric_max: 'Temperature max.', weather_metric_min: 'Temperature min.',
     element_role: 'Value', element_years: 'Years', element_group: 'Group',
     group_basis: 'Overview', group_wind: 'Wind and sun', group_klima: 'Temperature and climate',
     role_erzeugung: 'Generation', role_einspeisung: 'Feed-in', role_netzbezug: 'Grid import', role_verbrauch: 'Consumption',
@@ -284,6 +284,8 @@ const TEXTS = {
     metric_avg: 'Température moy.',
     metric_max: 'Max',
     metric_min: 'Min',
+    weather_metric_max: 'Max',
+    weather_metric_min: 'Min',
     element_role: 'Valeur',
     element_years: 'Années',
     element_group: 'Groupe',
@@ -423,6 +425,8 @@ const TEXTS = {
     metric_avg: 'Temperatura media',
     metric_max: 'Máx',
     metric_min: 'Mín',
+    weather_metric_max: 'Máx',
+    weather_metric_min: 'Mín',
     element_role: 'Valor',
     element_years: 'Años',
     element_group: 'Grupo',
@@ -562,6 +566,8 @@ const TEXTS = {
     metric_avg: 'Temperatura média',
     metric_max: 'Máx',
     metric_min: 'Mín',
+    weather_metric_max: 'Máx',
+    weather_metric_min: 'Mín',
     element_role: 'Valor',
     element_years: 'Anos',
     element_group: 'Grupo',
@@ -701,6 +707,8 @@ const TEXTS = {
     metric_avg: 'Temperatura Ø',
     metric_max: 'Maks',
     metric_min: 'Min',
+    weather_metric_max: 'Maks',
+    weather_metric_min: 'Min',
     element_role: 'Wartość',
     element_years: 'Lata',
     element_group: 'Grupa',
@@ -840,6 +848,8 @@ const TEXTS = {
     metric_avg: 'Temperatuur gem.',
     metric_max: 'Max',
     metric_min: 'Min',
+    weather_metric_max: 'Max',
+    weather_metric_min: 'Min',
     element_role: 'Waarde',
     element_years: 'Jaren',
     element_group: 'Groep',
@@ -979,6 +989,8 @@ const TEXTS = {
     metric_avg: 'Temperatura media',
     metric_max: 'Max',
     metric_min: 'Min',
+    weather_metric_max: 'Max',
+    weather_metric_min: 'Min',
     element_role: 'Valore',
     element_years: 'Anni',
     element_group: 'Gruppo',
@@ -1135,9 +1147,19 @@ const pluralForm = (lang, n) => {
   return (lang === 'fr' ? value < 2 : value === 1) ? 'one' : 'other';
 };
 
-const buildRuntime = (sources, {timezone, language, dark}) => {
+// Zahlenformat aus dem Profil von Home Assistant (hass.locale.number_format) als Locale für toLocaleString; ohne eigene
+// Wahl („Sprache“, „keine“) gilt die Sprache. „keine Tausendertrennung“ lässt sich über eine Locale nicht ausdrücken.
+const NUMBER_LOCALES = {decimal_comma: 'de-DE', comma_decimal: 'en-US', space_comma: 'ru-RU'};
+const numberLocale = (hass) => {
+  const choice = hass?.locale?.number_format;
+  const language = hass?.locale?.language || hass?.language || 'en';
+  if (choice === 'system') return (typeof navigator !== 'undefined' && navigator.language) || language;
+  return NUMBER_LOCALES[choice] || language;
+};
+
+const buildRuntime = (sources, {timezone, language, dark, numberFormat}) => {
   const palette = dark ? PALETTES.dark : PALETTES.light;
-  const win = {ZA_FORMAT: language};
+  const win = {ZA_FORMAT: language, ZA_NUMBER_FORMAT: numberFormat || language};
   const lang = pickLang(language, Object.keys(sources.catalog));
   // Nur das, was die Dateien der App vom Dokument brauchen: die Zeitzone, das Format und Canvas-Elemente
   // (state-entities.js zeichnet damit das Füllmuster für „nicht verfügbar“).
@@ -1215,7 +1237,7 @@ const buildRuntime = (sources, {timezone, language, dark}) => {
 
 const runtimeFor = async (settings) => {
   const sources = await loadSources();
-  const key = `${settings.timezone}|${settings.language}|${settings.dark}`;
+  const key = `${settings.timezone}|${settings.language}|${settings.dark}|${settings.numberFormat}`;
   if (!runtimes.has(key)) runtimes.set(key, buildRuntime(sources, settings));
   return {...runtimes.get(key), echarts: sources.echarts, tableCss: sources.tableCss};
 };
@@ -1278,13 +1300,16 @@ const STYLE = `
   /* Variablen der App für die Tabelle, aus dem Thema von Home Assistant */
   :host {
     --ink: var(--primary-text-color); --ink-muted: var(--secondary-text-color); --ink-faint: var(--secondary-text-color);
-    --border: var(--divider-color); --border-strong: var(--divider-color); --surface: var(--card-background-color);
+    --border: var(--divider-color); --border-strong: var(--divider-color); --surface: var(--ha-card-background, var(--card-background-color));
     --surface-alt: var(--secondary-background-color, rgba(127, 127, 127, .08)); --accent-line: var(--primary-color);
     --accent-bar: var(--primary-color); --accent-contrast: var(--text-primary-color, #fff); --danger: var(--error-color, #db4437);
     --danger-soft: rgba(219, 68, 55, .12); --warning-soft: rgba(255, 152, 0, .15); --shadow: none;
     --font-display: var(--ha-font-family-body, Roboto, sans-serif); --font-mono: var(--ha-font-family-body, Roboto, sans-serif);
     --bg: var(--card-background-color, #fff); --font-scale: 1;
     --positive: var(--success-color, #43a047); --chart-1: var(--primary-color);
+    /* table.css nutzt diese drei auch; ohne sie wird z. B. die Ecke der Lücken-Markierung in energie.matrix ungültig. */
+    --chart-7: #B0932A; --accent-line-soft: color-mix(in srgb, var(--primary-color) 14%, transparent);
+    --warning: var(--warning-color, #ffa600);
   }
 `;
 
@@ -1768,6 +1793,7 @@ class ZeitarchivCard extends HTMLElement {
         timezone: result.env?.timezone || 'UTC',
         language: this._hass.locale?.language || this._hass.language || 'en',
         dark: Boolean(this._hass.themes?.darkMode),
+        numberFormat: numberLocale(this._hass),
       });
     } catch (err) {
       err.script = true;
@@ -1973,6 +1999,7 @@ class ZeitarchivCard extends HTMLElement {
         timezone: result.env?.timezone || 'UTC',
         language: this._hass.locale?.language || this._hass.language || 'en',
         dark: Boolean(this._hass.themes?.darkMode),
+        numberFormat: numberLocale(this._hass),
       });
     } catch (err) {
       err.script = true;
@@ -2004,6 +2031,7 @@ class ZeitarchivCard extends HTMLElement {
         timezone: result.env?.timezone || 'UTC',
         language: this._hass.locale?.language || this._hass.language || 'en',
         dark: Boolean(this._hass.themes?.darkMode),
+        numberFormat: numberLocale(this._hass),
       });
     } catch (err) {
       err.script = true;
@@ -2217,6 +2245,12 @@ class ZeitarchivCardEditor extends HTMLElement {
 
   _schema() {
     const label = (key) => text(this._hass, key);
+    // Die Wetter-Bausteine nennen Max und Min „Temperatur Max/Min“ (nur Deutsch und Englisch); die Legende der Charts
+    // heißt dieselben Schlüssel schlicht „Max/Min“. Andere Sprachen behalten den kurzen Text für beide.
+    const metricLabel = (value) => {
+      const own = TEXTS[pickLang(this._hass?.locale?.language || this._hass?.language, Object.keys(TEXTS))]?.[`weather_metric_${value}`];
+      return own ?? label(`metric_${value}`);
+    };
     const chartOptions = (this._items || []).map((item) => ({
       value: String(item.id),
       label: item.supported ? item.name : `${item.name} (${label('notSupportedShort')})`,
@@ -2255,7 +2289,7 @@ class ZeitarchivCardEditor extends HTMLElement {
       if (chosen && chosen.modes) schema.push(select('mode', ['bis_jetzt', 'komplett'].map((value) => ({value, label: label(`mode_${value}`)}))));
       if (chosen && chosen.limit) schema.push({name: 'limit', selector: {number: {min: 1, max: 20, step: 1, mode: 'box'}}});
       if (chosen && chosen.metrics && chosen.metrics.length) {
-        schema.push(select('metric', chosen.metrics.map((value) => ({value, label: label(`metric_${value}`)}))));
+        schema.push(select('metric', chosen.metrics.map((value) => ({value, label: metricLabel(value)}))));
       }
       if (chosen && /monatsvergleich$/.test(chosen.key)) schema.push({name: 'band', selector: {boolean: {}}});
       if (chosen && chosen.values && chosen.values.length) {

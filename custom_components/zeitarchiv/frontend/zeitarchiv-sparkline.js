@@ -208,6 +208,13 @@ const NUMERIC_DOMAINS = /^(sensor|input_number|number|counter)\./;
 const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 
 const language = (hass) => hass?.locale?.language || hass?.language || document.documentElement.lang || 'en';
+// Zahlenformat aus dem Profil von Home Assistant (hass.locale.number_format); ohne eigene Wahl gilt die Sprache.
+const NUMBER_LOCALES = {decimal_comma: 'de-DE', comma_decimal: 'en-US', space_comma: 'ru-RU'};
+const numberLocale = (hass) => {
+  const choice = hass?.locale?.number_format;
+  if (choice === 'system') return (typeof navigator !== 'undefined' && navigator.language) || language(hass);
+  return NUMBER_LOCALES[choice] || language(hass);
+};
 // „pt-BR“ → „pt“, „de-AT“ → „de“; unbekannte Sprachen bekommen Englisch.
 const pickLang = (lang) => {
   const base = String(lang || 'en').toLowerCase().split(/[-_]/)[0];
@@ -414,7 +421,7 @@ class ZeitarchivSparkline extends HTMLElement {
     const c = this._config;
     const change = values[values.length - 1] - values[0];
     const digits = Number.isInteger(data.decimals) ? data.decimals : (Math.abs(change) < 10 ? 1 : 0);
-    const number = new Intl.NumberFormat(language(this._hass), {minimumFractionDigits: digits, maximumFractionDigits: digits});
+    const number = new Intl.NumberFormat(numberLocale(this._hass), {minimumFractionDigits: digits, maximumFractionDigits: digits});
     const unit = data.unit ? ` ${esc(data.unit)}` : '';
     const left = stale
       ? `<span class="warn">${text(this._hass, 'stale', {min: Math.max(1, Math.round((Date.now() - this._lastGood) / 60000))})}</span>`
