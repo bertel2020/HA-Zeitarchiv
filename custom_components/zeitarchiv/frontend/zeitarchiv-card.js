@@ -1481,7 +1481,13 @@ class ZeitarchivCard extends HTMLElement {
   set hass(hass) {
     const first = !this._hass;
     this._hass = hass;
-    if (first && this._config) { this._look = this._lookOf(hass); this._followEnergy(); this._load(); return; }
+    if (first && this._config) {
+      this._look = this._lookOf(hass);
+      // Noch nicht eingehängt (hui-card setzt hass vor dem Einhängen): connectedCallback lädt dann mit der echten Breite,
+      // sonst gingen zwei Abfragen raus, die erste mit px 0.
+      if (this.isConnected) { this._followEnergy(); this._load(); }
+      return;
+    }
     // Hell/Dunkel, Thema oder Sprache gewechselt: neu zeichnen, statt bis zur nächsten Aktualisierung
     // (bis zu einer Stunde) mit den alten Farben stehen zu bleiben. Die Antwort kommt meist aus dem Cache.
     const look = this._lookOf(hass);
@@ -1511,7 +1517,10 @@ class ZeitarchivCard extends HTMLElement {
       this._observer.observe(this);
     }
     if (typeof ResizeObserver !== 'undefined') {
-      this._resize = new ResizeObserver(() => { this._chart?.resize(); this._restyleLegend(); this._updateScrollCue(); });
+      this._resize = new ResizeObserver(() => {
+        this._chart?.resize(); this._restyleLegend(); this._updateScrollCue();
+        this._redrawOnResize();
+      });
       this._resize.observe(this._els.chart);
       this._resize.observe(this._els.table);
     }
@@ -1528,7 +1537,22 @@ class ZeitarchivCard extends HTMLElement {
     window.removeEventListener('scroll', this._hideTableTip, true);
     this._hideTableTip();
     this._resize?.disconnect();
+    clearTimeout(this._redrawTimer);
+    this._drawnWidth = null;
     if (this._chart) { this._chart.dispose(); this._chart = null; }
+  }
+
+  // Donut-Mittentexte und die Auflösung des Zustands-Zeitstrahls hängen von der Chartbreite beim Zeichnen ab: ändert sich die
+  // Breite (Drehen, Seitenleiste, Spaltenwechsel), wird aus dem letzten Ergebnis neu gezeichnet statt erst beim nächsten Abruf.
+  _redrawOnResize() {
+    if (this._drawnWidth == null) return;
+    clearTimeout(this._redrawTimer);
+    this._redrawTimer = setTimeout(() => {
+      const width = this._els.chart.clientWidth;
+      if (!this.isConnected || this._loading || !this._lastResult || !this._shown || !width) return;
+      if (Math.abs(width - this._drawnWidth) < 2) return;
+      this._draw(this._lastResult).catch(() => {});
+    }, 200);
   }
 
   _hasSource() {
@@ -1558,7 +1582,12 @@ class ZeitarchivCard extends HTMLElement {
       // Optional: die Datumsauswahl der Energie von Home Assistant. Sie steht nur zur Verfügung, wenn schon eine Energie-Ansicht sie
       // angelegt hat (hass.connection._energy); sonst gilt der feste Zeitraum der Karte.
       const energy = config.follow_energy_date ? this._energyPeriod() : null;
-      if (energy) { request.range = energy.range; request.offset = energy.offset; }
+      if (energy) {
+        request.range = energy.range;
+        request.offset = energy.offset;
+        // Die Heatmap kennt nur Woche, Monat und Jahr: ein gewählter Tag zeigt die Woche, in der er liegt.
+        if (energy.range === 'day' && config.element === 'energie.heatmap') { request.range = 'week'; request.offset = energy.weekOffset; }
+      }
       if (config.years != null) request.years = Number(config.years);
       if (config.mode === 'komplett') request.mode = 'komplett';
       if (config.limit != null) request.limit = Number(config.limit);
@@ -1580,22 +1609,42 @@ class ZeitarchivCard extends HTMLElement {
       if (!(start instanceof Date)) return null;
       const end = collection.end instanceof Date ? collection.end : new Date();
       const days = (end - start) / 864e5;
-      const now = new Date();
-      const day = (date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+      // Kalenderteile in der Zeitzone von Home Assistant (wie die Sammlung selbst), nicht in der des Browsers.
+      const zone = this._hass?.config?.time_zone;
+      const parts = (date) => {
+        let y = date.getFullYear(); let m = date.getMonth(); let d = date.getDate(); let wd = date.getDay();
+        if (zone) {
+          try {
+            const got = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: zone, year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short'})
+              .formatToParts(date).map((part) => [part.type, part.value]));
+            y = Number(got.year); m = Number(got.month) - 1; d = Number(got.day);
+            wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(got.weekday);
+          } catch (err) { /* unbekannte Zeitzone: Browserzeit */ }
+        }
+        return {y, m, d, wd, day: Date.UTC(y, m, d)};
+      };
+      const s = parts(start);
+      const n = parts(new Date());
       let range;
       let offset;
-      if (days <= 1.5) { range = 'day'; offset = Math.round((day(start) - day(now)) / 864e5); }
+      let weekOffset;
+      if (days <= 1.5) {
+        range = 'day';
+        offset = Math.round((s.day - n.day) / 864e5);
+        // Montag der Woche des gewählten Tages gegen Montag der laufenden Woche (wie die Wochenansicht der App).
+        weekOffset = Math.round(((s.day - ((s.wd + 6) % 7) * 864e5) - (n.day - ((n.wd + 6) % 7) * 864e5)) / (7 * 864e5));
+      }
       else if (days <= 8) {
         // Wochenanfang der laufenden Woche mit demselben Wochentag wie der gewählte Start vergleichen,
         // sonst rundet eine rohe Tagesdifferenz ab dem vierten Wochentag auf die falsche Woche.
         range = 'week';
-        const thisWeek = day(now) - ((now.getDay() - start.getDay() + 7) % 7) * 864e5;
-        offset = Math.round((day(start) - thisWeek) / (7 * 864e5));
+        const thisWeek = n.day - ((n.wd - s.wd + 7) % 7) * 864e5;
+        offset = Math.round((s.day - thisWeek) / (7 * 864e5));
       }
-      else if (days <= 32) { range = 'month'; offset = (start.getFullYear() - now.getFullYear()) * 12 + start.getMonth() - now.getMonth(); }
-      else if (days <= 370) { range = 'year'; offset = start.getFullYear() - now.getFullYear(); }
+      else if (days <= 32) { range = 'month'; offset = (s.y - n.y) * 12 + s.m - n.m; }
+      else if (days <= 370) { range = 'year'; offset = s.y - n.y; }
       else return null;
-      return {range, offset: Math.max(-60, Math.min(0, offset))};
+      return {range, offset: Math.max(-60, Math.min(0, offset)), weekOffset: Math.max(-60, Math.min(0, weekOffset ?? offset))};
     } catch (err) {
       return null;
     }
@@ -1656,6 +1705,8 @@ class ZeitarchivCard extends HTMLElement {
     // Läuft schon eine Anfrage (alte Konfiguration), wird danach sofort neu geladen, statt ihr Ergebnis
     // bis zur nächsten Aktualisierung stehen zu lassen.
     if (this._loading) { this._reload = true; return; }
+    // Legt die Energie-Ansicht die Datumsauswahl erst nach der Karte an, entstand beim Einhängen kein Abo: hier nachholen.
+    if (this._config.follow_energy_date && !this._unfollow && this.isConnected) this._followEnergy();
     if (!this._hasSource()) { this._showNote('chooseChart'); return; }
     this._loading = true;
     const generation = this._generation;
@@ -1701,6 +1752,8 @@ class ZeitarchivCard extends HTMLElement {
   async _draw(result) {
     if (!result || result.spec_version !== SPEC_VERSION) { const err = new Error('spec_version'); err.code = 'spec'; throw err; }
     this._setHeader(result.name);
+    this._lastResult = result;
+    this._drawnWidth = null;
     if (result.renderer) { await this._drawElement(result); return; }
     if (result.table) { await this._drawTable(result); return; }
     this._els.table.hidden = true;
@@ -1730,6 +1783,8 @@ class ZeitarchivCard extends HTMLElement {
     this._els.note.hidden = true;
     this._els.chart.hidden = false;
     if (!this._chart) this._chart = runtime.echarts.init(this._els.chart);
+    // Das Element war evtl. versteckt: ECharts meldet sonst beim Zeichnen noch die alte Größe.
+    this._chart.resize();
     const vars = this._themeVars();
     runtime.setVars(vars);
     const style = {getPropertyValue: (name) => vars[name] ?? ''};
@@ -1746,6 +1801,7 @@ class ZeitarchivCard extends HTMLElement {
     this._els.chart.setAttribute('aria-label', this._describe(this._config.title || result.name, series, result.spec));
     this._applyAction();
     this._chart.resize();
+    this._drawnWidth = this._els.chart.clientWidth;
     this._shown = true;
   }
 
