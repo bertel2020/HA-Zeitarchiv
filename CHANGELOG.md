@@ -14,6 +14,23 @@
 ### Changed
 
 - **Polish**: the Lovelace card says "Samowystarczalność" instead of "Autarkia" for self-sufficiency
+- **Lovelace card**: hints in tables (e.g. the "ⓘ" of the current period) can be reached with the keyboard and are read out by screen readers
+
+### Fixed
+
+- **Lovelace card**
+  - Numbers follow the number format of the Home Assistant profile, not only the language
+  - Each card loads its data once instead of twice, which means fewer queries on large dashboards
+  - Donut centers and state timelines adapt when the width changes (turning the phone, sidebar, column change)
+  - "Follow the date selection of Energy"
+    - Also works when the Energy view is opened only after the card
+    - Uses the time zone of Home Assistant instead of the browser's
+    - A selected day shows the week it falls in on the heatmap
+  - After a failure the card keeps the last good picture with a hint, also after a lost connection; when it comes back and fails, a clear message replaces the empty area
+  - Weather elements show "Temperature max./min." again in German and English
+  - The gap marker in the energy matrix is a colored corner again, and fixed columns no longer show through on semi-transparent card themes
+  - After an update that keeps the version number, the card loads the current files
+- **Zeitarchiv history**: loads its data once instead of twice
 
 ## 1.11.0 - 2026-12-06
 

@@ -14,6 +14,23 @@
 ### Geändert
 
 - **Polnisch**: Die Lovelace-Karte sagt „Samowystarczalność“ statt „Autarkia“ für Autarkie
+- **Lovelace-Karte**: Hinweise in Tabellen (z. B. das „ⓘ“ der laufenden Periode) sind per Tastatur erreichbar und werden von Screenreadern vorgelesen
+
+### Behoben
+
+- **Lovelace-Karte**
+  - Zahlen folgen dem Zahlenformat im Profil von Home Assistant, nicht nur der Sprache
+  - Jede Karte lädt ihre Daten einmal statt zweimal, das spart Abfragen auf großen Dashboards
+  - Donut-Mitte und Zustands-Zeitstrahl passen sich an, wenn sich die Breite ändert (Handy drehen, Seitenleiste, Spaltenwechsel)
+  - „Datumsauswahl der Energie folgen“
+    - Funktioniert auch, wenn die Energie-Ansicht erst nach der Karte geöffnet wird
+    - Rechnet in der Zeitzone von Home Assistant statt der des Browsers
+    - Ein gewählter Tag zeigt bei der Heatmap die Woche, in der er liegt
+  - Nach einem Ausfall behält die Karte das letzte gute Bild mit Hinweis, auch nach einem Verbindungsabbruch; kommt sie zurück und scheitert, steht eine klare Meldung statt einer leeren Fläche
+  - Wetter-Elemente zeigen „Temperatur Max/Min“ wieder auf Deutsch und Englisch
+  - Die Lücken-Markierung in der Energie-Matrix ist wieder eine farbige Ecke, und fixierte Spalten scheinen bei halbtransparenten Karten nicht mehr durch
+  - Nach einem Update mit gleicher Versionsnummer lädt die Karte die aktuellen Dateien
+- **Zeitarchiv-Verlauf**: lädt seine Daten einmal statt zweimal
 
 ## 1.11.0 - 2026-12-06
 
