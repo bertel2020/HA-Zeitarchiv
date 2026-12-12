@@ -1561,7 +1561,8 @@ class ZeitarchivCard extends HTMLElement {
     if (typeof IntersectionObserver !== 'undefined') {
       this._observer = new IntersectionObserver((entries) => {
         this._visible = entries.some((entry) => entry.isIntersecting);
-        if (this._visible && this._stale()) this._load();
+        // Läuft der erste Abruf noch, gilt die Karte als „veraltet“ (noch nie geladen): das würde ihn gleich noch einmal auslösen.
+        if (this._visible && !this._loading && this._stale()) this._load();
       });
       this._observer.observe(this);
     }
