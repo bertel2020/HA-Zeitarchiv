@@ -1105,7 +1105,9 @@ let sourcesPromise = null;
 const runtimes = new Map();
 
 const fetchText = async (name) => {
-  const response = await fetch(`${BASE}${name}${VERSION_QUERY}`);
+  // Immer beim Server nachfragen (kein Neuladen, wenn unverändert): wird dieselbe Version erneut veröffentlicht, ändert sich ?v= nicht,
+  // und das heuristische Caching ließe alte Unterdateien neben dem neuen Hauptmodul stehen.
+  const response = await fetch(`${BASE}${name}${VERSION_QUERY}`, {cache: 'no-cache'});
   if (!response.ok) throw new Error(`${name}: ${response.status}`);
   return response.text();
 };
@@ -1593,6 +1595,16 @@ class ZeitarchivCard extends HTMLElement {
     if (this._chart) { this._chart.dispose(); this._chart = null; this._shown = false; }
   }
 
+  // Die Hover-Handler eines Donuts (state-entities.js) hängen an der Instanz. Zeichnet dieselbe Instanz danach etwas anderes
+  // (Darstellung im Editor gewechselt, Chart in der App geändert), liefen sie weiter und würfen bei jedem Verlassen der Fläche
+  // einen Fehler, weil der Mitteltext nicht mehr existiert. Ein Donut bindet sie beim Zeichnen neu.
+  _dropDonutHandlers() {
+    const chart = this._chart;
+    if (!chart) return;
+    if (chart.__donutOver) { chart.off('mouseover', chart.__donutOver); chart.__donutOver = null; }
+    if (chart.__donutOut) { chart.off('globalout', chart.__donutOut); chart.__donutOut = null; }
+  }
+
   // Donut-Mittentexte und die Auflösung des Zustands-Zeitstrahls hängen von der Chartbreite beim Zeichnen ab: ändert sich die
   // Breite (Drehen, Seitenleiste, Spaltenwechsel), wird aus dem letzten Ergebnis neu gezeichnet statt erst beim nächsten Abruf.
   _redrawOnResize() {
@@ -1840,6 +1852,7 @@ class ZeitarchivCard extends HTMLElement {
     if (!this._chart) this._chart = runtime.echarts.init(this._els.chart);
     // Das Element war evtl. versteckt: ECharts meldet sonst beim Zeichnen noch die alte Größe.
     this._chart.resize();
+    this._dropDonutHandlers();
     const vars = this._themeVars();
     runtime.setVars(vars);
     const style = {getPropertyValue: (name) => vars[name] ?? ''};
@@ -2151,6 +2164,7 @@ class ZeitarchivCard extends HTMLElement {
     this._els.legend.hidden = true;
     this._els.chart.hidden = false;
     if (!this._chart) this._chart = runtime.echarts.init(this._els.chart);
+    this._dropDonutHandlers();
     const option = make(runtime.ElementChartRender, colors, {band: this._config.band !== false, narrow: this._els.chart.clientWidth < 520}, palette);
     if (!option) { this._showNote('noData'); return; }
     this._chart.setOption(option, true);
