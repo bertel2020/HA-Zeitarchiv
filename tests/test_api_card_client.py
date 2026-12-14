@@ -266,3 +266,22 @@ def test_the_changes_send_their_number_of_rows() -> None:
         assert params["limit"] == 5 and params["mode"] == "komplett"
         client.get_card_element("energie.veraenderungen")
         assert "limit" not in get.call_args.kwargs["params"]
+
+
+def test_energy_months_ask_for_one_year_and_wait_longer() -> None:
+    client = ZeitarchivClient("h", 1, "t")
+    with patch(GET, return_value=_Resp({"months": []})) as get:
+        assert client.get_energy_months(2024) == {"months": []}
+    assert get.call_args.args[0] == "http://h:1/api/energy/months"
+    assert get.call_args.kwargs["params"] == {"year": 2024}
+    assert get.call_args.kwargs["timeout"] > 20
+
+
+def test_an_app_without_energy_months_is_told_apart() -> None:
+    client = ZeitarchivClient("h", 1, "t")
+    with patch(GET, return_value=_Resp(None, 404)), pytest.raises(ZeitarchivCardError) as err:
+        client.get_energy_months(2024)
+    assert err.value.route_missing
+    with patch(GET, return_value=_Resp({"detail": "x"}, 409)), pytest.raises(ZeitarchivCardError) as err:
+        client.get_energy_months(2024)
+    assert err.value.status == 409

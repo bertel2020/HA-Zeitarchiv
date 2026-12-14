@@ -2,6 +2,12 @@
 
 > Deutsche Version: [CHANGELOG.de.md](CHANGELOG.de.md)
 
+## Unreleased
+
+### New
+
+- **For other integrations**: the monthly values of the energy dashboard can be read through this integration, so others can show older years; needs a Zeitarchiv that offers them
+
 ## 1.12.0 - 2026-12-12
 
 ### New

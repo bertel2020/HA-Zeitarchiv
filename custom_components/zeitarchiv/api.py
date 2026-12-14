@@ -24,6 +24,8 @@ _AI_TIMEOUT = 45
 _CATALOG_TIMEOUT = 30
 # Eine Karte wartet auf die Daten eines Charts, nicht auf eine Auswertung.
 _CARD_TIMEOUT = 20
+# Die App rechnet bis zu zwölf Monate; nginx davor wartet 60 Sekunden.
+_ENERGY_TIMEOUT = 60
 
 # Was /api/card/series annimmt (card_routes.PERIODS/STYLES in der App). Die Integration reicht nur
 # diese Wörter und Entitäts-IDs weiter, nie freien Text.
@@ -252,10 +254,10 @@ class ZeitarchivClient:
             result["selection_rev"] = _int_or_none(payload.get("selection_rev"))
         return result
 
-    def _get_card(self, path: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
+    def _get_card(self, path: str, params: dict[str, Any] | None = None, timeout: int = _CARD_TIMEOUT) -> dict[str, Any]:
         try:
             response = requests.get(
-                f"{self._base_url}{path}", params=params, headers=self._headers, timeout=_CARD_TIMEOUT
+                f"{self._base_url}{path}", params=params, headers=self._headers, timeout=timeout
             )
         except requests.RequestException as err:
             raise ZeitarchivApiError(f"Zeitarchiv nicht erreichbar: {err}") from err
@@ -404,6 +406,14 @@ class ZeitarchivClient:
         if range_key not in CARD_SPARK_RANGES:
             raise ValueError("range")
         return self._get_card("/api/card/spark", {"entity_id": entity_id, "range": range_key})
+
+    def get_energy_months(self, year: int) -> dict[str, Any]:
+        """Monatswerte des Energiedashboards für ein Jahr (GET /api/energy/months, Fähigkeit "energy_months").
+
+        Für andere Integrationen, die ältere Jahre zeigen (entry.runtime_data.client). Fehler wie bei der Karte:
+        ZeitarchivCardError mit status 409 (Energiedashboard nicht eingerichtet) oder 429 (beschäftigt) und mit
+        route_missing, wenn die App die Route noch nicht kennt."""
+        return self._get_card("/api/energy/months", {"year": int(year)}, timeout=_ENERGY_TIMEOUT)
 
     def get_ai_config(self, api_id: str) -> dict[str, Any]:
         """Konfiguration des KI-Zugriffs (GET /api/ai/config): ob er eingeschaltet

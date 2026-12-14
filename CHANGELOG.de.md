@@ -2,6 +2,12 @@
 
 > English version: [CHANGELOG.md](CHANGELOG.md)
 
+## Unreleased
+
+### Neu
+
+- **Für andere Integrationen**: Die Monatswerte des Energiedashboards lassen sich über diese Integration abrufen, so können andere ältere Jahre zeigen; braucht ein Zeitarchiv, das sie anbietet
+
 ## 1.12.0 - 2026-12-12
 
 ### Neu
