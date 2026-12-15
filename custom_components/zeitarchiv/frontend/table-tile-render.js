@@ -308,7 +308,7 @@
   // Getauschte Tabelle (style.transpose, ROADMAP 1.86): Zeiträume als Zeilen, Größen als Spalten. Gerechnet wird
   // nichts neu — dieselben Werte, Abschnitte und Zellen (cellKit) wie normal, nur anders angeordnet:
   // * Trennlinie → Abschnittsbeginn (senkrechte Linie), mit Beschriftung zusätzlich Kopf über ihren Spalten;
-  //   eine Leerzeile (hide_line) beginnt den Abschnitt mit Abstand statt Linie.
+  //   eine Leerzeile (hide_line) fügt statt der Linie eine schmale leere Spalte ein (tbl-t-spacer).
   // * Gruppen-Beschriftung der Zeiträume (group_label) → Zwischenzeile über den Zeiträumen der Gruppe.
   // * Σ-Spalte → Σ-Zeile („Links“ oben, „Rechts“ unten), die Überschneidungs-Warnung an ihrer Beschriftung.
   // * fette/hervorgehobene Zeile → fette/hervorgehobene Spalte (Zellklassen statt tr-Klasse).
@@ -338,13 +338,17 @@
     const entries = [];
     sections.forEach((section, si) => section.items.forEach((ri, ii) => {
       const classes = [];
-      if (ii === 0 && si > 0) classes.push(section.line ? 'tbl-t-section' : 'tbl-t-gap');
+      if (ii === 0 && si > 0 && section.line) classes.push('tbl-t-section');
       const row = visibleRows[ri];
       if (row.bold) classes.push('tbl-t-bold');
       if (row.row_type === 'formula' && row.accent) classes.push('tbl-t-accent');
-      entries.push({ri, row, classes});
+      // Leerzeile: eine schmale leere Spalte vor der ersten Spalte des Abschnitts (nicht vor dem allerersten).
+      entries.push({ri, row, classes, gapBefore: ii === 0 && si > 0 && section.gap});
     }));
-    const span = entries.length + 1;
+    const gapCount = entries.filter(e => e.gapBefore).length;
+    const span = entries.length + gapCount + 1;
+    const spacerTd = '<td class="tbl-t-spacer" aria-hidden="true"></td>';
+    const spacerTh = '<th class="tbl-t-spacer" aria-hidden="true"></th>';
 
     const showRowSum = !!style.show_row_sum;
     const sumTop = showRowSum && style.row_sum_position !== 'right';
@@ -354,7 +358,7 @@
       const overlapNote = t('Einige Spalten überschneiden sich zeitlich (z. B. Woche und Tag). Ihre Werte zählen in der Summe doppelt.');
       const tip = sumOverlapping ? ` data-tooltip-fixed="${escapeHtml(overlapNote)}"` : '';
       let tr = `<tr class="tbl-t-sumrow${sumBottom ? ' tbl-t-sumrow-bottom' : ''}"><td class="tbl-label-col tbl-sum-head"${tip}>${escapeHtml(sumLabel)}${sumOverlapping ? '<span class="tbl-sum-warn" aria-hidden="true">!</span>' : ''}</td>`;
-      entries.forEach(e => { tr += kit.sumTd(e.row, e.ri, e.classes); });
+      entries.forEach(e => { tr += (e.gapBefore ? spacerTd : '') + kit.sumTd(e.row, e.ri, e.classes); });
       return tr + '</tr>';
     };
 
@@ -380,16 +384,17 @@
       const valueWidth = Math.max(70, Math.min(260, longest * 8 + 32));
       const longestPeriod = visibleCols.reduce((n, col, ci) => Math.max(n, TableCompute.resolveLabel(col.label, windowStarts[ci]).length), 0);
       const labelWidth = Math.max(120, Math.min(320, longestPeriod * 8 + 44));
-      const total = labelWidth + valueWidth * entries.length;
+      const total = labelWidth + valueWidth * entries.length + 14 * gapCount;
       layout = ` style="width:max(100%,${total}px);min-width:${total}px;table-layout:fixed;"><colgroup><col style="width:${labelWidth}px">`
-        + entries.map(() => `<col style="width:${valueWidth}px">`).join('') + '</colgroup';
+        + entries.map(e => (e.gapBefore ? '<col style="width:14px">' : '') + `<col style="width:${valueWidth}px">`).join('') + '</colgroup';
     }
     let html = `<table class="dt compact dtile-mini-table ${styleClasses}"${layout}><thead>`;
     if (sections.some(section => section.label)) {
       html += '<tr class="tbl-header-row tbl-group-header-row"><th class="tbl-label-col">&nbsp;</th>';
       sections.forEach((section, si) => {
         const classes = ['tbl-group-header'];
-        if (si > 0) classes.push(section.line ? 'tbl-t-section' : 'tbl-t-gap');
+        if (si > 0 && section.line) classes.push('tbl-t-section');
+        if (si > 0 && section.gap && section.items.length) html += spacerTh;
         html += `<th colspan="${section.items.length}" class="${classes.join(' ')}">${escapeHtml(section.label)}</th>`;
       });
       html += '</tr>';
@@ -402,7 +407,7 @@
         ? `<a href="${escapeHtml(`${editor.linkBase}/entities/${encodeURIComponent(e.row.entity_ids[0])}`)}">${escapeHtml(e.row.label)}</a>`
         : escapeHtml(e.row.label);
       const mark = letter ? ` data-t-letter="${escapeHtml(letter)}"` : '';
-      html += `<th${e.classes.length ? ` class="${e.classes.join(' ')}"` : ''}${mark}>${label}</th>`;
+      html += `${e.gapBefore ? spacerTh : ''}<th${e.classes.length ? ` class="${e.classes.join(' ')}"` : ''}${mark}>${label}</th>`;
     });
     html += '</tr></thead><tbody>';
     if (sumTop) html += sumRow();
@@ -423,7 +428,7 @@
       const rowClass = (dataRowIndex % 2 === 1 ? ' class="tbl-zebra-alt"' : '') + number;
       dataRowIndex += 1;
       html += `<tr${rowClass}><td class="${labelClasses.join(' ')}"${periodTooltipAttr}>${escapeHtml(TableCompute.resolveLabel(col.label, windowStarts[ci]))}${periodHint}</td>`;
-      entries.forEach(e => { html += kit.valueTd(ci, e.ri, {extraClasses: e.classes}); });
+      entries.forEach(e => { html += (e.gapBefore ? spacerTd : '') + kit.valueTd(ci, e.ri, {extraClasses: e.classes}); });
       html += '</tr>';
     });
     if (sumBottom) html += sumRow();

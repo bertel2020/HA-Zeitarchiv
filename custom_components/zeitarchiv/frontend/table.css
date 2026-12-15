@@ -94,7 +94,8 @@ table.dt th:hover .table-column-resize-handle::after {opacity:1;}
 .dtile-mini-table .tbl-separator-label {font-size:calc(9.5px * var(--font-scale, 1));}
 tr.tbl-bold.tbl-separator-row .tbl-separator-label {font-weight:700;color:var(--ink);}
 .tbl-style-transposed .tbl-t-section {border-left:2px solid var(--border-strong);}
-.tbl-style-transposed .tbl-t-gap {padding-left:20px;}
+.tbl-style-transposed .tbl-t-spacer {width:14px;min-width:14px;max-width:14px;padding:0 !important;}
+.tbl-style-transposed td.tbl-t-spacer {background:transparent !important;border:0 !important;box-shadow:none !important;}
 .tbl-style-transposed .tbl-t-bold {font-weight:700;color:var(--ink);}
 .tbl-style-transposed th.tbl-t-accent, .tbl-style-transposed td.tbl-t-accent {background:color-mix(in srgb, var(--accent-line) 7%, var(--surface)) !important;
   border-left:2px solid var(--accent-line);font-weight:700;}
