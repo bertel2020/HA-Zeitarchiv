@@ -12,6 +12,7 @@
 
 - **Lovelace-Karte**: „Σ Einschaltungen“ in Tabellen zeigt eine schlichte ganze Zahl, ohne die Einheit „Einschaltungen“
 - **Lovelace-Karte**: Mit „Werte anzeigen“ laufen die Zahlen in schmalen Balkencharts nicht mehr ineinander
+- **Lovelace-Karte**: Minuten stehen in den Wetter-Elementen als „Min.“
 
 ## 1.12.0 - 2026-12-12
 

@@ -297,7 +297,7 @@
     }
     return [
       {label: t('Regenminuten'), field: 'minutes', decimals: 0, unit: 'min', delta: true, percent: true, duration: true},
-      {label: t('Regentage (ab {n} min)', {n: num(data.rain_day_minutes, 0)}), field: 'days', decimals: 0, unit: ''},
+      {label: t('Regentage (ab {n} Min.)', {n: num(data.rain_day_minutes, 0)}), field: 'days', decimals: 0, unit: ''},
       {label: t('Regenreichster Tag'), field: 'top', decimals: 0, unit: 'min', when: 'day', duration: true},
     ];
   }
@@ -326,7 +326,7 @@
   function durationText(minutes) {
     const total = Math.round(minutes);
     if (total < 60) return '';
-    if (total < 1440) return t('{h} h {m} min', {h: Math.floor(total / 60), m: String(total % 60).padStart(2, '0')});
+    if (total < 1440) return t('{h} h {m} Min.', {h: Math.floor(total / 60), m: String(total % 60).padStart(2, '0')});
     return t('{d} d {h} h', {d: Math.floor(total / 1440), h: Math.floor(total % 1440 / 60)});
   }
 
