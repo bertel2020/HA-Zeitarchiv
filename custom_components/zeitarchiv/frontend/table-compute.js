@@ -90,6 +90,8 @@ window.TableCompute = (() => {
     if (cell.value == null) return explicitMissing ? t('Keine Daten') : '–';
     if (cell.durationText) return cell.durationText;
     if (cell.seconds) return window.NumberFormat.fmtDuration(cell.value);
+    // Eine Anzahl (Σ Einschaltungen) ist immer eine ganze Zahl, auch bei fest gewählten Spaltenstellen: "11,0" wäre falsch.
+    if (cell.count) return fmtNum(cell.value, 0);
     // Spalte auf "Auto": die Nachkommastellen der Entität (Entitäten-Seite) gelten, sonst die Standardformatierung.
     const decimalsInt = decimals && decimals !== 'auto' ? parseInt(decimals, 10)
       : (Number.isInteger(cell.decimals) ? cell.decimals : null);
@@ -152,7 +154,7 @@ window.TableCompute = (() => {
   // same_elapsed angefordert) — dieselbe Bedingung wie in deviationText().
   function comparisonValueText(comparisonCell, decimals, row) {
     if (!comparisonCell || comparisonCell.comparisonValue == null) return '';
-    return cellText(durationCell({value: comparisonCell.comparisonValue, unit: comparisonCell.unit, seconds: comparisonCell.seconds}, row), decimals);
+    return cellText(durationCell({value: comparisonCell.comparisonValue, unit: comparisonCell.unit, seconds: comparisonCell.seconds, count: comparisonCell.count}, row), decimals);
   }
 
   // Zugehörige Vergleichsspalte für Tag/Monat/Jahr: gleicher Zeitraum,
@@ -437,12 +439,13 @@ window.TableCompute = (() => {
         // Nachkommastellen der Entität(en), wenn die Spalte auf "Auto" steht (siehe cellValueText()).
         const memberDecimals = [...new Set(members.map(member => member.decimals))];
         const entityDecimals = memberDecimals.length === 1 && Number.isInteger(memberDecimals[0]) ? memberDecimals[0] : null;
-        // Einschaltungen sind ganze Zahlen mit eigener Einheit, unabhängig von Einheit und Stellen des Schalters.
+        // Einschaltungen sind ganze Zahlen ohne Einheit (eine Anzahl braucht keine und kostet nur Spaltenbreite),
+    // unabhängig von Einheit und Stellen des Schalters.
         // Die Einschaltdauer eines Schalters liefert der Server in Sekunden ohne Einheit: als Zeit anzeigen ("19m"),
         // gerechnet wird weiter in Sekunden.
         const seconds = aggregation !== 'count_sum' && members.every(s => s.aggregation_type === 'switch');
         values[ci][ri] = aggregation === 'count_sum'
-          ? {value, unit: t.n('Einschaltung', 'Einschaltungen', value), comparisonValue, decimals: 0}
+          ? {value, unit: '', comparisonValue, decimals: 0, count: true}
           : {value, unit: memberUnits.length === 1 ? memberUnits[0] : '', comparisonValue, decimals: entityDecimals, ...(seconds ? {seconds: true} : {})};
       });
     });
@@ -547,7 +550,7 @@ window.TableCompute = (() => {
       const cells = included.map(ci => values[ci][ri]).filter(c => c && !c.error && c.value != null);
       if (!cells.length) return null;
       const units = [...new Set(cells.map(c => c.unit || ''))];
-      return {value: cells.reduce((a, c) => a + c.value, 0), unit: units.length === 1 ? units[0] : '', ...(cells.every(c => c.seconds) ? {seconds: true} : {})};
+      return {value: cells.reduce((a, c) => a + c.value, 0), unit: units.length === 1 ? units[0] : '', ...(cells.every(c => c.seconds) ? {seconds: true} : {}), ...(cells.every(c => c.count) ? {count: true} : {})};
     };
     rows.forEach((row, ri) => {
       if ((isMember(row) || row.row_type === 'formula') && row.sum_mode === 'no') return;

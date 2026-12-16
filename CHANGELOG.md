@@ -8,6 +8,10 @@
 
 - **For other integrations**: the monthly values of the energy dashboard can be read through this integration, so others can show older years; needs a Zeitarchiv that offers them
 
+### Fixed
+
+- **Lovelace card**: "Σ Switch-ons" in tables shows a plain whole number, without the unit "switch-ons"
+
 ## 1.12.0 - 2026-12-12
 
 ### New
