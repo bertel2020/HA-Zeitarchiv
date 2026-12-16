@@ -11,6 +11,7 @@
 ### Fixed
 
 - **Lovelace card**: "Σ Switch-ons" in tables shows a plain whole number, without the unit "switch-ons"
+- **Lovelace card**: with "Show values", numbers on narrow bar charts no longer run into each other
 
 ## 1.12.0 - 2026-12-12
 

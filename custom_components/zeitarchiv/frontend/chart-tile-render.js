@@ -1348,6 +1348,14 @@
               ? NumberFormat.fmtDuration(params.value[1])
               : fmtCompactNumber(params.value[1], params.value[3])),
         },
+        // Gleich hohe, dicht stehende Balken (kleine Kacheln): die Zahlen mit Nachkommastelle liefen ineinander.
+        // Ist die Zahl breiter als ihr Balken, steht jede zweite eine Zeile höher; alle Werte bleiben lesbar, und
+        // in breiten Charts ändert sich nichts. moveOverlap (ECharts 5.5) rückt hier nichts, hideOverlap ließe Werte
+        // weg. Gestapelte Labels liegen im Segment, waagerechte Balken haben die Zahl rechts daneben.
+        labelLayout: (showValues && s.chart_type === 'bar' && !isStackedBar && !horizontalActive)
+          ? (params) => (params.dataIndex % 2 === 1 && params.labelRect.width > params.rect.width * 1.1
+            ? {dy: -params.labelRect.height} : {})
+          : undefined,
         // Gilt jetzt auch für singleBucket: seit jede Entität ihre eigene
         // Kategorie hat, ist das der Normalfall eines Kategorie-Achsen-
         // Balkens, kein Sonderfall mehr (siehe chart_editor.js).
