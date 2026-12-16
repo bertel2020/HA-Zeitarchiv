@@ -15,6 +15,9 @@
   };
   const fmtDate = (format, ts) => format.format(new Date(ts * 1000));
   const num = (value, decimals) => NumberFormat.fmt(value, decimals);
+  // Die Einheit „min“ kommt vom Server und steuert Logik (Nachkommastellen, Skalen); angezeigt wird sie als „Min.“, damit sie
+  // nicht mit „mm“ verwechselt wird.
+  const unitLabel = (unit) => (unit === 'min' ? t('Min.') : unit);
 
   // Auswahl-Namen (relativ) — im Tabellenkopf steht stattdessen der konkrete Zeitraum.
   function columnName(key) {
@@ -343,7 +346,7 @@
     const when = whenText(metric, summary, col);
     const inline = col.range !== 'day' && when;
     const tip = when && !inline ? ` data-tooltip-fixed="${escapeHtml(when)}"` : '';
-    return `<td class="${cls}"${tip}><span class="wt-v">${escapeHtml(num(summary[metric.field], decimals))}${unit ? '&nbsp;' + escapeHtml(unit) : ''}</span>`
+    return `<td class="${cls}"${tip}><span class="wt-v">${escapeHtml(num(summary[metric.field], decimals))}${unit ? '&nbsp;' + escapeHtml(unitLabel(unit)) : ''}</span>`
       + (metric.duration && durationText(summary[metric.field]) ? `<span class="wt-when">${escapeHtml(durationText(summary[metric.field]))}</span>` : '')
       + (inline ? `<span class="wt-when">${escapeHtml(when)}</span>` : '') + (deltaHtml || '') + '</td>';
   }

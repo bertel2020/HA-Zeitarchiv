@@ -4,6 +4,9 @@
 // wird maskiert. Braucht t(), escapeHtml und NumberFormat als Globals (wie element-table-render.js).
 (() => {
   const num = (value, decimals) => NumberFormat.fmt(value, decimals);
+  // Die Einheit „min“ kommt vom Server und steuert Logik (Nachkommastellen, Skalen); angezeigt wird sie als „Min.“, damit sie
+  // nicht mit „mm“ verwechselt wird.
+  const unitLabel = (unit) => (unit === 'min' ? t('Min.') : unit);
 
   // Der Verlauf als Linie; Lücken (null) trennen die Linie. Die Farbe kommt aus der Umgebung (currentColor).
   // days (optional, Woche): Tagesanfänge [{at, label}] als Index in values. Dann wird die Kurve höher, mit feinen
@@ -105,7 +108,7 @@
         if (yesterday.sum != null) sub = `${t('Gestern')}: ${num(yesterday.sum, decimals)}${unit ? ` ${unit}` : ''}`;
       } else if (today.minutes != null) {
         value = today.minutes;
-        unit = unit || 'min';
+        unit = unitLabel(unit || 'min');
         if (yesterday.minutes != null) sub = `${t('Gestern')}: ${num(yesterday.minutes, 0)} ${unit}`;
       } else {
         value = entry.last;

@@ -7,6 +7,9 @@
   const LOCALE = window.ZA_FORMAT;
 
   const num = (value, decimals) => NumberFormat.fmt(value, decimals);
+  // Die Einheit „min“ kommt vom Server und steuert Logik (Nachkommastellen, Skalen); angezeigt wird sie als „Min.“, damit sie
+  // nicht mit „mm“ verwechselt wird.
+  const unitLabel = (unit) => (unit === 'min' ? t('Min.') : unit);
 
   function axisStyle(colors, font) {
     return {
@@ -199,7 +202,7 @@
       });
       legend.unshift(current);
     }
-    const unit = m.unit;
+    const unit = unitLabel(m.unit);
     return {
       animation: false, grid: gridFor(options.narrow), legend: legendBox(colors, legend, font),
       xAxis: {type: 'category', data: labels, boundaryGap: false, ...axisStyle(colors, font)},
@@ -265,10 +268,10 @@
         type: 'category', data: d.dates.map((iso) => when(iso, dayFormat)), boundaryGap: !isLine,
         ...axisStyle(colors, font), axisLabel: {color: colors.text, fontSize: font(11), hideOverlap: true},
       },
-      yAxis: {type: 'value', scale: isLine, name: d.unit, nameTextStyle: {color: colors.text}, ...axisStyle(colors, font)},
+      yAxis: {type: 'value', scale: isLine, name: unitLabel(d.unit), nameTextStyle: {color: colors.text}, ...axisStyle(colors, font)},
       tooltip: tooltipBox(colors, font, (params) => {
         const i = params[0].dataIndex;
-        const cell = (value) => (value == null ? '–' : `${num(value, decimals)} ${escapeHtml(d.unit)}`);
+        const cell = (value) => (value == null ? '–' : `${num(value, decimals)} ${escapeHtml(unitLabel(d.unit))}`);
         const range = (iso, span) => (weekly
           ? `${when(iso, longFormat)}–${when(new Date(Date.parse(`${iso}T12:00:00Z`) + (span - 1) * 86400000).toISOString().slice(0, 10), longFormat)}`
           : when(iso, longFormat));
@@ -288,7 +291,7 @@
     const font = options.font || ((size) => size);
     const isPrecip = m.metric === 'precip';
     const decimals = isPrecip && m.unit === 'min' ? 0 : 1;
-    const unit = m.unit;
+    const unit = unitLabel(m.unit);
     const isSun = m.metric === 'sun';
     const inRange = isPrecip || options.sequential
       ? [colors.surface, colors.cold]
