@@ -7,7 +7,7 @@
 ### Neu
 
 - **Für andere Integrationen**: Die Monatswerte des Energiedashboards lassen sich über diese Integration abrufen, so können andere ältere Jahre zeigen; braucht ein Zeitarchiv, das sie anbietet
-- **Für andere Integrationen**: Auch die Monatsenergie eines einzelnen Energiezählers (zum Beispiel der Wallbox) lässt sich je Jahr abrufen, ohne dass er im Energiedashboard eine Rolle haben muss; braucht ein Zeitarchiv, das sie anbietet
+- **Für andere Integrationen**: Auch die Energie einzelner Energiezähler (zum Beispiel der Wallbox) lässt sich je Stunde, Tag, Monat oder Jahr abrufen, bis zu 16 auf einmal, ohne dass sie im Energiedashboard eine Rolle haben müssen; braucht ein Zeitarchiv, das sie anbietet
 
 ### Behoben
 

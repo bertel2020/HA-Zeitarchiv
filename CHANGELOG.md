@@ -7,7 +7,7 @@
 ### New
 
 - **For other integrations**: the monthly values of the energy dashboard can be read through this integration, so others can show older years; needs a Zeitarchiv that offers them
-- **For other integrations**: the monthly energy of a single energy counter (for example the wallbox) can be read per year too, without it needing a role in the energy dashboard; needs a Zeitarchiv that offers it
+- **For other integrations**: the energy of single energy counters (for example the wallbox) can be read per hour, day, month or year too, up to 16 at once, without them needing a role in the energy dashboard; needs a Zeitarchiv that offers it
 
 ### Fixed
 

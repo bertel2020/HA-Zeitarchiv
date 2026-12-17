@@ -49,6 +49,10 @@ _ELEMENT_VALUE = re.compile(r"^[a-z0-9_:]{1,40}$")
 CARD_ELEMENT_METRICS = ("temperature", "precip", "sun", "avg", "max", "min")
 _ELEMENT_KEY = re.compile(r"^[a-z]+\.[a-z_]+$")
 _ENTITY_ID = re.compile(r"^[a-z0-9_]+\.[a-z0-9_]+$")
+_ENERGY_MAX_ENTITIES = 16
+_ENERGY_RESOLUTIONS = ("hour", "day", "month", "year")
+_ENERGY_BOUND = re.compile(r"^(\d{1,10}|\d{4}(-\d{2}){0,2})$")
+_ZONE = re.compile(r"^[A-Za-z0-9_+\-/]{1,64}$")
 
 
 class ZeitarchivApiError(Exception):
@@ -415,16 +419,36 @@ class ZeitarchivClient:
         route_missing, wenn die App die Route noch nicht kennt."""
         return self._get_card("/api/energy/months", {"year": int(year)}, timeout=_ENERGY_TIMEOUT)
 
-    def get_energy_entity(self, entity_id: str, year: int) -> dict[str, Any]:
-        """Monatsenergie eines einzelnen Energiezählers für ein Jahr (GET /api/energy/entity, Fähigkeit "energy_entity").
+    def get_energy(
+        self, entity_ids: list[str], resolution: str, start: int | str, end: int | str, tz: str | None = None,
+    ) -> dict[str, Any]:
+        """Energie einzelner Zähler je Stunde, Tag, Monat oder Jahr (GET /api/energy, Fähigkeit "energy").
 
-        Für andere Integrationen, die einen Zähler ohne Rolle im Energiedashboard der App brauchen, etwa die Wallbox
-        (entry.runtime_data.client). Nimmt nur eine Entitäts-ID im Home-Assistant-Format, sonst ValueError, bevor etwas
-        die Integration verlässt. Die Antwort trägt "status" ("ok", "unknown", "not_energy_counter", "unit"), bei "ok" zwölf
-        Monate in kWh, null vor dem Archivbeginn und nach dem Ende. Fehler wie bei get_energy_months."""
-        if not isinstance(entity_id, str) or not _ENTITY_ID.fullmatch(entity_id):
-            raise ValueError("entity_id")
-        return self._get_card("/api/energy/entity", {"entity_id": entity_id, "year": int(year)}, timeout=_ENERGY_TIMEOUT)
+        Für andere Integrationen, die Zähler brauchen, etwa die Wallbox (entry.runtime_data.client). Bis zu 16
+        Entitäts-IDs im Home-Assistant-Format, Auflösung "hour", "day", "month" oder "year"; start und end sind für
+        "hour" eine UTC-Epoche auf voller Stunde oder ein Tag (YYYY-MM-DD), sonst ein Tag, Monat (YYYY-MM) oder Jahr
+        (YYYY) in der Zeitzone tz. Alles andere ist ein ValueError, bevor etwas die Integration verlässt. Die Antwort
+        trägt je Entität "status" ("ok", "unknown", "not_energy_counter", "unit"), die Werte je Abschnitt in kWh und
+        Angaben zur Abdeckung. Fehler wie bei get_energy_months."""
+        if (
+            not isinstance(entity_ids, (list, tuple)) or not 1 <= len(entity_ids) <= _ENERGY_MAX_ENTITIES
+            or any(not isinstance(item, str) or not _ENTITY_ID.fullmatch(item) for item in entity_ids)
+        ):
+            raise ValueError("entity_ids")
+        if resolution not in _ENERGY_RESOLUTIONS:
+            raise ValueError("resolution")
+        bounds = []
+        for value in (start, end):
+            text = str(value) if isinstance(value, int) and not isinstance(value, bool) else value
+            if not isinstance(text, str) or not _ENERGY_BOUND.fullmatch(text):
+                raise ValueError("start/end")
+            bounds.append(text)
+        params: dict[str, Any] = {"entity_id": list(entity_ids), "resolution": resolution, "from": bounds[0], "to": bounds[1]}
+        if tz is not None:
+            if not isinstance(tz, str) or not _ZONE.fullmatch(tz):
+                raise ValueError("tz")
+            params["tz"] = tz
+        return self._get_card("/api/energy", params, timeout=_ENERGY_TIMEOUT)
 
     def get_ai_config(self, api_id: str) -> dict[str, Any]:
         """Konfiguration des KI-Zugriffs (GET /api/ai/config): ob er eingeschaltet

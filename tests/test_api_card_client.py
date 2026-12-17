@@ -287,29 +287,43 @@ def test_an_app_without_energy_months_is_told_apart() -> None:
     assert err.value.status == 409
 
 
-def test_energy_entity_asks_for_one_entity_and_one_year() -> None:
+def test_energy_asks_for_counters_in_one_resolution() -> None:
     client = ZeitarchivClient("h", 1, "t")
-    with patch(GET, return_value=_Resp({"status": "ok", "months": []})) as get:
-        assert client.get_energy_entity("sensor.wallbox", 2024) == {"status": "ok", "months": []}
-    assert get.call_args.args[0] == "http://h:1/api/energy/entity"
-    assert get.call_args.kwargs["params"] == {"entity_id": "sensor.wallbox", "year": 2024}
+    with patch(GET, return_value=_Resp({"entities": {}})) as get:
+        assert client.get_energy(["sensor.wallbox", "sensor.pv"], "month", "2024", "2025", "Europe/Berlin") == {"entities": {}}
+    assert get.call_args.args[0] == "http://h:1/api/energy"
+    assert get.call_args.kwargs["params"] == {
+        "entity_id": ["sensor.wallbox", "sensor.pv"], "resolution": "month", "from": "2024", "to": "2025", "tz": "Europe/Berlin"}
     assert get.call_args.kwargs["timeout"] > 20
+    with patch(GET, return_value=_Resp({"entities": {}})) as get:
+        client.get_energy(["sensor.wallbox"], "hour", 1700000000, 1700003600)
+    assert get.call_args.kwargs["params"] == {"entity_id": ["sensor.wallbox"], "resolution": "hour", "from": "1700000000", "to": "1700003600"}
 
 
-def test_energy_entity_takes_only_an_entity_id() -> None:
+def test_energy_takes_only_valid_input() -> None:
     client = ZeitarchivClient("h", 1, "t")
+    ok = (["sensor.a"], "day", "2024-01-01", "2024-02-01")
+    bad_ids = ([], "sensor.a", ["wallbox"], ["Sensor.A"], ["sensor.a,sensor.b"], ["sensor.a/../x"], [None], ["sensor.a"] * 17)
     with patch(GET) as get:
-        for bad in ("", "wallbox", "Sensor.Wallbox", "sensor.a,sensor.b", "sensor.a/../x", None):
+        for ids in bad_ids:
             with pytest.raises(ValueError):
-                client.get_energy_entity(bad, 2024)
+                client.get_energy(ids, *ok[1:])
+        for resolution in ("", "week", None):
+            with pytest.raises(ValueError):
+                client.get_energy(ok[0], resolution, *ok[2:])
+        for value in ("", "2024-1-1", "2024-01-01&x=1", "x", None, True, 1.5):
+            with pytest.raises(ValueError):
+                client.get_energy(ok[0], "day", value, "2024-02-01")
+        with pytest.raises(ValueError):
+            client.get_energy(*ok, tz="Europe/Berlin?x=1")
     assert not get.called
 
 
-def test_an_app_without_energy_entity_is_told_apart() -> None:
+def test_an_app_without_energy_is_told_apart() -> None:
     client = ZeitarchivClient("h", 1, "t")
     with patch(GET, return_value=_Resp(None, 404)), pytest.raises(ZeitarchivCardError) as err:
-        client.get_energy_entity("sensor.wallbox", 2024)
+        client.get_energy(["sensor.wallbox"], "month", "2024", "2025")
     assert err.value.route_missing
     with patch(GET, return_value=_Resp({"detail": "x"}, 429)), pytest.raises(ZeitarchivCardError) as err:
-        client.get_energy_entity("sensor.wallbox", 2024)
+        client.get_energy(["sensor.wallbox"], "month", "2024", "2025")
     assert err.value.status == 429 and not err.value.route_missing
