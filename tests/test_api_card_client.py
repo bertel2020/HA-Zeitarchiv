@@ -300,6 +300,18 @@ def test_energy_asks_for_counters_in_one_resolution() -> None:
     assert get.call_args.kwargs["params"] == {"entity_id": ["sensor.wallbox"], "resolution": "hour", "from": "1700000000", "to": "1700003600"}
 
 
+def test_energy_leaves_out_the_gap_list_only_when_asked() -> None:
+    client = ZeitarchivClient("h", 1, "t")
+    with patch(GET, return_value=_Resp({"entities": {}})) as get:
+        client.get_energy(["sensor.wallbox"], "day", "2024-01-01", "2024-02-01", gaps=True)
+    assert "gaps" not in get.call_args.kwargs["params"]
+    with patch(GET, return_value=_Resp({"entities": {}})) as get:
+        client.get_energy(["sensor.wallbox"], "day", "2024-01-01", "2024-02-01", "Europe/Berlin", gaps=False)
+    assert get.call_args.kwargs["params"] == {
+        "entity_id": ["sensor.wallbox"], "resolution": "day", "from": "2024-01-01", "to": "2024-02-01",
+        "tz": "Europe/Berlin", "gaps": "0"}
+
+
 def test_energy_takes_only_valid_input() -> None:
     client = ZeitarchivClient("h", 1, "t")
     ok = (["sensor.a"], "day", "2024-01-01", "2024-02-01")

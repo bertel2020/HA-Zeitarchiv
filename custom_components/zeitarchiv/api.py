@@ -421,6 +421,7 @@ class ZeitarchivClient:
 
     def get_energy(
         self, entity_ids: list[str], resolution: str, start: int | str, end: int | str, tz: str | None = None,
+        gaps: bool = True,
     ) -> dict[str, Any]:
         """Energie einzelner Zähler je Stunde, Tag, Monat oder Jahr (GET /api/energy, Fähigkeit "energy").
 
@@ -429,7 +430,8 @@ class ZeitarchivClient:
         "hour" eine UTC-Epoche auf voller Stunde oder ein Tag (YYYY-MM-DD), sonst ein Tag, Monat (YYYY-MM) oder Jahr
         (YYYY) in der Zeitzone tz. Alles andere ist ein ValueError, bevor etwas die Integration verlässt. Die Antwort
         trägt je Entität "status" ("ok", "unknown", "not_energy_counter", "unit"), die Werte je Abschnitt in kWh und
-        Angaben zur Abdeckung. Fehler wie bei get_energy_months."""
+        Angaben zur Abdeckung. Mit gaps=False fragt sie ohne die Lückenliste je Entität ("gaps=0"); der Parameter
+        geht nur dann mit, eine App ohne ihn liefert die Liste trotzdem. Fehler wie bei get_energy_months."""
         if (
             not isinstance(entity_ids, (list, tuple)) or not 1 <= len(entity_ids) <= _ENERGY_MAX_ENTITIES
             or any(not isinstance(item, str) or not _ENTITY_ID.fullmatch(item) for item in entity_ids)
@@ -448,6 +450,8 @@ class ZeitarchivClient:
             if not isinstance(tz, str) or not _ZONE.fullmatch(tz):
                 raise ValueError("tz")
             params["tz"] = tz
+        if not gaps:
+            params["gaps"] = "0"
         return self._get_card("/api/energy", params, timeout=_ENERGY_TIMEOUT)
 
     def get_ai_config(self, api_id: str) -> dict[str, Any]:
