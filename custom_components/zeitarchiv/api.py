@@ -415,6 +415,17 @@ class ZeitarchivClient:
         route_missing, wenn die App die Route noch nicht kennt."""
         return self._get_card("/api/energy/months", {"year": int(year)}, timeout=_ENERGY_TIMEOUT)
 
+    def get_energy_entity(self, entity_id: str, year: int) -> dict[str, Any]:
+        """Monatsenergie eines einzelnen Energiezählers für ein Jahr (GET /api/energy/entity, Fähigkeit "energy_entity").
+
+        Für andere Integrationen, die einen Zähler ohne Rolle im Energiedashboard der App brauchen, etwa die Wallbox
+        (entry.runtime_data.client). Nimmt nur eine Entitäts-ID im Home-Assistant-Format, sonst ValueError, bevor etwas
+        die Integration verlässt. Die Antwort trägt "status" ("ok", "unknown", "not_energy_counter", "unit"), bei "ok" zwölf
+        Monate in kWh, null vor dem Archivbeginn und nach dem Ende. Fehler wie bei get_energy_months."""
+        if not isinstance(entity_id, str) or not _ENTITY_ID.fullmatch(entity_id):
+            raise ValueError("entity_id")
+        return self._get_card("/api/energy/entity", {"entity_id": entity_id, "year": int(year)}, timeout=_ENERGY_TIMEOUT)
+
     def get_ai_config(self, api_id: str) -> dict[str, Any]:
         """Konfiguration des KI-Zugriffs (GET /api/ai/config): ob er eingeschaltet
         ist, welche Werkzeuge mit welchen Texten die App anbietet, der API-Prompt.
