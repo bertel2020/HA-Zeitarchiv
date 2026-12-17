@@ -1,0 +1,194 @@
+"""Ausfälle von Messwerten: unavailable/unknown, entfernte oder abgewählte Entitäten und die Zeit, in der Home
+Assistant aus war, gehen als state "unavailable" an die App, sobald sie das annimmt."""
+
+from __future__ import annotations
+
+import time
+from typing import Any
+from unittest.mock import MagicMock
+
+import pytest
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP
+from homeassistant.core import HomeAssistant
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.zeitarchiv.api import ZeitarchivApiError
+from custom_components.zeitarchiv.const import CONF_ENTITY_PATTERNS, DOMAIN
+
+from .conftest import NOTICES, wait_for_events
+
+POWER = "sensor.leistung"
+OTHER = "sensor.andere"
+W = {"unit_of_measurement": "W", "state_class": "measurement"}
+
+
+@pytest.fixture
+def app_with_outages(mock_client: MagicMock) -> MagicMock:
+    mock_client.test_connection.return_value = frozenset({"state", "outages"})
+    mock_client.get_notices.return_value = {**NOTICES, "capabilities": ["state", "outages"]}
+    return mock_client
+
+
+async def _setup(hass: HomeAssistant, entry: MockConfigEntry, patterns: tuple[str, ...] = (POWER, OTHER)) -> None:
+    # Über ein Muster statt einzeln gewählt: einzeln Gewähltes schickt unavailable schon für Text-Zustände.
+    hass.config_entries.async_update_entry(entry, options={CONF_ENTITY_PATTERNS: list(patterns)})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+
+def _store(hass_storage: dict[str, Any], entry: MockConfigEntry, name: str, data: dict) -> None:
+    key = f"{DOMAIN}_{entry.entry_id}_{name}"
+    hass_storage[key] = {"version": 1, "minor_version": 1, "key": key, "data": data}
+
+
+def _short(events: list[dict], entity_id: str = POWER) -> list:
+    return [event.get("state", event.get("value")) for event in events if event["entity_id"] == entity_id]
+
+
+async def test_outage_and_return_are_sent(
+    hass: HomeAssistant, app_with_outages: MagicMock, written: list[dict], unload_after_test: MockConfigEntry,
+) -> None:
+    await _setup(hass, unload_after_test)
+    hass.states.async_set(POWER, "5", W)
+    hass.states.async_set(POWER, "unavailable", W)
+    hass.states.async_set(POWER, "5", W)
+    hass.states.async_set("switch.pumpe", "unavailable")
+    await wait_for_events(hass, written, 3)
+    assert _short(written) == [5.0, "unavailable", 5.0]
+    assert all(event["outages"] for event in written)
+    assert written[1]["ts"] == pytest.approx(time.time(), abs=10)
+
+
+async def test_older_app_gets_nothing_new(
+    hass: HomeAssistant, mock_client: MagicMock, written: list[dict], unload_after_test: MockConfigEntry,
+) -> None:
+    mock_client.test_connection.return_value = frozenset({"state"})
+    mock_client.get_notices.return_value = {**NOTICES, "capabilities": ["state"]}
+    await _setup(hass, unload_after_test)
+    hass.states.async_set(POWER, "5", W)
+    hass.states.async_set(POWER, "unavailable", W)
+    hass.states.async_remove(POWER)
+    hass.states.async_set(OTHER, "6", W)
+    await wait_for_events(hass, written, 2)
+    assert [event["value"] for event in written] == [5.0, 6.0]
+    assert not any("outages" in event for event in written)
+
+
+async def test_removed_entity_is_an_outage(
+    hass: HomeAssistant, app_with_outages: MagicMock, written: list[dict], unload_after_test: MockConfigEntry,
+) -> None:
+    await _setup(hass, unload_after_test)
+    hass.states.async_set(POWER, "5", W)
+    hass.states.async_remove(POWER)
+    await wait_for_events(hass, written, 2)
+    assert _short(written) == [5.0, "unavailable"]
+
+
+async def test_app_update_sends_running_outages(
+    hass: HomeAssistant, mock_client: MagicMock, written: list[dict], unload_after_test: MockConfigEntry,
+) -> None:
+    mock_client.test_connection.return_value = frozenset({"state"})
+    mock_client.get_notices.return_value = {**NOTICES, "capabilities": ["state"]}
+    hass.states.async_set(POWER, "unavailable", W)
+    await _setup(hass, unload_after_test)
+    assert written == []
+    mock_client.get_notices.return_value = {**NOTICES, "capabilities": ["state", "outages"]}
+    await unload_after_test.runtime_data.notices_coordinator.async_refresh()
+    await wait_for_events(hass, written, 1)
+    assert _short(written) == ["unavailable"]
+
+
+@pytest.mark.parametrize("app_reachable", [True, False])
+async def test_time_without_home_assistant_is_an_outage(
+    hass: HomeAssistant, hass_storage: dict[str, Any], app_with_outages: MagicMock, written: list[dict],
+    unload_after_test: MockConfigEntry, app_reachable: bool,
+) -> None:
+    """Auch wenn die App beim Start noch nicht antwortet: Die Fähigkeit ist gemerkt."""
+    stopped = time.time() - 3600
+    _store(hass_storage, unload_after_test, "watermark", {POWER: stopped - 9000})
+    _store(hass_storage, unload_after_test, "recording", {"until": stopped, "outages": True})
+    if not app_reachable:
+        app_with_outages.test_connection.side_effect = ZeitarchivApiError("aus")
+        app_with_outages.get_notices.side_effect = ZeitarchivApiError("aus")
+    hass.states.async_set(POWER, "5", W)
+    await _setup(hass, unload_after_test)
+    await wait_for_events(hass, written, 2)
+    assert _short(written) == ["unavailable", 5.0]
+    assert written[0]["ts"] == stopped
+
+
+async def test_after_a_crash_the_newest_sent_value_counts(
+    hass: HomeAssistant, hass_storage: dict[str, Any], app_with_outages: MagicMock, written: list[dict],
+    unload_after_test: MockConfigEntry,
+) -> None:
+    last = time.time() - 3600
+    _store(hass_storage, unload_after_test, "watermark", {POWER: last - 9000, OTHER: last})
+    _store(hass_storage, unload_after_test, "recording", {"until": last - 50_000, "outages": True})
+    hass.states.async_set(POWER, "5", W)
+    hass.states.async_set(OTHER, "6", W)
+    await _setup(hass, unload_after_test)
+    await wait_for_events(hass, written, 4)
+    assert [event["ts"] for event in written if event.get("state")] == [last + 60, last + 60]
+
+
+async def test_a_usual_restart_is_no_outage(
+    hass: HomeAssistant, hass_storage: dict[str, Any], app_with_outages: MagicMock, written: list[dict],
+    unload_after_test: MockConfigEntry,
+) -> None:
+    _store(hass_storage, unload_after_test, "watermark", {POWER: time.time() - 9000})
+    _store(hass_storage, unload_after_test, "recording", {"until": time.time() - 120, "outages": True})
+    hass.states.async_set(POWER, "5", W)
+    await _setup(hass, unload_after_test)
+    await wait_for_events(hass, written, 1)
+    assert _short(written) == [5.0]
+
+
+async def test_values_unchanged_while_the_entry_was_disabled_are_no_outage(
+    hass: HomeAssistant, hass_storage: dict[str, Any], app_with_outages: MagicMock, written: list[dict],
+    unload_after_test: MockConfigEntry,
+) -> None:
+    long_ago = float(int(time.time()) - 9000)  # ganze Sekunden: Home Assistant rundet auf Mikrosekunden
+    hass.states.async_set(POWER, "5", W, timestamp=long_ago)
+    _store(hass_storage, unload_after_test, "watermark", {POWER: long_ago})
+    _store(hass_storage, unload_after_test, "recording", {"until": time.time() - 3600, "outages": True})
+    await _setup(hass, unload_after_test)
+    hass.states.async_set(OTHER, "6", W)
+    await wait_for_events(hass, written, 1)
+    assert _short(written) == []
+
+
+async def test_deselecting_and_selecting_again(
+    hass: HomeAssistant, app_with_outages: MagicMock, written: list[dict], unload_after_test: MockConfigEntry,
+) -> None:
+    old = time.time() - 500
+    await _setup(hass, unload_after_test)
+    hass.states.async_set(POWER, "5", W, timestamp=old)
+    await wait_for_events(hass, written, 1)
+
+    hass.config_entries.async_update_entry(unload_after_test, options={CONF_ENTITY_PATTERNS: [OTHER]})
+    await hass.async_block_till_done()
+    await wait_for_events(hass, written, 2)
+    assert _short(written) == [5.0, "unavailable"]
+
+    hass.config_entries.async_update_entry(unload_after_test, options={CONF_ENTITY_PATTERNS: [POWER, OTHER]})
+    await hass.async_block_till_done()
+    await wait_for_events(hass, written, 4)
+    # Der alte Zeitstempel allein würde den Ausfall nicht beenden, deshalb zusätzlich der Wert für jetzt.
+    assert _short(written)[2:] == [5.0, 5.0]
+    assert written[2]["ts"] == pytest.approx(old)
+    assert written[3]["reported"] and written[3]["ts"] > written[1]["ts"]
+
+
+async def test_stopping_remembers_the_time_and_the_capability(
+    hass: HomeAssistant, hass_storage: dict[str, Any], app_with_outages: MagicMock, written: list[dict],
+    unload_after_test: MockConfigEntry,
+) -> None:
+    await _setup(hass, unload_after_test)
+    hass.bus.async_fire(EVENT_HOMEASSISTANT_STOP)
+    await hass.async_block_till_done()
+    key = f"{DOMAIN}_{unload_after_test.entry_id}_recording"
+    saved = hass_storage[key]["data"]
+    assert saved["outages"] is True
+    assert saved["until"] == pytest.approx(time.time(), abs=10)
+    assert await hass.config_entries.async_remove(unload_after_test.entry_id)
+    assert key not in hass_storage

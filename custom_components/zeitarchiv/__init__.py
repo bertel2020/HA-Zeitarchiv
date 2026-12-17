@@ -67,7 +67,7 @@ from .const import (
 from .catalog_sync import CatalogSender
 from .coordinator import ZeitarchivNoticesCoordinator
 from .data import ZeitarchivConfigEntry, ZeitarchivRuntimeData
-from .events import build_event, is_text_state, text_allowed
+from .events import build_event, is_outage, is_text_state, text_allowed
 from .filtering import is_state_already_sent, is_state_value_change
 from .queue_writer import ZeitarchivQueueWriter
 from .registry_filter import ArchiveFilterMatcher, migrate_legacy_domains
@@ -98,6 +98,12 @@ REPORTED_MIN_INTERVAL = 1800
 # Was beim Beenden noch nicht an die App gesendet war (Queue und offener Batch) — wird beim nächsten Start
 # nachgesendet. Die App dedupliziert über die event_id, ein doppelt gesendetes Event schadet nicht.
 _PENDING_STORAGE_VERSION = 1
+# Bis wann die Integration zuletzt mitgehört hat und ob die App Ausfälle annimmt (Ausfälle von Messwerten). Die
+# Fähigkeit steht mit darin, weil die App nach einem Neustart des Rechners oft erst nach Home Assistant antwortet.
+_RECORDING_STORAGE_VERSION = 1
+#: Hat die Integration länger als so viele Sekunden nicht mitgehört (Home Assistant aus, Eintrag deaktiviert), gilt
+#: die Zeit als Ausfall. Ein üblicher Neustart zählt nicht.
+_RECORDING_GAP_SECONDS = 300
 #: Die Optionen (ohne Freigabe der Karte), mit denen der Eintrag geladen wurde, je Eintrag.
 _OPTIONS_SEEN = f"{DOMAIN}_options_seen"
 
@@ -152,15 +158,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
     # aus /api/notices nachgeführt (_sync_capabilities unten) — so greift
     # ein App-Update ohne Neustart von Home Assistant. Bis zur ersten
     # Antwort gilt: keine Fähigkeit, also das bisherige Verhalten.
-    app_capabilities: dict[str, bool] = {"state": False}
+    recording_store = _recording_store(hass, entry)
+    last_recording: dict[str, Any] = await recording_store.async_load() or {}
+    app_capabilities: dict[str, bool] = {"state": False, "outages": False}
     caps: frozenset[str] = frozenset()
     try:
         caps = await hass.async_add_executor_job(client.test_connection)
         app_capabilities["state"] = "state" in caps
+        app_capabilities["outages"] = "outages" in caps
     except ZeitarchivAuthError as err:
         if err.demo_mode is not True:
             raise ConfigEntryAuthFailed(str(err)) from err
     except ZeitarchivApiError as err:
+        app_capabilities["outages"] = bool(last_recording.get("outages"))
         _LOGGER.info(
             "Zeitarchiv-Ziel %s beim Start nicht erreichbar, Events werden gepuffert: %s",
             entry.title,
@@ -171,6 +181,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
     watermark_store = _watermark_store(hass, entry)
     watermark: dict[str, float] = await watermark_store.async_load() or {}
     watermark_dirty = False
+    recorded_until = float(last_recording.get("until") or 0.0)
+    if (last_sent := max(watermark.values(), default=0.0)) > recorded_until:
+        # Absturz: Der Zeitpunkt des Beendens fehlt, es bleibt der jüngste gesendete Wert. Der Wasserstand hinkt dem
+        # Gesendeten um seine Schreibverzögerung hinterher, und einen Ausfall vor einem schon empfangenen Wert
+        # verwirft die App als Wiederholung.
+        recorded_until = last_sent + 2 * _WATERMARK_SAVE_DELAY
+    # Nicht mehr erfasste Entitäten, deren Ausfall gemeldet ist: Die Meldung rückt ihren Wasserstand nicht vor, damit
+    # der aktuelle Wert wieder hinausgeht, sobald sie erneut ausgewählt werden.
+    dropped: set[str] = set()
 
     def _save_watermark_later() -> None:
         nonlocal watermark_dirty
@@ -183,7 +202,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
         for event in batch:
             entity_id = event.get("entity_id")
             ts = event.get("ts")
-            if entity_id is None or ts is None:
+            if entity_id is None or ts is None or entity_id in dropped:
                 continue
             if ts > watermark.get(entity_id, 0.0):
                 watermark[entity_id] = ts
@@ -231,11 +250,22 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
     pending_store = _pending_store(hass, entry)
     await _async_restore_pending(entry, pending_store, queue_writer)
 
+    recording_saved = False
+
+    async def _save_recording_end() -> None:
+        """Hält beim Beenden einmal fest, bis wann mitgehört wurde (zweiter Aufruf: Entladen nach dem Stopp)."""
+        nonlocal recording_saved
+        if recording_saved or not hass_started:
+            return
+        recording_saved = True
+        await recording_store.async_save({"until": time.time(), "outages": app_capabilities["outages"]})
+
     async def _stop_writer(timeout: float = 15.0) -> bool:
         """Beendet den Worker und sichert, was noch nicht gesendet ist. Mehrfach aufrufbar.
 
         Gesichert wird auch, wenn der Worker nicht rechtzeitig endet: Eine hängende Anfrage dauert so lange wie
         das Zeitbudget beim Herunterfahren, und mit dem Prozess ginge sonst der ganze Puffer verloren."""
+        await _save_recording_end()
         stopped = await hass.async_add_executor_job(queue_writer.stop, timeout)
         pending = queue_writer.drain_pending()
         if pending:
@@ -324,7 +354,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
         if not filters.matches(entity_id):
             return False
 
-        allow_text = _text_allowed(entity_id)
+        outage = app_capabilities["outages"] and is_outage(domain, state.state)
+        allow_text = outage or _text_allowed(entity_id)
         is_text = is_text_state(domain, state.state)
         payload = build_event(
             entity_id=entity_id,
@@ -353,8 +384,59 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
         _track_text_state(entity_id, False)
         if reported:
             payload["reported"] = True
+        if app_capabilities["outages"]:
+            payload["outages"] = True
+        if not outage:
+            dropped.discard(entity_id)
         queue_writer.enqueue(payload)
         return True
+
+    def _enqueue_outage(entity_id: str, timestamp: float) -> None:
+        """Meldet, dass ein Messwert ab timestamp nicht mehr galt, ohne dass Home Assistant dafür einen Zustand hat."""
+        domain = entity_id.split(".", 1)[0]
+        if not app_capabilities["outages"] or not is_outage(domain, "unavailable"):
+            return
+        payload = build_event(
+            entity_id=entity_id, domain=domain, state="unavailable", state_class=None, unit=None,
+            timestamp=timestamp, allow_text=True,
+        )
+        if payload is not None:
+            queue_writer.enqueue(payload)
+
+    def _enqueue_current_outages() -> None:
+        """Schickt den Beginn aller gerade laufenden Ausfälle (die App kann sie erst seit eben annehmen)."""
+        for state in hass.states.async_all():
+            if is_outage(state.domain, state.state):
+                _enqueue_state(state, state.last_changed.timestamp())
+
+    def _report_recording_gap() -> None:
+        """Ausfälle, die beim Laden erkennbar sind; vor den aktuellen Werten, die sie wieder beenden.
+
+        War Home Assistant aus, gilt die Zeit seit dem letzten Mithören als Ausfall. Ausgenommen sind Werte, die seitdem
+        unverändert stehen (nur der Eintrag war deaktiviert). Nicht mehr ausgewählte oder verschwundene Entitäten
+        fallen ab jetzt aus, sonst gälte ihr letzter Wert für immer weiter."""
+        if not app_capabilities["outages"]:
+            return
+        now = time.time()
+        gap = recorded_until if recorded_until and now - recorded_until > _RECORDING_GAP_SECONDS else None
+        for entity_id in list(watermark):
+            state = hass.states.get(entity_id)
+            if state is None or not filters.matches(entity_id):
+                _enqueue_outage(entity_id, now if gap is None else gap)
+                dropped.add(entity_id)
+                if state is not None:
+                    del watermark[entity_id]
+                    _save_watermark_later()
+            elif gap is not None and state.last_updated.timestamp() > gap:
+                _enqueue_outage(entity_id, gap)
+
+    def _confirm_current_value(state: State) -> None:
+        """Meldet den Wert einer neu ausgewählten Entität zusätzlich für jetzt.
+
+        Ihr Zustand kann viel älter sein als der Ausfall, den das Abwählen ausgelöst hat; allein würde er ihn nicht
+        beenden. Die App speichert den Wert dadurch nicht doppelt (reported)."""
+        if app_capabilities["outages"] and not is_outage(state.domain, state.state):
+            _enqueue_state(state, time.time(), reported=True)
 
     @callback
     def _handle_state_changed(event: Event[EventStateChangedData]) -> None:
@@ -367,6 +449,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
             return
         new_state: State | None = event.data.get("new_state")
         if new_state is None:
+            # Entität entfernt oder umbenannt: Unter dieser ID kommt nichts mehr.
+            entity_id = event.data["entity_id"]
+            if filters.matches(entity_id):
+                _enqueue_outage(entity_id, event.time_fired.timestamp())
             return
 
         # Home Assistant feuert state_changed auch bei reinen Attribut-
@@ -452,10 +538,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
         nonlocal snapshot_done, hass_started
         hass_started = True
         all_states = list(hass.states.async_all())
+        _report_recording_gap()
         already_sent_count = sum(1 for state in all_states if _already_sent(state))
-        initial_events = sum(
-            _enqueue_state(state) for state in all_states if not _already_sent(state)
-        )
+        initial_events = 0
+        for state in all_states:
+            if _already_sent(state) or not _enqueue_state(state):
+                continue
+            initial_events += 1
+            if state.entity_id not in watermark:
+                _confirm_current_value(state)
         snapshot_done = True
         if text_state_entities:
             _publish_text_states()
@@ -489,6 +580,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
             return False
         if not _enqueue_state(state):
             return False
+        if state.entity_id not in watermark:
+            _confirm_current_value(state)
         if ts is not None:
             resent_ts[state.entity_id] = ts
         return True
@@ -514,8 +607,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
         data = notices_coordinator.data
         if not data or data.get("unauthenticated"):
             return
-        had_state = app_capabilities["state"]
-        app_capabilities["state"] = "state" in capabilities_from(data)
+        had_state, had_outages = app_capabilities["state"], app_capabilities["outages"]
+        available = capabilities_from(data)
+        app_capabilities["state"] = "state" in available
+        app_capabilities["outages"] = "outages" in available
+        if app_capabilities["outages"] and not had_outages and hass_started:
+            _enqueue_current_outages()
         if app_capabilities["state"] and not had_state:
             # Die App kann Text-Zustände jetzt annehmen (App-Update): den
             # aktuellen Zustand der bisher abgewiesenen Entitäten gleich
@@ -626,6 +723,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) 
     sonst bliebe je gelöschtem Entry eine verwaiste Datei zurück."""
     await _watermark_store(hass, entry).async_remove()
     await _pending_store(hass, entry).async_remove()
+    await _recording_store(hass, entry).async_remove()
     try:
         from .selection_sync import async_remove_store  # noqa: PLC0415
 
@@ -640,6 +738,10 @@ def _watermark_store(hass: HomeAssistant, entry: ConfigEntry) -> Store[dict[str,
 
 def _pending_store(hass: HomeAssistant, entry: ConfigEntry) -> Store[list[dict[str, Any]]]:
     return Store(hass, _PENDING_STORAGE_VERSION, f"{DOMAIN}_{entry.entry_id}_pending")
+
+
+def _recording_store(hass: HomeAssistant, entry: ConfigEntry) -> Store[dict[str, Any]]:
+    return Store(hass, _RECORDING_STORAGE_VERSION, f"{DOMAIN}_{entry.entry_id}_recording")
 
 
 async def _async_restore_pending(

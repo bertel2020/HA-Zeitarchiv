@@ -74,11 +74,12 @@ def test_integration_enqueues_current_states_immediately_when_entry_loads() -> N
     listener_pos = source.index(
         "remove_changed_listener = hass.bus.async_listen(EVENT_STATE_CHANGED, _handle_state_changed)"
     )
-    snapshot_pos = source.index("hass.states.async_all()")
+    snapshot_pos = source.index("all_states = list(hass.states.async_all())")
     assert listener_pos < snapshot_pos
     assert "EVENT_HOMEASSISTANT_STARTED" not in source
-    assert "all_states = list(hass.states.async_all())" in source
-    assert "_enqueue_state(state) for state in all_states if not _already_sent(state)" in source
+    assert "if _already_sent(state) or not _enqueue_state(state):" in source
+    # Ausfälle gehen vor den aktuellen Werten hinaus, die sie beenden.
+    assert snapshot_pos < source.index("_report_recording_gap()\n        already_sent")
 
 
 def test_watermark_is_loaded_before_queue_writer_starts_and_persisted_on_batch_sent() -> None:

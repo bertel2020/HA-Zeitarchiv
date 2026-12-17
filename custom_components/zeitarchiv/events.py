@@ -14,6 +14,7 @@ from .const import (
     APP_ENTITY_ID_MAX_LENGTH,
     APP_EVENT_TEXT_MAX_LENGTH,
     IGNORED_STATES,
+    OUTAGE_STATES,
     PRESENCE_DOMAINS,
     SWITCH_DOMAINS,
     TEXT_STATE_DOMAINS,
@@ -71,6 +72,15 @@ def text_allowed(
     return individually_selected or entity_id.split(".", 1)[0] in TEXT_STATE_DOMAINS
 
 
+def is_outage(domain: str, state: str) -> bool:
+    """Ob der Zustand den Ausfall eines Messwerts bedeutet. Schalter und Anwesenheit kennen keine Mittelwerte."""
+    return (
+        state.strip().lower() in OUTAGE_STATES
+        and domain not in SWITCH_DOMAINS
+        and domain not in PRESENCE_DOMAINS
+    )
+
+
 def build_event(
     entity_id: str,
     domain: str,
@@ -99,7 +109,7 @@ def build_event(
     hinaus, mit ``state_label`` als HA-Übersetzung; die App bildet ihn auf
     einen Index ab (Typ "state"). Dann gehen auch "unavailable"/"unknown" als
     ``state`` hinaus — ob sie zählen, entscheidet die App (nur bei einer schon
-    bestehenden Zustands-Entität). Ohne allow_text bleibt alles wie bisher:
+    bestehenden Zustands-Entität, bei einem Messwert als Beginn eines Ausfalls). Ohne allow_text bleibt alles wie bisher:
     Text wird verworfen.
     """
     if len(entity_id) > APP_ENTITY_ID_MAX_LENGTH or not _APP_ENTITY_ID_RE.fullmatch(entity_id):
@@ -107,7 +117,7 @@ def build_event(
 
     normalized_state = state.strip().lower()
     if normalized_state in IGNORED_STATES:
-        if allow_text and normalized_state in ("unavailable", "unknown"):
+        if allow_text and normalized_state in OUTAGE_STATES:
             return _payload(entity_id, domain, timestamp, state_class, unit, friendly_name,
                             state=normalized_state)
         return None

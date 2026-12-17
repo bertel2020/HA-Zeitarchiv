@@ -78,6 +78,8 @@ PRESENCE_DOMAINS = {"device_tracker", "person"}
 
 # Zustände, die nie archiviert werden.
 IGNORED_STATES = {"unavailable", "unknown", "none", ""}
+# Davon die, die einen Ausfall bedeuten: Die App hält fest, dass der Messwert ab dann nicht mehr galt.
+OUTAGE_STATES = {"unavailable", "unknown"}
 
 # Dispatcher-Signal (je Config-Entry formatiert) für die Liste der
 # ausgewählten Entitäten mit Textwerten — __init__.py sendet,
