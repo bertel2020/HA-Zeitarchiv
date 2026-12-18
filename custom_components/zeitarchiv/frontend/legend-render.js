@@ -25,8 +25,12 @@
       return {name, color, states: stateRows(s, ctx.windowEnd), last: '—', min: '—', max: '—', average: '—', sum: null};
     }
     const values = (points || []).map(p => p.value).filter(Number.isFinite);
-    const minima = (points || []).map(p => Number.isFinite(p.min) ? p.min : p.value).filter(Number.isFinite);
-    const maxima = (points || []).map(p => Number.isFinite(p.max) ? p.max : p.value).filter(Number.isFinite);
+    // Abschnitte ohne eigene Meldung (held) tragen nur den Wert von davor und zählen nicht für Min/Max, außer es gibt
+    // keine anderen. Dieselbe Regel wie points_for_extremes() in storage/query.py.
+    const reported = (points || []).filter(p => !p.held);
+    const measured = reported.length ? reported : (points || []);
+    const minima = measured.map(p => Number.isFinite(p.min) ? p.min : p.value).filter(Number.isFinite);
+    const maxima = measured.map(p => Number.isFinite(p.max) ? p.max : p.value).filter(Number.isFinite);
     const isDuration = window.ChartTileRender.durationSeries(s, ctx.timeline);
     const formatted = value => {
       if (isDuration) return NumberFormat.fmtDuration(value);

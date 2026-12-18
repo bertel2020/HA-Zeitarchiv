@@ -9,6 +9,9 @@
 - **For other integrations**: the monthly values of the energy dashboard can be read through this integration, so others can show older years; needs a Zeitarchiv that offers them
 - **For other integrations**: the energy of single energy counters (for example the wallbox) can be read per hour, day, month or year too, up to 16 at once, without them needing a role in the energy dashboard; needs a Zeitarchiv that offers it
 - **For other integrations**: the energy of single counters can be asked for without the list of gaps, and each counter names its counting rule; needs a Zeitarchiv that offers it
+- **Outages**: the integration reports when a measurement sensor is unavailable, so that this time does not count in the average
+  - Also for the time in which Home Assistant was off
+  - Needs a Zeitarchiv that averages by duration; older outages cannot be added later
 
 ### Fixed
 
