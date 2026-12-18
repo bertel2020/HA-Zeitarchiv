@@ -12,13 +12,14 @@
 
 ### Neu
 
-- **Für andere Integrationen**: Die Monatswerte des Energiedashboards lassen sich über diese Integration abrufen, so können andere ältere Jahre zeigen; braucht ein Zeitarchiv, das sie anbietet
-- **Für andere Integrationen**: Auch die Energie einzelner Energiezähler (zum Beispiel der Wallbox) lässt sich je Stunde, Tag, Monat oder Jahr abrufen, bis zu 16 auf einmal, ohne dass sie im Energiedashboard eine Rolle haben müssen; braucht ein Zeitarchiv, das sie anbietet
-- **Für andere Integrationen**: Die Energie einzelner Zähler lässt sich ohne die Liste der Lücken abrufen, und jeder Zähler nennt seine Zählregel; braucht ein Zeitarchiv, das das anbietet
+- **Für andere Integrationen**: Energiewerte lassen sich über diese Integration abrufen; braucht ein Zeitarchiv, das sie anbietet
+  - Die Monatswerte des Energiedashboards, so können andere ältere Jahre zeigen
+  - Die Energie einzelner Energiezähler (zum Beispiel der Wallbox) je Stunde, Tag, Monat oder Jahr, bis zu 16 auf einmal, ohne dass sie im Energiedashboard eine Rolle haben müssen
+  - Auf Wunsch ohne die Liste der Lücken; jeder Zähler nennt seine Zählregel
+  - Sie können beim Abrufen ihren Namen mitgeben; Zeitarchiv zeigt sie dann unter Einstellungen → Verbindung mit Namen
 - **Ausfälle**: Die Integration meldet, wenn ein Messwert-Sensor nicht verfügbar ist, damit diese Zeit im Mittelwert nicht mitzählt
   - Auch für die Zeit, in der Home Assistant aus war
   - Braucht ein Zeitarchiv, das Mittelwerte nach Dauer rechnet; ältere Ausfälle lassen sich nicht nachtragen
-- **Für andere Integrationen**: Sie können beim Abrufen der Energiewerte ihren Namen mitgeben; Zeitarchiv zeigt sie dann unter Einstellungen → Verbindung mit Namen
 
 ### Behoben
 
