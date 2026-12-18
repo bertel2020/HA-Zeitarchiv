@@ -4,6 +4,12 @@
 
 ## Unreleased
 
+### Important
+
+- **Zeitarchiv app**: update the app as well; the new functions below need its new version
+  - Outages only stay out of the averages once the app averages by duration
+  - After the app update it recalculates older averages in the background, which takes a while
+
 ### New
 
 - **For other integrations**: the monthly values of the energy dashboard can be read through this integration, so others can show older years; needs a Zeitarchiv that offers them

@@ -4,6 +4,12 @@
 
 ## Unreleased
 
+### Wichtig
+
+- **Zeitarchiv-App**: Die App ebenfalls aktualisieren; die neuen Funktionen unten brauchen ihre neue Version
+  - Ausfälle bleiben nur aus den Mittelwerten heraus, wenn die App nach Dauer mittelt
+  - Nach dem Update der App rechnet sie ältere Mittelwerte im Hintergrund neu, das dauert eine Weile
+
 ### Neu
 
 - **Für andere Integrationen**: Die Monatswerte des Energiedashboards lassen sich über diese Integration abrufen, so können andere ältere Jahre zeigen; braucht ein Zeitarchiv, das sie anbietet
