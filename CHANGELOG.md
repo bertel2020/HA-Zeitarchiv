@@ -16,9 +16,11 @@
 
 ### Fixed
 
-- **Lovelace card**: "Σ Switch-ons" in tables shows a plain whole number, without the unit "switch-ons"
-- **Lovelace card**: with "Show values", numbers on narrow bar charts no longer run into each other
-- **Lovelace card**: minutes are written "Min." in the weather elements
+- **Lovelace card**
+  - "Σ Switch-ons" in tables shows a plain whole number, without the unit "switch-ons"
+  - A blank row in a swapped table becomes an empty column
+  - With "Show values", numbers on narrow bar charts no longer run into each other
+  - Minutes are written "Min." in the weather elements
 
 ## 1.12.0 - 2026-12-12
 
