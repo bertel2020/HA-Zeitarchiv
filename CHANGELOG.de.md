@@ -12,6 +12,7 @@
 - **Ausfälle**: Die Integration meldet, wenn ein Messwert-Sensor nicht verfügbar ist, damit diese Zeit im Mittelwert nicht mitzählt
   - Auch für die Zeit, in der Home Assistant aus war
   - Braucht ein Zeitarchiv, das Mittelwerte nach Dauer rechnet; ältere Ausfälle lassen sich nicht nachtragen
+- **Für andere Integrationen**: Sie können beim Abrufen der Energiewerte ihren Namen mitgeben; Zeitarchiv zeigt sie dann unter Einstellungen → Verbindung mit Namen
 
 ### Behoben
 

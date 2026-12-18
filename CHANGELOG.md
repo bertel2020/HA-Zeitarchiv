@@ -12,6 +12,7 @@
 - **Outages**: the integration reports when a measurement sensor is unavailable, so that this time does not count in the average
   - Also for the time in which Home Assistant was off
   - Needs a Zeitarchiv that averages by duration; older outages cannot be added later
+- **For other integrations**: they can give their name when reading energy values; Zeitarchiv then lists them by name under Settings → Connection
 
 ### Fixed
 

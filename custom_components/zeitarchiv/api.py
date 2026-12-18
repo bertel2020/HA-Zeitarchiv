@@ -53,6 +53,9 @@ _ENERGY_MAX_ENTITIES = 16
 _ENERGY_RESOLUTIONS = ("hour", "day", "month", "year")
 _ENERGY_BOUND = re.compile(r"^(\d{1,10}|\d{4}(-\d{2}){0,2})$")
 _ZONE = re.compile(r"^[A-Za-z0-9_+\-/]{1,64}$")
+# Wer über get_energy/get_energy_months fragt, etwa "Home Energy Center 0.2.0": geht als X-Zeitarchiv-Caller mit,
+# die App zeigt ihn unter Einstellungen → Verbindung („Abfragen über die Integration“). Dasselbe Muster prüft die App.
+_CALLER = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._/\-]{0,63}$")
 
 
 class ZeitarchivApiError(Exception):
@@ -116,6 +119,15 @@ def _demo_mode_from_error_body(response: requests.Response) -> bool | None:
         return None
     demo_mode = detail.get("demo_mode")
     return demo_mode if isinstance(demo_mode, bool) else None
+
+
+def _checked_caller(caller: str | None) -> str | None:
+    """Der Absender für X-Zeitarchiv-Caller, oder ValueError, bevor etwas die Integration verlässt."""
+    if caller is None:
+        return None
+    if not isinstance(caller, str) or not _CALLER.fullmatch(caller):
+        raise ValueError("caller")
+    return caller
 
 
 def _json_or_none(response: requests.Response) -> Any:
@@ -258,10 +270,13 @@ class ZeitarchivClient:
             result["selection_rev"] = _int_or_none(payload.get("selection_rev"))
         return result
 
-    def _get_card(self, path: str, params: dict[str, Any] | None = None, timeout: int = _CARD_TIMEOUT) -> dict[str, Any]:
+    def _get_card(
+        self, path: str, params: dict[str, Any] | None = None, timeout: int = _CARD_TIMEOUT, caller: str | None = None,
+    ) -> dict[str, Any]:
+        headers = {**self._headers, "X-Zeitarchiv-Caller": caller} if caller else self._headers
         try:
             response = requests.get(
-                f"{self._base_url}{path}", params=params, headers=self._headers, timeout=timeout
+                f"{self._base_url}{path}", params=params, headers=headers, timeout=timeout
             )
         except requests.RequestException as err:
             raise ZeitarchivApiError(f"Zeitarchiv nicht erreichbar: {err}") from err
@@ -411,17 +426,22 @@ class ZeitarchivClient:
             raise ValueError("range")
         return self._get_card("/api/card/spark", {"entity_id": entity_id, "range": range_key})
 
-    def get_energy_months(self, year: int) -> dict[str, Any]:
+    # Öffentliche Schnittstelle: Das Home Energy Center ruft get_energy und get_energy_months über
+    # entry.runtime_data.client auf, liest an den Fehlern status und route_missing und erkennt Parameter an der
+    # Signatur. Nicht ohne Abstimmung ändern; tests/test_energy_center_contract.py hält den Stand fest.
+    def get_energy_months(self, year: int, caller: str | None = None) -> dict[str, Any]:
         """Monatswerte des Energiedashboards für ein Jahr (GET /api/energy/months, Fähigkeit "energy_months").
 
         Für andere Integrationen, die ältere Jahre zeigen (entry.runtime_data.client). Fehler wie bei der Karte:
         ZeitarchivCardError mit status 409 (Energiedashboard nicht eingerichtet) oder 429 (beschäftigt) und mit
-        route_missing, wenn die App die Route noch nicht kennt."""
-        return self._get_card("/api/energy/months", {"year": int(year)}, timeout=_ENERGY_TIMEOUT)
+        route_missing, wenn die App die Route noch nicht kennt. caller: wer fragt, siehe _CALLER."""
+        return self._get_card(
+            "/api/energy/months", {"year": int(year)}, timeout=_ENERGY_TIMEOUT, caller=_checked_caller(caller),
+        )
 
     def get_energy(
         self, entity_ids: list[str], resolution: str, start: int | str, end: int | str, tz: str | None = None,
-        gaps: bool = True,
+        gaps: bool = True, caller: str | None = None,
     ) -> dict[str, Any]:
         """Energie einzelner Zähler je Stunde, Tag, Monat oder Jahr (GET /api/energy, Fähigkeit "energy").
 
@@ -432,7 +452,8 @@ class ZeitarchivClient:
         trägt je Entität "status" ("ok", "unknown", "not_energy_counter", "unit"), die Werte je Abschnitt in kWh und
         Angaben zur Abdeckung. Mit gaps=False fragt sie ohne die Lückenliste je Entität ("gaps=0"); der Parameter
         geht nur dann mit, eine App ohne ihn liefert die Liste trotzdem. Fehler wie bei get_energy_months, nur ohne
-        409: Diese Route braucht kein eingerichtetes Energiedashboard."""
+        409: Diese Route braucht kein eingerichtetes Energiedashboard. caller: wer fragt, siehe _CALLER."""
+        caller = _checked_caller(caller)
         if (
             not isinstance(entity_ids, (list, tuple)) or not 1 <= len(entity_ids) <= _ENERGY_MAX_ENTITIES
             or any(not isinstance(item, str) or not _ENTITY_ID.fullmatch(item) for item in entity_ids)
@@ -453,7 +474,7 @@ class ZeitarchivClient:
             params["tz"] = tz
         if not gaps:
             params["gaps"] = "0"
-        return self._get_card("/api/energy", params, timeout=_ENERGY_TIMEOUT)
+        return self._get_card("/api/energy", params, timeout=_ENERGY_TIMEOUT, caller=caller)
 
     def get_ai_config(self, api_id: str) -> dict[str, Any]:
         """Konfiguration des KI-Zugriffs (GET /api/ai/config): ob er eingeschaltet
