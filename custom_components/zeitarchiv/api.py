@@ -431,7 +431,8 @@ class ZeitarchivClient:
         (YYYY) in der Zeitzone tz. Alles andere ist ein ValueError, bevor etwas die Integration verlässt. Die Antwort
         trägt je Entität "status" ("ok", "unknown", "not_energy_counter", "unit"), die Werte je Abschnitt in kWh und
         Angaben zur Abdeckung. Mit gaps=False fragt sie ohne die Lückenliste je Entität ("gaps=0"); der Parameter
-        geht nur dann mit, eine App ohne ihn liefert die Liste trotzdem. Fehler wie bei get_energy_months."""
+        geht nur dann mit, eine App ohne ihn liefert die Liste trotzdem. Fehler wie bei get_energy_months, nur ohne
+        409: Diese Route braucht kein eingerichtetes Energiedashboard."""
         if (
             not isinstance(entity_ids, (list, tuple)) or not 1 <= len(entity_ids) <= _ENERGY_MAX_ENTITIES
             or any(not isinstance(item, str) or not _ENTITY_ID.fullmatch(item) for item in entity_ids)
