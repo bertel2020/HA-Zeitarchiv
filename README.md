@@ -53,7 +53,17 @@ time series, charts and tables remain the app's job.
 >
 > [![Add app repository to My Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fbertel2020%2FHA-Apps)
 >
-> 1. Use the button to add the repository, then install and start **Zeitarchiv** from the app store (**Settings → Apps → App store**).
+> If the button does not work, open **⋮ → Repositories** in the app store and add
+> exactly this address:
+>
+> ```text
+> https://github.com/bertel2020/HA-Apps
+> ```
+>
+> The address of this integration (`HA-Zeitarchiv`) and links into a subfolder
+> are rejected there as an invalid repository.
+>
+> 1. Add the repository, then install and start **Zeitarchiv** from the app store (**Settings → Apps → App store**).
 > 2. Open Zeitarchiv and copy the API token under **Settings → Connection**.
 > 3. Then install the integration as described below.
 
