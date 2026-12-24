@@ -2,6 +2,14 @@
 
 > English version: [CHANGELOG.md](CHANGELOG.md)
 
+## Unreleased
+
+### Neu
+
+- **Lovelace-Karte**: Eine einzelne Linie über die Legende anzeigen
+  - Doppelklick (oder Strg/⌘-Klick) auf einen Legendeneintrag zeigt nur diese Serie, noch einmal zeigt wieder alle
+  - Am Handy per langem Drücken
+
 ## 1.13.0 - 2026-12-18
 
 ### Wichtig

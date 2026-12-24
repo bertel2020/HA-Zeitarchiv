@@ -1114,15 +1114,15 @@ const fetchText = async (name) => {
 
 const loadSources = () => {
   sourcesPromise ||= (async () => {
-    const [echartsSource, render, numberFormat, tooltipHold, serverTime, htmlEscape, stateEntities, tableCompute, tableRender, elementTableRender, elementChartRender, elementKpiRender, legendRender, tableCss, catalog] = await Promise.all([
+    const [echartsSource, render, numberFormat, tooltipHold, serverTime, htmlEscape, stateEntities, tableCompute, tableRender, elementTableRender, elementChartRender, elementKpiRender, legendRender, legendSolo, tableCss, catalog] = await Promise.all([
       fetchText('echarts.min.js'), fetchText('chart-tile-render.js'), fetchText('number-format.js'),
       fetchText('tooltip-hold.js'), fetchText('server-time.js'), fetchText('html-escape.js'),
-      fetchText('state-entities.js'), fetchText('table-compute.js'), fetchText('table-tile-render.js'), fetchText('element-table-render.js'), fetchText('element-chart-render.js'), fetchText('element-kpi-render.js'), fetchText('legend-render.js'),
+      fetchText('state-entities.js'), fetchText('table-compute.js'), fetchText('table-tile-render.js'), fetchText('element-table-render.js'), fetchText('element-chart-render.js'), fetchText('element-kpi-render.js'), fetchText('legend-render.js'), fetchText('legend-solo.js'),
       fetchText('table.css'), fetchText('catalog.json'),
     ]);
     const module = {exports: {}};
     new Function('module', 'exports', `${echartsSource}\n//# sourceURL=zeitarchiv/echarts.min.js`).call(module.exports, module, module.exports);
-    return {echarts: module.exports, render, numberFormat, tooltipHold, serverTime, htmlEscape, stateEntities, tableCompute, tableRender, elementTableRender, elementChartRender, elementKpiRender, legendRender, tableCss, catalog: JSON.parse(catalog)};
+    return {echarts: module.exports, render, numberFormat, tooltipHold, serverTime, htmlEscape, stateEntities, tableCompute, tableRender, elementTableRender, elementChartRender, elementKpiRender, legendRender, legendSolo, tableCss, catalog: JSON.parse(catalog)};
   })().catch((err) => { sourcesPromise = null; throw err; });
   return sourcesPromise;
 };
@@ -1224,6 +1224,8 @@ const buildRuntime = (sources, {timezone, language, dark, numberFormat}) => {
     `${sources.legendRender}\nreturn window.LegendRender;`,
     ['window', 't', 'escapeHtml', 'NumberFormat'], [win, t, win.escapeHtml, win.NumberFormat], 'legend-render.js',
   );
+  // Nur eine Serie zeigen (Roadmap 1.102): dieselbe Logik wie Chart-Seite und Kachel der App.
+  const LegendSolo = evaluate(`${sources.legendSolo}\nreturn window.LegendSolo;`, ['window', 't'], [win, t], 'legend-solo.js');
   // Diagramme der Bausteine: liefern nur die ECharts-Optionen; Instanz und Farben stellt die Karte.
   const ElementChartRender = evaluate(
     `${sources.elementChartRender}\nreturn window.ElementChartRender;`,
@@ -1234,7 +1236,7 @@ const buildRuntime = (sources, {timezone, language, dark, numberFormat}) => {
     `${sources.elementKpiRender}\nreturn window.ElementKpiRender;`,
     ['window', 't', 'escapeHtml', 'NumberFormat'], [win, t, win.escapeHtml, win.NumberFormat], 'element-kpi-render.js',
   );
-  return {render, setVars: (map) => Object.assign(vars, map), tables: {TableCompute: win.TableCompute, TableTileRender}, ElementTableRender, ElementChartRender, ElementKpiRender, LegendRender};
+  return {render, setVars: (map) => Object.assign(vars, map), tables: {TableCompute: win.TableCompute, TableTileRender}, ElementTableRender, ElementChartRender, ElementKpiRender, LegendRender, LegendSolo};
 };
 
 const runtimeFor = async (settings) => {
@@ -1271,6 +1273,8 @@ const STYLE = `
                  font: inherit; color: inherit; }
   .legend-item.inactive { opacity: .45; text-decoration: line-through; }
   .legend.values { display: block; padding: 4px 8px 0; }
+  /* Langes Drücken zeigt nur diese Serie: ohne Textauswahl. */
+  @media (pointer: coarse) { .legend [data-series] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } }
   .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
   .tablebox { overflow: auto; padding: 4px 8px 12px; color: var(--primary-text-color); }
   .tablebox table { margin: 0; }
@@ -1878,6 +1882,7 @@ class ZeitarchivCard extends HTMLElement {
   // an sind; sonst, bei einer älteren App, ohne Werte, beim Donut und bei "legend: false" bleibt die Namensliste.
   // Einstellbar an der Karte: legend_style ('' = wie das Chart, 'chips', 'table') und legend_metrics (leer = wie das Chart).
   _renderLegend(runtime, result, spec, series, multiYear) {
+    this._bindLegendSolo(runtime.LegendSolo);
     const raw = result.spec || {};
     const donut = (this._chart.getOption().series || []).some((entry) => entry.type === 'pie');
     // "Aus" (an der Karte oder im Chart) blendet die Legende ganz aus, auch die Namensliste.
@@ -1933,6 +1938,18 @@ class ZeitarchivCard extends HTMLElement {
   _paintLegend() {
     if (!this._legend) return;
     this._els.legend.innerHTML = this._legendRender.renderLegendHtml(this._legend, this._hidden);
+    if (this._legendSolo) this._els.legend.querySelectorAll('[data-series]').forEach((item) => { item.title = this._legendSolo.HINT; });
+  }
+
+  // Zeigt an den vorhandenen Einträgen, welche Serien ausgeblendet sind. Bewusst kein Neuaufbau: Würde der erste Klick die
+  // Einträge ersetzen, träfe der zweite ein anderes Element und nicht jeder Browser meldete den Doppelklick; auch der
+  // Tastaturfokus bliebe nicht stehen.
+  _markLegend() {
+    this._els.legend.querySelectorAll('[data-series]').forEach((item) => {
+      const hidden = this._hidden.has(item.dataset.series);
+      item.classList.toggle('inactive', hidden);
+      item.setAttribute('aria-pressed', String(!hidden));
+    });
   }
 
   // Blendet eine Serie samt ihrer Begleitserien (Vorjahr/Vorperiode, gleitender Ø; legendOwner) ein oder aus.
@@ -1942,25 +1959,57 @@ class ZeitarchivCard extends HTMLElement {
     [name, ...companions].forEach((n) => this._chart.dispatchAction({type: visible ? 'legendSelect' : 'legendUnSelect', name: n}));
   }
 
-  // Ein Klick-Verteiler für die ganze Legende (Chips und Tabellenzeilen), wie auf der Kachel: blendet die Serie
-  // ein oder aus und löst die tap_action der Karte nicht aus.
+  // Nur diese Serie zeigen, noch einmal: wieder alle (legend-solo.js). Begleitserien folgen ihrer Hauptserie.
+  _soloSeries(name) {
+    if (!this._chart || !this._legendSolo) return;
+    const listed = [...this._els.legend.querySelectorAll('[data-series]')].map((item) => item.dataset.series);
+    const next = this._legendSolo.nextHidden([...this._hidden], listed, name);
+    // Dasselbe Set behalten: das gezeichnete Chart liest es beim nächsten Zeichnen.
+    this._hidden.clear();
+    next.forEach((entry) => this._hidden.add(entry));
+    const companions = (this._chart.getOption().series || []).filter((entry) => listed.includes(entry.legendOwner));
+    this._legendSolo.applyVisibility(this._chart, [
+      ...listed.map((entry) => ({name: entry, visible: !this._hidden.has(entry)})),
+      ...companions.map((entry) => ({name: entry.name, visible: !this._hidden.has(entry.legendOwner)})),
+    ]);
+    this._markLegend();
+  }
+
+  // Doppelklick und langes Drücken. Erst beim ersten Zeichnen, weil die Datei der App dann geladen ist.
+  _bindLegendSolo(legendSolo) {
+    const bound = Boolean(this._legendSolo);
+    this._legendSolo = legendSolo;
+    if (bound) return;
+    const box = this._els.legend;
+    // Die zwei Klicks davor heben sich gegenseitig auf. Mit Strg/⌘ hat schon der Klick selbst gehandelt.
+    box.addEventListener('dblclick', (event) => {
+      const item = event.target.closest?.('[data-series]');
+      if (!item) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (!legendSolo.wantsSolo(event)) this._soloSeries(item.dataset.series);
+    });
+    legendSolo.bindGestures(box, '[data-series]', (item) => this._soloSeries(item.dataset.series));
+  }
+
+  // Ein Klick-Verteiler für die ganze Legende (Chips, Tabellenzeilen und Namensliste), wie auf der Kachel: blendet die
+  // Serie ein oder aus, mit Strg/⌘ zeigt er nur sie, und löst die tap_action der Karte nicht aus.
   _wireLegend() {
     const box = this._els.legend;
     const toggle = (event) => {
-      if (!box.classList.contains('values')) return;
-      event.stopPropagation();
       const item = event.target.closest?.('[data-series]');
+      // Neben den Namen (Liste ohne Werte) gilt weiter die tap_action der Karte.
+      if (item || box.classList.contains('values')) event.stopPropagation();
       if (!item || !box.contains(item)) return;
       if (event.type === 'keydown') {
         if (event.key !== 'Enter' && event.key !== ' ') return;
         event.preventDefault();
       }
       const name = item.dataset.series;
+      if (this._legendSolo?.wantsSolo(event)) { this._soloSeries(name); return; }
       if (this._hidden.has(name)) this._hidden.delete(name); else this._hidden.add(name);
       this._setSeriesVisible(name, !this._hidden.has(name));
-      this._paintLegend();
-      // Die Legende wird neu aufgebaut; per Tastatur bedient, würde der Fokus sonst auf den Seitenanfang springen.
-      if (event.type === 'keydown') [...box.querySelectorAll('[data-series]')].find((el) => el.dataset.series === name)?.focus();
+      this._markLegend();
     };
     box.addEventListener('click', toggle);
     box.addEventListener('keydown', toggle);
@@ -1995,14 +2044,9 @@ class ZeitarchivCard extends HTMLElement {
       dot.className = 'legend-dot';
       dot.style.background = (index >= 0 && this._chart.getVisual({seriesIndex: index}, 'color')) || 'var(--primary-color)';
       item.append(dot, document.createTextNode(name));
-      item.addEventListener('click', (event) => {
-        // Kein Auslösen der tap_action der Karte.
-        event.stopPropagation();
-        if (this._hidden.has(name)) this._hidden.delete(name); else this._hidden.add(name);
-        item.classList.toggle('inactive', this._hidden.has(name));
-        item.setAttribute('aria-pressed', String(!this._hidden.has(name)));
-        this._setSeriesVisible(name, !this._hidden.has(name));
-      });
+      // Klick, Doppelklick und langes Drücken: _wireLegend() und _bindLegendSolo().
+      item.dataset.series = name;
+      if (this._legendSolo) item.title = this._legendSolo.HINT;
       box.appendChild(item);
     });
   }

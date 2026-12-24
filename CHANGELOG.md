@@ -2,6 +2,14 @@
 
 > Deutsche Version: [CHANGELOG.de.md](CHANGELOG.de.md)
 
+## Unreleased
+
+### New
+
+- **Lovelace card**: Show a single line via the legend
+  - A double-click (or Ctrl/⌘-click) on a legend entry shows only that series; doing it again shows all of them
+  - On a phone, press and hold
+
 ## 1.13.0 - 2026-12-18
 
 ### Important

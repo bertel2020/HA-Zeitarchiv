@@ -727,6 +727,7 @@
         textStyle: {color: style.getPropertyValue('--ink-muted').trim(), fontFamily: style.getPropertyValue('--font-mono'), fontSize: scaledFont(12)},
         formatter: p => {
           const s = series[p.dataIndex];
+          if (!s) return '';  // verschwindende Scheibe (Legende): ohne Datenindex
           const unit = s.unit ? ` ${escapeHtml(s.unit)}` : '';
           return `${p.marker} ${escapeHtml(p.name)}: <strong>${fmtCompactNumber(p.value, effectiveDecimals(s))}${unit}</strong> (${fmtCompactNumber(p.percent, 1)} %)`;
         },
