@@ -129,7 +129,7 @@
               "decimal_places": "Décimales"
             },
             "data_description": {
-              "decimal_places": "Les mesures numériques sont arrondies avant la transmission ; vous pouvez choisir entre 0 et 3 décimales. Recommandé : 3 (par défaut). Moins de décimales peuvent économiser de l'espace de stockage, mais réduire la précision des mesures fines. Les états des interrupteurs sont enregistrés en 1/0 indépendamment de ce réglage."
+              "decimal_places": "Les mesures numériques sont arrondies avant la transmission ; vous pouvez choisir entre 0 et 3 décimales. Recommandé : 3 (par défaut). Moins de décimales peuvent économiser de l'espace de stockage, mais réduire la précision des mesures fines. Les compteurs en MWh reçoivent trois décimales de plus (avec 3, 1 Wh au lieu de 1 kWh). Les états des interrupteurs sont enregistrés en 1/0 indépendamment de ce réglage."
             }
           }
         }

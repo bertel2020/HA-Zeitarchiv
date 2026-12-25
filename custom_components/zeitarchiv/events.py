@@ -26,6 +26,11 @@ from .const import (
 _APP_ENTITY_ID_RE = re.compile(r"^[a-z][a-z0-9_]*\.[a-z0-9_]+$")
 
 
+# Drei Nachkommastellen in MWh wären 1 kWh, Stundenwerte also unbrauchbar. Mit drei Stellen mehr ist ein Zähler in
+# MWh so genau wie einer in kWh. Der Import der App rundet genauso (storage/units.py, import_decimals).
+_EXTRA_DECIMAL_PLACES = {"MWh": 3}
+
+
 def _event_text(value: object) -> str | None:
     """Attributwert als Text in den Grenzen der App, sonst None.
 
@@ -134,7 +139,8 @@ def build_event(
             # der Quelle (Options-Flow: Nachkommastellen). Dadurch landen
             # weder Anzeige-Artefakte noch mehr fachlich relevante
             # Nachkommastellen als konfiguriert in der App.
-            value = round(float(state), decimal_places)
+            extra_places = _EXTRA_DECIMAL_PLACES.get((_event_text(unit) or "").strip(), 0)
+            value = round(float(state), decimal_places + extra_places)
         except (TypeError, ValueError):
             if not allow_text:
                 return None

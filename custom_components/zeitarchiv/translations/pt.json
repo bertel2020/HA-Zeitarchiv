@@ -129,7 +129,7 @@
               "decimal_places": "Casas decimais"
             },
             "data_description": {
-              "decimal_places": "Os valores de medição numéricos são arredondados antes da transmissão; é possível definir de 0 a 3 casas decimais. Recomendação: 3 (predefinição). Menos casas podem poupar armazenamento, mas reduzem a precisão em medições finas. Os estados de comutação são sempre guardados como 1/0."
+              "decimal_places": "Os valores de medição numéricos são arredondados antes da transmissão; é possível definir de 0 a 3 casas decimais. Recomendação: 3 (predefinição). Menos casas podem poupar armazenamento, mas reduzem a precisão em medições finas. Os contadores em MWh recebem mais três casas (com 3, 1 Wh em vez de 1 kWh). Os estados de comutação são sempre guardados como 1/0."
             }
           }
         }

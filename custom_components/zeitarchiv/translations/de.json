@@ -129,7 +129,7 @@
               "decimal_places": "Nachkommastellen"
             },
             "data_description": {
-              "decimal_places": "Numerische Messwerte werden vor der Übertragung gerundet; einstellbar sind 0 bis 3 Nachkommastellen. Empfehlung: 3 (Standard). Weniger Stellen können Speicher sparen, bei feinen Messwerten aber Genauigkeit kosten. Schaltzustände werden unabhängig davon als 1/0 gespeichert."
+              "decimal_places": "Numerische Messwerte werden vor der Übertragung gerundet; einstellbar sind 0 bis 3 Nachkommastellen. Empfehlung: 3 (Standard). Weniger Stellen können Speicher sparen, bei feinen Messwerten aber Genauigkeit kosten. Zähler in MWh erhalten drei Stellen mehr (bei 3 also 1 Wh statt 1 kWh). Schaltzustände werden unabhängig davon als 1/0 gespeichert."
             }
           }
         }

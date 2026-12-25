@@ -129,7 +129,7 @@
               "decimal_places": "Decimal places"
             },
             "data_description": {
-              "decimal_places": "Numeric measurements are rounded before transmission; you can select between 0 and 3 decimal places. Recommended: 3 (default). Fewer places may save storage but can reduce the accuracy of fine-grained readings. Switch states are stored as 1/0 regardless of this setting."
+              "decimal_places": "Numeric measurements are rounded before transmission; you can select between 0 and 3 decimal places. Recommended: 3 (default). Fewer places may save storage but can reduce the accuracy of fine-grained readings. Meters in MWh get three more places (with 3 selected, 1 Wh instead of 1 kWh). Switch states are stored as 1/0 regardless of this setting."
             }
           }
         }

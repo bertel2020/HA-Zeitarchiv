@@ -129,7 +129,7 @@
               "decimal_places": "Decimales"
             },
             "data_description": {
-              "decimal_places": "Los valores de medición numéricos se redondean antes de la transmisión; se pueden ajustar de 0 a 3 decimales. Recomendación: 3 (por defecto). Menos decimales pueden ahorrar almacenamiento, pero restan precisión en mediciones finas. Los estados de conmutación se guardan siempre como 1/0."
+              "decimal_places": "Los valores de medición numéricos se redondean antes de la transmisión; se pueden ajustar de 0 a 3 decimales. Recomendación: 3 (por defecto). Menos decimales pueden ahorrar almacenamiento, pero restan precisión en mediciones finas. Los contadores en MWh reciben tres decimales más (con 3, 1 Wh en lugar de 1 kWh). Los estados de conmutación se guardan siempre como 1/0."
             }
           }
         }

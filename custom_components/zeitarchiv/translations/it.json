@@ -129,7 +129,7 @@
               "decimal_places": "Decimali"
             },
             "data_description": {
-              "decimal_places": "I valori numerici vengono arrotondati prima della trasmissione; puoi impostare da 0 a 3 decimali. Consigliato: 3 (predefinito). Meno decimali possono risparmiare spazio, ma riducono la precisione con valori fini. Gli stati di commutazione vengono comunque salvati come 1/0."
+              "decimal_places": "I valori numerici vengono arrotondati prima della trasmissione; puoi impostare da 0 a 3 decimali. Consigliato: 3 (predefinito). Meno decimali possono risparmiare spazio, ma riducono la precisione con valori fini. I contatori in MWh ricevono tre decimali in più (con 3, 1 Wh invece di 1 kWh). Gli stati di commutazione vengono comunque salvati come 1/0."
             }
           }
         }

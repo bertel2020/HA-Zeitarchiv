@@ -129,7 +129,7 @@
               "decimal_places": "Miejsca po przecinku"
             },
             "data_description": {
-              "decimal_places": "Liczbowe wartości pomiarowe są zaokrąglane przed przesłaniem; można ustawić od 0 do 3 miejsc po przecinku. Zalecenie: 3 (domyślnie). Mniej miejsc może oszczędzić miejsce na dysku, ale przy dokładnych pomiarach obniża precyzję. Stany przełączników są niezależnie od tego zapisywane jako 1/0."
+              "decimal_places": "Liczbowe wartości pomiarowe są zaokrąglane przed przesłaniem; można ustawić od 0 do 3 miejsc po przecinku. Zalecenie: 3 (domyślnie). Mniej miejsc może oszczędzić miejsce na dysku, ale przy dokładnych pomiarach obniża precyzję. Liczniki w MWh otrzymują o trzy miejsca więcej (przy 3 to 1 Wh zamiast 1 kWh). Stany przełączników są niezależnie od tego zapisywane jako 1/0."
             }
           }
         }

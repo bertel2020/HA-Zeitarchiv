@@ -30,6 +30,27 @@ def test_numeric_sensor_is_limited_to_three_decimal_places() -> None:
     assert event["value"] == 21.457
 
 
+def test_mwh_counter_keeps_the_precision_of_a_kwh_counter() -> None:
+    """Drei Stellen in MWh wären 1 kWh: MWh bekommt drei Stellen mehr als eingestellt."""
+    for decimal_places, expected in ((3, 10.201235), (2, 10.20123), (0, 10.201)):
+        event = build_event(
+            "sensor.netzbezug", "sensor", "10.2012345678", "total_increasing", "MWh", 100.0,
+            decimal_places=decimal_places,
+        )
+        assert event["value"] == expected
+
+
+def test_unit_that_is_no_text_does_not_break_the_event() -> None:
+    event = build_event("sensor.temp", "sensor", "21.45678", None, 1, 100.0)
+    assert event["value"] == 21.457
+    assert event["unit"] == "1"
+
+
+def test_kwh_counter_stays_at_the_configured_decimal_places() -> None:
+    event = build_event("sensor.netzbezug", "sensor", "10201.2345678", "total_increasing", "kWh", 100.0)
+    assert event["value"] == 10201.235
+
+
 def test_numeric_sensor_does_not_pad_shorter_values() -> None:
     event = build_event(
         "sensor.temp", "sensor", "21.4", "measurement", "°C", 100.0

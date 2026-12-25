@@ -136,7 +136,7 @@ bearbeiten** öffnen.
 | Ausgeschlossene Entitäten | Werden in jedem Fall verworfen |
 | Entitätsmuster einschließen | `*`-/`?`-Muster; ohne Punkt für Objekt-IDs, mit Punkt für vollständige Entity-IDs |
 | Entitätsmuster ausschließen | Musterbasierte Ausschlüsse mit demselben Vorrang wie einzelne Ausschlüsse |
-| Nachkommastellen | Rundung numerischer Werte vor der Übertragung, 0–3, Standard 3 |
+| Nachkommastellen | Rundung numerischer Werte vor der Übertragung, 0–3, Standard 3; Zähler in MWh erhalten drei Stellen mehr (im Standard 1 Wh) |
 
 Nach dem Absenden zeigt ein Prüfschritt die tatsächlich aufgelösten
 Entity-IDs. Die Vorschau unterscheidet aktive Entitäten, registrierte

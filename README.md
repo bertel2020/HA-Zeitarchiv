@@ -134,7 +134,7 @@ filters**.
 | Excluded entities | Always discarded |
 | Include entity patterns | `*`/`?` patterns; without a dot for object IDs, with a dot for full entity IDs |
 | Exclude entity patterns | Pattern-based exclusions with the same precedence as individual exclusions |
-| Decimal places | Rounding of numeric values before transmission, 0–3, default 3 |
+| Decimal places | Rounding of numeric values before transmission, 0–3, default 3; meters in MWh get three more places (1 Wh with the default) |
 
 After submitting, a review step shows the entity IDs that were actually
 resolved. The preview distinguishes active entities, registered entities

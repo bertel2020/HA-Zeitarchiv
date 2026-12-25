@@ -10,6 +10,12 @@
   - Doppelklick (oder Strg/⌘-Klick) auf einen Legendeneintrag zeigt nur diese Serie, noch einmal zeigt wieder alle
   - Am Handy per langem Drücken
 
+### Behoben
+
+- **Energiezähler in MWh**: Werden auf 1 Wh statt auf 1 kWh genau übertragen, Stundenwerte stimmen damit
+  - Die Einstellung der Nachkommastellen gilt weiter; Zähler in MWh erhalten drei Stellen mehr
+  - Schon gespeicherte Werte bleiben gerundet
+
 ## 1.13.0 - 2026-12-18
 
 ### Wichtig

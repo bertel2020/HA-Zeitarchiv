@@ -10,6 +10,12 @@
   - A double-click (or Ctrl/⌘-click) on a legend entry shows only that series; doing it again shows all of them
   - On a phone, press and hold
 
+### Fixed
+
+- **Energy meters in MWh**: Transmitted with a precision of 1 Wh instead of 1 kWh, so hourly values are correct
+  - The decimal places setting still applies; meters in MWh get three more places
+  - Values already stored stay rounded
+
 ## 1.13.0 - 2026-12-18
 
 ### Important

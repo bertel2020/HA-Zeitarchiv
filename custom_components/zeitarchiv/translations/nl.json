@@ -129,7 +129,7 @@
               "decimal_places": "Decimalen"
             },
             "data_description": {
-              "decimal_places": "Numerieke meetwaarden worden vóór de overdracht afgerond; instelbaar is 0 tot 3 decimalen. Aanbevolen: 3 (standaard). Minder decimalen kunnen opslag besparen, maar kosten bij fijne meetwaarden nauwkeurigheid. Schakeltoestanden worden hoe dan ook als 1/0 opgeslagen."
+              "decimal_places": "Numerieke meetwaarden worden vóór de overdracht afgerond; instelbaar is 0 tot 3 decimalen. Aanbevolen: 3 (standaard). Minder decimalen kunnen opslag besparen, maar kosten bij fijne meetwaarden nauwkeurigheid. Meters in MWh krijgen drie decimalen meer (bij 3 dus 1 Wh in plaats van 1 kWh). Schakeltoestanden worden hoe dan ook als 1/0 opgeslagen."
             }
           }
         }
