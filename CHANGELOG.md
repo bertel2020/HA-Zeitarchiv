@@ -2,7 +2,7 @@
 
 > Deutsche Version: [CHANGELOG.de.md](CHANGELOG.de.md)
 
-## Unreleased
+## 1.14.0 - 2026-12-26
 
 ### New
 
@@ -19,6 +19,8 @@
 - **Energy meters in MWh**: Transmitted with a precision of 1 Wh instead of 1 kWh, so hourly values are correct
   - The decimal places setting still applies; meters in MWh get three more places
   - Values already stored stay rounded
+- **Lovelace card**: In the legend without key figures, moving average and previous year or previous period now switch together with their main series
+  - Before, the entry could be crossed out although the line was visible, or a hidden line came back with the next update
 
 ## 1.13.0 - 2026-12-18
 

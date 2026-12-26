@@ -2,7 +2,7 @@
 
 > English version: [CHANGELOG.md](CHANGELOG.md)
 
-## Unreleased
+## 1.14.0 - 2026-12-26
 
 ### Neu
 
@@ -19,6 +19,8 @@
 - **Energiezähler in MWh**: Werden auf 1 Wh statt auf 1 kWh genau übertragen, Stundenwerte stimmen damit
   - Die Einstellung der Nachkommastellen gilt weiter; Zähler in MWh erhalten drei Stellen mehr
   - Schon gespeicherte Werte bleiben gerundet
+- **Lovelace-Karte**: In der Legende ohne Kennzahlen schalten gleitender Durchschnitt und Vorjahr oder Vorperiode jetzt mit ihrer Hauptserie
+  - Bisher konnte ein Eintrag durchgestrichen sein, obwohl die Linie zu sehen war, oder eine ausgeblendete Linie kam mit der nächsten Aktualisierung zurück
 
 ## 1.13.0 - 2026-12-18
 
