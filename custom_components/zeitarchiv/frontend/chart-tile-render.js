@@ -1345,6 +1345,8 @@
           formatter: params => params.value[8] != null
             // Anteil am Stapel; sehr schmale Segmente bleiben ohne Zahl, sie passt nicht hinein.
             ? (params.value[8] < 4 ? '' : `${fmtCompactNumber(params.value[8], 0)} %`)
+            // Balken mit genau 0 bleiben ohne Zahl (Wallbox, Regen); klein gerundete Werte behalten ihre „0,0“.
+            : s.chart_type === 'bar' && params.value[1] === 0 ? ''
             : (params.value[4]
               ? NumberFormat.fmtDuration(params.value[1])
               : fmtCompactNumber(params.value[1], params.value[3])),

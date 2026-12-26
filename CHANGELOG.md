@@ -10,6 +10,10 @@
   - A double-click (or Ctrl/⌘-click) on a legend entry shows only that series; doing it again shows all of them
   - On a phone, press and hold
 
+### Changed
+
+- **Lovelace card**: With "Show values", bars with the value 0 no longer have a number; the tooltip still shows the 0
+
 ### Fixed
 
 - **Energy meters in MWh**: Transmitted with a precision of 1 Wh instead of 1 kWh, so hourly values are correct

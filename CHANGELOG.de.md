@@ -10,6 +10,10 @@
   - Doppelklick (oder Strg/⌘-Klick) auf einen Legendeneintrag zeigt nur diese Serie, noch einmal zeigt wieder alle
   - Am Handy per langem Drücken
 
+### Geändert
+
+- **Lovelace-Karte**: Mit „Werte anzeigen“ steht bei Balken mit dem Wert 0 keine Zahl mehr; im Tooltip ist die 0 weiterhin zu sehen
+
 ### Behoben
 
 - **Energiezähler in MWh**: Werden auf 1 Wh statt auf 1 kWh genau übertragen, Stundenwerte stimmen damit
