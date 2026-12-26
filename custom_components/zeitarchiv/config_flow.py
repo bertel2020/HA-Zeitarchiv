@@ -39,6 +39,8 @@ from .const import (
 )
 from .filtering import normalize_entity_patterns
 from .options_transfer import OptionsImportError, export_options, import_options
+from .selection_apply import merge_options
+from .selection_ledger import FILTER_KEYS
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -485,6 +487,19 @@ class ZeitarchivOptionsFlow(config_entries.OptionsFlow):
             if key in self.config_entry.options
         }
 
+    def _merge_concurrent_changes(self, pending: dict[str, Any]) -> dict[str, Any]:
+        """Übernimmt, was der Auswahl-Assistent geändert hat, während das Formular offen war.
+
+        Home Assistant bricht einen offenen Options-Flow beim Neuladen nicht ab; das Speichern ersetzte sonst die
+        gerade in der App getroffene Auswahl durch den alten Stand. Ohne eine solche Änderung gilt das Formular
+        unverändert (auch die Reihenfolge der Entitäten)."""
+        current = self.config_entry.options
+        base = getattr(self, "_filters_base", None)
+        if base is None or all(list(current.get(key) or ()) == base[key] for key in FILTER_KEYS):
+            return pending
+        merged = merge_options(base, pending, current)
+        return {**pending, **{key: merged[key] for key in FILTER_KEYS}}
+
     async def async_step_card_sharing(
         self, user_input: dict[str, Any] | None = None
     ) -> FlowResult:
@@ -561,6 +576,9 @@ class ZeitarchivOptionsFlow(config_entries.OptionsFlow):
                 return await self.async_step_filter_preview()
 
         options = self.config_entry.options
+        if user_input is None:
+            # Stand, von dem das Formular ausgeht (siehe _merge_concurrent_changes).
+            self._filters_base = {key: list(options.get(key) or ()) for key in FILTER_KEYS}
         defaults = (
             _flatten_filter_input(user_input) if user_input is not None else options
         )
@@ -670,12 +688,13 @@ class ZeitarchivOptionsFlow(config_entries.OptionsFlow):
         if pending is None:
             return await self.async_step_filters()
         if user_input is not None:
+            merged = self._merge_concurrent_changes(pending)
             del self._pending_filters
-            return self.async_create_entry(title="", data={**pending, **self._card_options()})
+            return self.async_create_entry(title="", data={**merged, **self._card_options()})
         return self.async_show_form(
             step_id="filter_preview",
             data_schema=vol.Schema({}),
-            description_placeholders=_build_filter_report(self.hass, pending),
+            description_placeholders=_build_filter_report(self.hass, self._merge_concurrent_changes(pending)),
         )
 
     async def async_step_export(

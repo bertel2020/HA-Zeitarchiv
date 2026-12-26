@@ -4,16 +4,20 @@ Assistant aus war, gehen als state "unavailable" an die App, sobald sie das anni
 from __future__ import annotations
 
 import time
+from datetime import timedelta
 from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import label_registry as lr
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
 from custom_components.zeitarchiv.api import ZeitarchivApiError
-from custom_components.zeitarchiv.const import CONF_ENTITY_PATTERNS, DOMAIN
+from custom_components.zeitarchiv.const import CONF_ENTITY_PATTERNS, CONF_LABELS, DOMAIN
 
 from .conftest import NOTICES, wait_for_events
 
@@ -188,7 +192,40 @@ async def test_stopping_remembers_the_time_and_the_capability(
     await hass.async_block_till_done()
     key = f"{DOMAIN}_{unload_after_test.entry_id}_recording"
     saved = hass_storage[key]["data"]
-    assert saved["outages"] is True
+    assert saved["outages"] is True and saved["state"] is True
     assert saved["until"] == pytest.approx(time.time(), abs=10)
     assert await hass.config_entries.async_remove(unload_after_test.entry_id)
     assert key not in hass_storage
+
+
+async def test_removing_a_label_is_an_outage_without_a_reload(
+    hass: HomeAssistant, app_with_outages: MagicMock, written: list[dict], unload_after_test: MockConfigEntry,
+) -> None:
+    """Ein Label wirkt sofort. Ohne die Meldung gälte der letzte Wert bis zum nächsten Laden weiter."""
+    entry = unload_after_test
+    registry = er.async_get(hass)
+    label = lr.async_get(hass).async_create("Archiv").label_id
+    entity_id = registry.async_get_or_create("sensor", "test", "leistung", suggested_object_id="leistung").entity_id
+    registry.async_update_entity(entity_id, labels={label})
+    hass.states.async_set(entity_id, "5", W, timestamp=time.time() - 500)
+    hass.config_entries.async_update_entry(entry, options={CONF_LABELS: [label]})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await wait_for_events(hass, written, 2)  # Wert und seine Bestätigung für jetzt
+    count = len(written)
+
+    async def _flush() -> None:
+        async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=6))
+        await hass.async_block_till_done(wait_background_tasks=True)
+
+    registry.async_update_entity(entity_id, labels=set())
+    await hass.async_block_till_done()
+    await _flush()
+    await wait_for_events(hass, written, count + 1)
+    assert _short(written, entity_id)[count:] == ["unavailable"]
+
+    registry.async_update_entity(entity_id, labels={label})
+    await hass.async_block_till_done()
+    await _flush()
+    await wait_for_events(hass, written, count + 3)
+    assert _short(written, entity_id)[count:] == ["unavailable", 5.0, 5.0]
+    assert written[-1]["reported"] and written[-1]["ts"] >= written[count]["ts"]

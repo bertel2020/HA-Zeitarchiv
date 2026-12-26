@@ -225,8 +225,8 @@ def test_integration_forwards_unchanged_numeric_reports_throttled() -> None:
     ).read_text(encoding="utf-8")
     # Home Assistant verlangt für state_reported einen event_filter, ohne ihn scheitert die Einrichtung.
     assert "EVENT_STATE_REPORTED, _handle_state_reported, event_filter=_reported_filter" in source
-    handler = source[source.index("def _handle_state_reported"):source.index("# Listener bewusst VOR dem Snapshot")]
+    handler = source[source.index("def _enqueue_reported"):source.index("# Listener bewusst VOR dem Snapshot")]
     assert "REPORTED_MIN_INTERVAL" in handler
     assert "timestamp=reported_ts" in handler
     assert "reported=True" in handler
-    assert "float(new_state.state)" in handler
+    assert "float(state.state)" in handler

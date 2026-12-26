@@ -2,6 +2,33 @@
 
 > Deutsche Version: [CHANGELOG.de.md](CHANGELOG.de.md)
 
+## Unreleased
+
+### Changed
+
+- **Several connections**: The selection assistant creates a separate label for each connection
+  - Until now they all shared the label “Zeitarchiv” and therefore also archived each other's selection
+  - Connections that already share a label keep it; removing entities no longer touches those of the other connection
+- **Lovelace card**: The time and date format of the Home Assistant profile now also apply in the card, as does the number format 1'234'567.89
+
+### Fixed
+
+- **Data transfer**
+  - Text states, for example of climate devices, are no longer lost when the app is not reachable yet at startup; the wrong repair notice is gone as well
+  - When an entity is deselected via label, area or device, its last value no longer stays valid until the next reload
+  - Unchanged values also count as reported when the sensor sends them as a change
+  - Less load when idle, and nothing keeps running in the background after an aborted setup
+- **Selection assistant**
+  - “Undo” now covers all entities of a job instead of only the first 50 (also needs the next version of the app)
+  - Your own removals no longer appear a second time in the history as a change in Home Assistant
+  - An open filter form no longer overwrites a selection made in the app in the meantime
+- **YAML import**: Malformed files report the problem clearly instead of “Unknown error”
+- **Lovelace card**
+  - More than 10 entities and wrong settings in the YAML are explained
+  - The keyboard focus stays in the legend when the card refreshes
+  - The sparkline keeps showing the last state on temporary errors
+  - Tables without a title stay readable for screen readers when a tap action is set
+
 ## 1.14.0 - 2026-12-26
 
 ### New

@@ -2,6 +2,33 @@
 
 > English version: [CHANGELOG.md](CHANGELOG.md)
 
+## Unreleased
+
+### Geändert
+
+- **Mehrere Verbindungen**: Der Auswahl-Assistent legt je Verbindung ein eigenes Label an
+  - Bisher teilten sich alle das Label „Zeitarchiv“ und archivierten damit auch die Auswahl der anderen
+  - Verbindungen, die sich schon ein Label teilen, behalten es; Entitäten der anderen Verbindung werden beim Entfernen nicht mehr angetastet
+- **Lovelace-Karte**: Uhrzeit- und Datumsformat aus dem Profil von Home Assistant gelten jetzt auch in der Karte, ebenso das Zahlenformat 1'234'567.89
+
+### Behoben
+
+- **Datenübertragung**
+  - Text-Zustände, etwa von Klimageräten, gehen nicht mehr verloren, wenn die App beim Start noch nicht erreichbar ist; auch der falsche Reparaturhinweis entfällt
+  - Wird eine Entität über Label, Bereich oder Gerät abgewählt, gilt ihr letzter Wert nicht mehr bis zum nächsten Neuladen weiter
+  - Unveränderte Werte zählen auch dann als gemeldet, wenn der Sensor sie als Änderung schickt
+  - Weniger Last im Leerlauf, und nach einem abgebrochenen Laden läuft nichts im Hintergrund weiter
+- **Auswahl-Assistent**
+  - „Rückgängig“ erfasst jetzt alle Entitäten eines Auftrags statt nur der ersten 50 (braucht auch die nächste Version der App)
+  - Eigenes Entfernen steht nicht mehr zusätzlich als Änderung in Home Assistant im Verlauf
+  - Ein offenes Filterformular überschreibt keine Auswahl mehr, die inzwischen in der App getroffen wurde
+- **YAML-Import**: Falsch aufgebaute Dateien melden den Fehler verständlich statt „Unbekannter Fehler“
+- **Lovelace-Karte**
+  - Mehr als 10 Entitäten und falsche Angaben in der YAML werden erklärt
+  - Der Tastaturfokus bleibt in der Legende stehen, wenn sich die Karte aktualisiert
+  - Die Sparkline zeigt bei vorübergehenden Fehlern weiter den letzten Stand
+  - Tabellen ohne Titel bleiben mit einer Tipp-Aktion für Screenreader lesbar
+
 ## 1.14.0 - 2026-12-26
 
 ### Neu

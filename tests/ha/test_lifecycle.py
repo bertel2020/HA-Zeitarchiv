@@ -10,7 +10,7 @@ import threading
 from typing import Any
 from unittest.mock import MagicMock, patch
 
-from homeassistant.config_entries import SOURCE_REAUTH
+from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
@@ -342,3 +342,17 @@ def test_unusable_form_values_and_items_are_skipped_not_fatal() -> None:
     known = {1: "a", 2: "b"}
     assert _known_ids(["2", "abc", None, "1", "1", "99"], known) == [1, 2]
     assert _known_ids("12", known) == [] and _known_ids(None, known) == []
+
+
+async def test_an_aborted_setup_leaves_neither_worker_nor_listener(
+    hass: HomeAssistant, mock_client: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """Sonst liefe nach dem nächsten Laden ein zweiter Worker, und jeder Wert ginge doppelt hinaus."""
+    hass.config_entries.async_update_entry(config_entry, options={CONF_ENTITIES: [SELECTED]})
+    before = {name: hass.bus.async_listeners().get(name, 0) for name in ("state_changed", "state_reported")}
+    with patch("custom_components.zeitarchiv.CatalogSender", side_effect=RuntimeError("künstlich")):
+        assert not await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    assert config_entry.state is ConfigEntryState.SETUP_ERROR
+    assert not [t for t in threading.enumerate() if t.name == "zeitarchiv-queue-writer"]
+    assert {name: hass.bus.async_listeners().get(name, 0) for name in before} == before

@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import logging
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -32,7 +32,7 @@ from homeassistant.helpers.storage import Store
 
 from .api import ZeitarchivApiError, ZeitarchivClient, capabilities_from
 from .catalog import CATALOG_DOMAINS
-from .const import DOMAIN
+from .const import CONF_LABELS, DOMAIN
 from .events import is_text_state
 from .registry_filter import ArchiveFilterMatcher
 from .selection_apply import apply_jobs, merge_options, pattern_targets, pending_acks
@@ -59,10 +59,11 @@ def selection_store(hass: HomeAssistant, entry: ConfigEntry) -> Store[dict[str, 
 class HaSelectionPorts:
     """``SelectionPorts`` auf den echten Registries (nur auf dem Event-Loop nutzen)."""
 
-    def __init__(self, hass: HomeAssistant) -> None:
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         from homeassistant.helpers import label_registry as lr  # noqa: PLC0415
 
         self._hass = hass
+        self._entry = entry
         self._entities = er.async_get(hass)
         self._devices = dr.async_get(hass)
         self._areas = ar.async_get(hass)
@@ -89,10 +90,33 @@ class HaSelectionPorts:
         # Über die gespeicherte ID: ein Umbenennen durch den Nutzer bleibt gültig.
         if known_label_id and self._labels.async_get_label(known_label_id) is not None:
             return known_label_id
-        existing = self._labels.async_get_label_by_name(LABEL_NAME)
-        if existing is not None:
-            return existing.label_id
-        return self._labels.async_create(LABEL_NAME, icon="mdi:archive-clock-outline").label_id
+        # Ein vorhandenes gleichnamiges Label nur übernehmen, wenn diese Verbindung es schon auswählt (Ledger
+        # verloren) und keine andere es nutzt. Sonst nähme sie alles mit auf, was daran hängt: die Auswahl einer
+        # zweiten Verbindung oder ein Label, das der Nutzer selbst angelegt hat.
+        for name in self._label_names():
+            existing = self._labels.async_get_label_by_name(name)
+            if existing is None:
+                return self._labels.async_create(name, icon="mdi:archive-clock-outline").label_id
+            if existing.label_id in (self._entry.options.get(CONF_LABELS) or ()) and not self.label_shared(
+                existing.label_id
+            ):
+                return existing.label_id
+        raise RuntimeError("Kein freier Name für das Zeitarchiv-Label")
+
+    def _label_names(self) -> Iterator[str]:
+        yield LABEL_NAME
+        title = self._entry.title.strip()
+        own = title if title.lower().startswith(LABEL_NAME.lower()) else f"{LABEL_NAME} ({title})"
+        yield own
+        yield from (f"{own} {number}" for number in range(2, 100))
+
+    def label_shared(self, label_id: str) -> bool:
+        """Ob eine andere Zeitarchiv-Verbindung dasselbe Label auswählt."""
+        return any(
+            label_id in (other.options.get(CONF_LABELS) or ())
+            for other in self._hass.config_entries.async_entries(DOMAIN)
+            if other.entry_id != self._entry.entry_id
+        )
 
     def is_selected(self, entity_id: str, options: Mapping[str, Any]) -> bool:
         return ArchiveFilterMatcher(options, self._entities, self._devices, self._areas).matches(entity_id)
@@ -148,7 +172,7 @@ class SelectionManager:
             snapshot = self.ledger.get("options_snapshot")
             before = after = None
             if snapshot is not None and diff_options(snapshot, options) is not None:
-                ports = HaSelectionPorts(self._hass)
+                ports = HaSelectionPorts(self._hass, self._entry)
                 before, after = ports.effective(snapshot), ports.effective(options)
             had_snapshot = snapshot is not None
             entry = detect_manual_change(
@@ -188,7 +212,7 @@ class SelectionManager:
             if not raw_jobs:
                 self._last_rev = rev
                 return
-            ports = HaSelectionPorts(self._hass)
+            ports = HaSelectionPorts(self._hass, self._entry)
             base = self._entry.options
             outcome = apply_jobs(
                 raw_jobs, base, self.ledger, ports, time.time(),

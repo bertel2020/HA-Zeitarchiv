@@ -101,7 +101,8 @@ def import_options(raw_yaml: str) -> dict[str, list[str]]:
     if set(document) != {"format", "version", "filters"}:
         raise OptionsImportError("invalid_structure")
     version = document["version"]
-    if document["format"] != FORMAT_NAME or version not in SUPPORTED_FORMAT_VERSIONS:
+    # Erst der Typ: Eine Liste als Version ließe sich im Set gar nicht nachschlagen (TypeError).
+    if document["format"] != FORMAT_NAME or type(version) is not int or version not in SUPPORTED_FORMAT_VERSIONS:
         raise OptionsImportError("unsupported_format")
 
     filters = document["filters"]
@@ -145,6 +146,8 @@ def import_options(raw_yaml: str) -> dict[str, list[str]]:
 
     if version in (1, 2):
         legacy_domains = filters.get(LEGACY_CONF_DOMAINS, [])
+        if not isinstance(legacy_domains, list) or any(not isinstance(value, str) for value in legacy_domains):
+            raise OptionsImportError("invalid_structure")
         if any(value not in LEGACY_ARCHIVABLE_DOMAINS for value in legacy_domains):
             raise OptionsImportError("invalid_domain")
         result[LEGACY_CONF_DOMAINS] = list(dict.fromkeys(legacy_domains))

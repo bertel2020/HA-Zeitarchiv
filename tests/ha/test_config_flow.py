@@ -658,3 +658,25 @@ async def test_a_chart_deleted_while_the_form_is_open_does_not_end_up_in_the_sha
     await hass.async_block_till_done()
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert loaded_entry.options[CONF_CARD_SHARED_CHARTS] == [7]
+
+
+async def test_an_open_filter_form_keeps_what_the_assistant_changed_meanwhile(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """Home Assistant bricht den offenen Flow beim Neuladen nicht ab; das Speichern verwarf den Auftrag der App."""
+    hass.config_entries.async_update_entry(loaded_entry, options={CONF_ENTITIES: ["sensor.a", "sensor.b"], "labels": []})
+    await hass.async_block_till_done()
+    result = await _open_options_step(hass, loaded_entry, "filters")
+    hass.config_entries.async_update_entry(
+        loaded_entry, options={CONF_ENTITIES: ["sensor.a", "sensor.b", "sensor.app"], "labels": ["zeitarchiv"]})
+    await hass.async_block_till_done()
+
+    form = _filter_input(**{CONF_ENTITY_PATTERNS: "wohnzimmer_*"})
+    form["additional_selection"][CONF_ENTITIES] = ["sensor.b", "sensor.neu"]
+    result = await hass.config_entries.options.async_configure(result["flow_id"], form)
+    assert result["step_id"] == "filter_preview"
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {})
+    await hass.async_block_till_done()
+    assert loaded_entry.options[CONF_ENTITIES] == ["sensor.b", "sensor.app", "sensor.neu"]
+    assert loaded_entry.options["labels"] == ["zeitarchiv"]
+    assert loaded_entry.options[CONF_ENTITY_PATTERNS] == ["wohnzimmer_*"]

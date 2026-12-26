@@ -577,3 +577,32 @@ def test_a_hanging_request_at_stop_loses_nothing(succeed: bool) -> None:
     # Wurde der offene Batch noch angenommen, fehlt nur er.
     assert [event["n"] for event in writer.drain_pending()] == ([2, 3, 4] if succeed else [0, 1, 2, 3, 4])
     assert writer.drain_pending() == []
+
+
+# ---------------------------------------------------------------- Leerlauf
+
+
+def test_an_idle_worker_sleeps_and_still_collects_a_batch() -> None:
+    """Nach Ablauf der ersten Frist fragte der Worker die leere Queue rund 80-mal pro Sekunde ab, und das erste Event
+    nach einer Pause ging allein hinaus."""
+    client = FakeClient()
+    writer = ZeitarchivQueueWriter(client, batch_timeout=0.15, retry_delays=(0,))
+    calls = 0
+    original = writer._queue.get
+
+    def counting(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        return original(*args, **kwargs)
+
+    writer._queue.get = counting
+    writer.start()
+    try:
+        time.sleep(0.5)
+        assert calls <= 1
+        for event in _events(3):
+            writer.enqueue(event)
+        _wait(client.event)
+        assert [len(batch) for batch in client.calls] == [3]
+    finally:
+        assert writer.stop(timeout=2)

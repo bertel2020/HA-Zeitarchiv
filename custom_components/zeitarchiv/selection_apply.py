@@ -76,6 +76,9 @@ class SelectionPorts(Protocol):
     def ensure_label(self, known_label_id: str | None) -> str:
         """Das verwaltete Label finden (gespeicherte ID, sonst Name) oder anlegen."""
 
+    def label_shared(self, label_id: str) -> bool:
+        """Ob eine andere Zeitarchiv-Verbindung dasselbe Label auswählt."""
+
     def is_selected(self, entity_id: str, options: Mapping[str, Any]) -> bool:
         """Ob die Entität mit diesen Optionen (und den Live-Registries) erfasst ist."""
 
@@ -298,17 +301,25 @@ class _Run:
         entities = self.options[CONF_ENTITIES]
         existing = entries.get(entity_id)
         if existing is not None:
+            # Den Ledger-Eintrag zuerst löschen: Das Registry-Ereignis kommt synchron, und der Beobachter hielte die
+            # eigene Änderung sonst für eine von Hand in HA (selection_ledger.assistant_label_removed).
+            del entries[entity_id]
             if existing["mode"] == "label":
-                self._drop_label(entity_id)
+                try:
+                    self._drop_label(entity_id)
+                except Exception:
+                    entries[entity_id] = existing
+                    raise
             elif entity_id in entities:
                 entities.remove(entity_id)
-            del entries[entity_id]
             return self._removed(entity_id, existing["mode"])
         if entity_id in entities:
             entities.remove(entity_id)
             return self._removed(entity_id, "ids")
-        # Das verwaltete Label, von Hand in HA gesetzt: gehört trotzdem uns.
-        if self._drop_label(entity_id):
+        # Das verwaltete Label, von Hand in HA gesetzt: gehört trotzdem uns. Nutzt es noch eine zweite Verbindung
+        # (bis 1.14.0 teilten sich alle eines), stammt es vielleicht von ihr; dann bleibt es.
+        label_id = self.ledger.get("label_id")
+        if label_id and not self.ports.label_shared(label_id) and self._drop_label(entity_id):
             return self._removed(entity_id, "label")
         if self.ports.is_selected(entity_id, self.options):
             return {"result": "unsupported", "mode": None}

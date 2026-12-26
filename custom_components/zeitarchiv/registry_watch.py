@@ -7,6 +7,8 @@ bündelt einen Burst (``FLUSH_DELAY`` Sekunden) und dann
   sind (z. B. Label in HA gesetzt) — über ``resend_state`` mit
   Wasserstand-Schutz, sonst erschienen ruhige Sensoren erst bei der nächsten
   Änderung;
+- meldet die dadurch ABGEWÄHLTEN Entitäten über ``report_deselected`` als
+  ausgefallen, sonst gälte ihr letzter Wert in der App weiter;
 - vermerkt im Verlauf, wenn das Zeitarchiv-Label in HA von Assistenten-
   Entitäten genommen wurde (``manual_ha``, ein Eintrag je Burst);
 - stößt den Katalog an (gedrosselt wie ``CatalogSender``).
@@ -18,7 +20,7 @@ nie geworfen. Die Listener meldet ``async_stop`` ab (``entry.async_on_unload``).
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -48,6 +50,7 @@ class RegistryWatcher:
         entry: ConfigEntry,
         filters: ArchiveFilterMatcher,
         resend_state: Callable[[State], bool],
+        report_deselected: Callable[[Iterable[str]], None],
         catalog_sender: CatalogSender | None,
         selection: SelectionManager | None,
     ) -> None:
@@ -55,6 +58,7 @@ class RegistryWatcher:
         self._entry = entry
         self._filters = filters
         self._resend_state = resend_state
+        self._report_deselected = report_deselected
         self._catalog = catalog_sender
         self._selection = selection
         self._entities = er.async_get(hass)
@@ -146,8 +150,16 @@ class RegistryWatcher:
         self._touched, self._wide, self._drift = set(), False, set()
         try:
             after = self._selected_now()
-            added = newly_selected(self._selected, after, None if wide else touched)
+            scope = None if wide else touched
+            added = newly_selected(self._selected, after, scope)
+            # Ohne Zustand ist die Entität entfernt oder umbenannt: Das meldet schon state_changed (__init__.py).
+            deselected = [
+                entity_id for entity_id in newly_selected(after, self._selected, scope)
+                if self._hass.states.get(entity_id) is not None
+            ]
             self._selected = after
+            if deselected:
+                self._report_deselected(deselected)
             resent = 0
             for entity_id in added:
                 state = self._hass.states.get(entity_id)

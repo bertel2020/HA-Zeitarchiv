@@ -31,6 +31,8 @@ const TEXTS = {
     app_outdated: 'Die Zeitarchiv-App ist zu alt für die Karte. Bitte die App aktualisieren.',
     not_found: 'Dieses Chart, diese Tabelle oder eine der Entitäten gibt es im Zeitarchiv nicht (mehr).',
     invalid: 'Die App hat die Angaben der Karte abgelehnt.',
+    tooManyEntities: 'Die Karte zeigt höchstens {max} Entitäten. Für mehr ein Chart in Zeitarchiv speichern.',
+    runAction: 'Aktion der Karte ausführen',
     too_large: 'Für diesen Zeitraum gibt es zu viele Datenpunkte. Bitte einen kürzeren Zeitraum wählen.',
     busy: 'Zeitarchiv ist gerade beschäftigt, nächster Versuch folgt.',
     auth_failed: 'Zeitarchiv hat die Zugangsdaten abgelehnt.',
@@ -133,6 +135,8 @@ const TEXTS = {
     app_outdated: 'The Zeitarchiv app is too old for the card. Please update the app.',
     not_found: 'This chart, table or one of the entities no longer exists in Zeitarchiv.',
     invalid: 'The app rejected the settings of the card.',
+    tooManyEntities: 'The card shows at most {max} entities. For more, save a chart in Zeitarchiv.',
+    runAction: 'Run the action of the card',
     too_large: 'There are too many data points for this period. Please choose a shorter period.',
     busy: 'Zeitarchiv is busy, trying again shortly.',
     auth_failed: 'Zeitarchiv rejected the credentials.',
@@ -238,6 +242,8 @@ const TEXTS = {
     app_outdated: 'L\'application Zeitarchiv est trop ancienne pour la carte. Veuillez mettre à jour l\'application.',
     not_found: 'Ce graphique, ce tableau ou l\'une des entités n\'existe pas (ou plus) dans Zeitarchiv.',
     invalid: 'L\'application a refusé les paramètres de la carte.',
+    tooManyEntities: 'La carte affiche au maximum {max} entités. Pour en afficher plus, enregistrez un graphique dans Zeitarchiv.',
+    runAction: 'Exécuter l\'action de la carte',
     too_large: 'Trop de points de données pour cette période. Choisissez une période plus courte.',
     busy: 'Zeitarchiv est occupé, nouvelle tentative sous peu.',
     auth_failed: 'Zeitarchiv a refusé les identifiants.',
@@ -379,6 +385,8 @@ const TEXTS = {
     app_outdated: 'La aplicación Zeitarchiv es demasiado antigua para la tarjeta. Actualiza la aplicación.',
     not_found: 'Este gráfico, esta tabla o alguna de las entidades no existe (ya) en Zeitarchiv.',
     invalid: 'La aplicación ha rechazado los ajustes de la tarjeta.',
+    tooManyEntities: 'La tarjeta muestra como máximo {max} entidades. Para más, guarda un gráfico en Zeitarchiv.',
+    runAction: 'Ejecutar la acción de la tarjeta',
     too_large: 'Hay demasiados puntos de datos para este periodo. Elige un periodo más corto.',
     busy: 'Zeitarchiv está ocupado, se reintentará en breve.',
     auth_failed: 'Zeitarchiv ha rechazado las credenciales.',
@@ -520,6 +528,8 @@ const TEXTS = {
     app_outdated: 'A aplicação Zeitarchiv é demasiado antiga para o cartão. Atualize a aplicação.',
     not_found: 'Este gráfico, esta tabela ou uma das entidades não existe (ou já não existe) no Zeitarchiv.',
     invalid: 'A aplicação rejeitou as definições do cartão.',
+    tooManyEntities: 'O cartão mostra no máximo {max} entidades. Para mais, guarde um gráfico no Zeitarchiv.',
+    runAction: 'Executar a ação do cartão',
     too_large: 'Existem demasiados pontos de dados para este período. Escolha um período mais curto.',
     busy: 'O Zeitarchiv está ocupado, nova tentativa em breve.',
     auth_failed: 'O Zeitarchiv rejeitou as credenciais.',
@@ -661,6 +671,8 @@ const TEXTS = {
     app_outdated: 'Aplikacja Zeitarchiv jest za stara dla tej karty. Zaktualizuj aplikację.',
     not_found: 'Ten wykres, ta tabela lub jedna z encji nie istnieje (już) w Zeitarchiv.',
     invalid: 'Aplikacja odrzuciła ustawienia karty.',
+    tooManyEntities: 'Karta pokazuje najwyżej {max} encji. Aby pokazać więcej, zapisz wykres w Zeitarchiv.',
+    runAction: 'Wykonaj akcję karty',
     too_large: 'W tym okresie jest za dużo punktów danych. Wybierz krótszy okres.',
     busy: 'Zeitarchiv jest teraz zajęty, wkrótce kolejna próba.',
     auth_failed: 'Zeitarchiv odrzucił dane dostępowe.',
@@ -802,6 +814,8 @@ const TEXTS = {
     app_outdated: 'De Zeitarchiv-app is te oud voor de kaart. Werk de app bij.',
     not_found: 'Deze grafiek, deze tabel of een van de entiteiten bestaat niet (meer) in Zeitarchiv.',
     invalid: 'De app heeft de instellingen van de kaart geweigerd.',
+    tooManyEntities: 'De kaart toont maximaal {max} entiteiten. Sla voor meer een grafiek op in Zeitarchiv.',
+    runAction: 'Actie van de kaart uitvoeren',
     too_large: 'Er zijn te veel datapunten voor deze periode. Kies een kortere periode.',
     busy: 'Zeitarchiv is bezig, er volgt zo een nieuwe poging.',
     auth_failed: 'Zeitarchiv heeft de inloggegevens geweigerd.',
@@ -943,6 +957,8 @@ const TEXTS = {
     app_outdated: 'L\'app Zeitarchiv è troppo vecchia per la scheda. Aggiorna l\'app.',
     not_found: 'Questo grafico, questa tabella o una delle entità non esiste (più) in Zeitarchiv.',
     invalid: 'L\'app ha rifiutato le impostazioni della scheda.',
+    tooManyEntities: 'La scheda mostra al massimo {max} entità. Per mostrarne di più, salva un grafico in Zeitarchiv.',
+    runAction: 'Esegui l\'azione della scheda',
     too_large: 'Ci sono troppi punti dati per questo periodo. Scegli un periodo più breve.',
     busy: 'Zeitarchiv è occupato, nuovo tentativo a breve.',
     auth_failed: 'Zeitarchiv ha rifiutato le credenziali.',
@@ -1151,7 +1167,7 @@ const pluralForm = (lang, n) => {
 
 // Zahlenformat aus dem Profil von Home Assistant (hass.locale.number_format) als Locale für toLocaleString; ohne eigene
 // Wahl („Sprache“, „keine“) gilt die Sprache. „keine Tausendertrennung“ lässt sich über eine Locale nicht ausdrücken.
-const NUMBER_LOCALES = {decimal_comma: 'de-DE', comma_decimal: 'en-US', space_comma: 'ru-RU'};
+const NUMBER_LOCALES = {decimal_comma: 'de-DE', comma_decimal: 'en-US', space_comma: 'ru-RU', quote_decimal: 'de-CH'};
 const numberLocale = (hass) => {
   const choice = hass?.locale?.number_format;
   const language = hass?.locale?.language || hass?.language || 'en';
@@ -1159,14 +1175,34 @@ const numberLocale = (hass) => {
   return NUMBER_LOCALES[choice] || language;
 };
 
-const buildRuntime = (sources, {timezone, language, dark, numberFormat}) => {
+// Datums- und Uhrzeitformat aus dem Profil (date_format, time_format) als Locale. Die Sprache bleibt, weil sie auch Monats-
+// und Wochentagsnamen bestimmt. Eine andere Reihenfolge von Tag und Monat gibt es deshalb nur, wo eine Region derselben
+// Sprache sie verwendet: bei Englisch immer, bei Französisch für Jahr-Monat-Tag. Sonst gilt die Reihenfolge der Sprache.
+const DATE_LOCALES = {en: {DMY: 'en-GB', MDY: 'en-US', YMD: 'en-CA'}, fr: {YMD: 'fr-CA'}};
+const uses12Hours = (locale) => Boolean(new Intl.DateTimeFormat(locale, {hour: 'numeric'}).resolvedOptions().hour12);
+const dateTimeLocale = (hass) => {
+  const language = hass?.locale?.language || hass?.language || 'en';
+  const system = (typeof navigator !== 'undefined' && navigator.language) || language;
+  const base = (tag) => String(tag).toLowerCase().split(/[-_]/)[0];
+  const {date_format: date, time_format: time} = hass?.locale || {};
+  try {
+    const locale = date === 'system' && base(system) === base(language) ? system : (DATE_LOCALES[base(language)]?.[date] || language);
+    const wanted = time === '12' || (time !== '24' && uses12Hours(time === 'system' ? system : language));
+    return uses12Hours(locale) === wanted ? locale : `${locale}-u-hc-${wanted ? 'h12' : 'h23'}`;
+  } catch (err) {
+    return language;  // Sprachkürzel, das Intl nicht kennt
+  }
+};
+
+const buildRuntime = (sources, {timezone, language, dark, numberFormat, dateFormat}) => {
   const palette = dark ? PALETTES.dark : PALETTES.light;
-  const win = {ZA_FORMAT: language, ZA_NUMBER_FORMAT: numberFormat || language};
+  const format = dateFormat || language;
+  const win = {ZA_FORMAT: format, ZA_NUMBER_FORMAT: numberFormat || language};
   const lang = pickLang(language, Object.keys(sources.catalog));
   // Nur das, was die Dateien der App vom Dokument brauchen: die Zeitzone, das Format und Canvas-Elemente
   // (state-entities.js zeichnet damit das Füllmuster für „nicht verfügbar“).
   const doc = {
-    documentElement: {dataset: {tz: timezone, format: language}, lang}, body: {},
+    documentElement: {dataset: {tz: timezone, format}, lang}, body: {},
     createElement: (tag) => document.createElement(tag),
   };
   // Farben aus dem CSS der App (--chart-1 …) und Werte aus dem Thema von Home Assistant, die die Karte
@@ -1241,7 +1277,7 @@ const buildRuntime = (sources, {timezone, language, dark, numberFormat}) => {
 
 const runtimeFor = async (settings) => {
   const sources = await loadSources();
-  const key = `${settings.timezone}|${settings.language}|${settings.dark}|${settings.numberFormat}`;
+  const key = `${settings.timezone}|${settings.language}|${settings.dark}|${settings.numberFormat}|${settings.dateFormat}`;
   if (!runtimes.has(key)) runtimes.set(key, buildRuntime(sources, settings));
   return {...runtimes.get(key), echarts: sources.echarts, tableCss: sources.tableCss};
 };
@@ -1257,6 +1293,9 @@ const STYLE = `
   :host { display: block; }
   ha-card { overflow: hidden; }
   ha-card.clickable { cursor: pointer; }
+  /* Tastaturziel der Aktion, wenn nur eine Tabelle zu sehen ist (_applyAction); den Fokus zeigt die ganze Karte. */
+  .action-key { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  ha-card:has(.action-key:focus-visible) { outline: 2px solid var(--primary-color); outline-offset: -2px; }
   .action-target:focus-visible, .tablebox:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; border-radius: 4px; }
   /* Wie der Titel der Karten von Home Assistant (.card-header): 24 px, normal, folgt der Textgröße des Themas. */
   .header { padding: 20px 16px 0; font-size: var(--ha-card-header-font-size, var(--ha-font-size-2xl, 24px));
@@ -1319,6 +1358,8 @@ const STYLE = `
   }
 `;
 
+// Grenze der Integration (card.py, CARD_MAX_ENTITIES).
+const MAX_ENTITIES = 10;
 const PERIODS = ['month', 'day', 'week', 'year', '24h', '7d', '30d'];
 
 class ZeitarchivCard extends HTMLElement {
@@ -1340,6 +1381,7 @@ class ZeitarchivCard extends HTMLElement {
     this.shadowRoot.innerHTML = `<style>${STYLE}</style>
       <ha-card>
         <div class="header" part="header" hidden></div>
+        <div class="action-key" hidden></div>
         <div class="body">
           <div class="chart" role="img" hidden></div>
           <div class="legend" hidden></div>
@@ -1359,6 +1401,7 @@ class ZeitarchivCard extends HTMLElement {
       table: this.shadowRoot.querySelector('.tablebox'),
       tableWrap: this.shadowRoot.querySelector('.tablewrap'),
       tableCss: this.shadowRoot.querySelector('.tablecss'),
+      actionKey: this.shadowRoot.querySelector('.action-key'),
     };
     this._els.card = this.shadowRoot.querySelector('ha-card');
     this._actionTarget = null;
@@ -1399,24 +1442,25 @@ class ZeitarchivCard extends HTMLElement {
 
   // Als Schaltfläche (Tastatur, Screenreader) gilt nicht die ganze Karte: in einer Schaltfläche wären die
   // Legendeneinträge und die rollbare Tabelle für Screenreader nicht mehr einzeln erreichbar. Schaltfläche ist die
-  // Hauptfläche: das Chart (seine Beschreibung bleibt der Name), sonst der Titel, sonst die Tabelle. Ein Mausklick
+  // Hauptfläche: das Chart (seine Beschreibung bleibt der Name), sonst der Titel, sonst bei einer Tabelle ohne Titel ein
+  // eigenes, unsichtbares Ziel davor. Ein Mausklick
   // irgendwo auf der Karte löst die Aktion weiterhin aus (außer auf der Legende).
   _applyAction() {
-    const {card, chart, header, table} = this._els;
+    const {card, chart, header, table, actionKey} = this._els;
     const on = this._actionOn();
     card.classList.toggle('clickable', on);
-    const target = !on ? null : [chart, header, table].find((el) => !el.hidden) || null;
+    actionKey.hidden = !on || !chart.hidden || !header.hidden || table.hidden;
+    const target = !on ? null : [chart, header, actionKey].find((el) => !el.hidden) || null;
     this._actionTarget = target;
     chart.setAttribute('role', target === chart ? 'button' : 'img');
-    for (const el of [chart, header, table]) {
+    for (const el of [chart, header, actionKey]) {
       el.classList.toggle('action-target', el === target);
       if (el === target) el.setAttribute('tabindex', '0'); else el.removeAttribute('tabindex');
     }
-    for (const el of [header, table]) {
+    for (const el of [header, actionKey]) {
       if (el === target) el.setAttribute('role', 'button'); else el.removeAttribute('role');
     }
-    if (target === table && header.textContent) table.setAttribute('aria-label', header.textContent);
-    else table.removeAttribute('aria-label');
+    if (target === actionKey) actionKey.setAttribute('aria-label', text(this._hass, 'runAction'));
     this._updateScrollCue();
   }
 
@@ -1427,9 +1471,7 @@ class ZeitarchivCard extends HTMLElement {
     const over = !box.hidden && box.scrollWidth > box.clientWidth + 1;
     this._els.tableWrap.classList.toggle('more-left', over && box.scrollLeft > 1);
     this._els.tableWrap.classList.toggle('more-right', over && box.scrollLeft + box.clientWidth < box.scrollWidth - 1);
-    if (this._actionTarget !== box) {
-      if (over) box.setAttribute('tabindex', '0'); else box.removeAttribute('tabindex');
-    }
+    if (over) box.setAttribute('tabindex', '0'); else box.removeAttribute('tabindex');
   }
 
   // Hinweise der Tabelle (data-tooltip-fixed). fixed-tooltip.js der App lauscht am document.body und sähe im
@@ -1553,7 +1595,7 @@ class ZeitarchivCard extends HTMLElement {
   }
 
   _lookOf(hass) {
-    return `${hass?.themes?.darkMode}|${hass?.themes?.theme}|${hass?.locale?.language || hass?.language}`;
+    return `${hass?.themes?.darkMode}|${hass?.themes?.theme}|${hass?.locale?.language || hass?.language}|${numberLocale(hass)}|${dateTimeLocale(hass)}`;
   }
 
   // Abschnittsansicht: volle Breite (mindestens die halbe), die Höhe ergibt sich aus der Karte selbst
@@ -1748,9 +1790,9 @@ class ZeitarchivCard extends HTMLElement {
     }, retryDelaySeconds(this._failures, this._config?.refresh) * 1000);
   }
 
-  _showNote(key, error = false) {
+  _showNote(key, error = false, values = undefined) {
     const note = this._els.note;
-    note.textContent = text(this._hass, key);
+    note.textContent = text(this._hass, key, values);
     note.className = error ? 'note error' : 'note';
     note.setAttribute('role', error ? 'alert' : 'status');
     note.hidden = false;
@@ -1775,6 +1817,7 @@ class ZeitarchivCard extends HTMLElement {
     // Legt die Energie-Ansicht die Datumsauswahl erst nach der Karte an, entstand beim Einhängen kein Abo: hier nachholen.
     if (this._config.follow_energy_date && !this._unfollow && this.isConnected) this._followEnergy();
     if (!this._hasSource()) { this._showNote('chooseChart'); return; }
+    if (this._config.entities.length > MAX_ENTITIES) { this._showNote('tooManyEntities', true, {max: MAX_ENTITIES}); return; }
     this._loading = true;
     const generation = this._generation;
     try {
@@ -1803,6 +1846,9 @@ class ZeitarchivCard extends HTMLElement {
 
   _fail(err) {
     let key = err && typeof err === 'object' && err.code && TEXTS.en[err.code] ? err.code : (err && err.script ? 'script' : 'unknown');
+    // Home Assistant weist die Anfrage selbst ab, etwa bei einem Tippfehler in der YAML (period: monat). Das ändert sich nicht
+    // von allein: gleich der längste Abstand bis zum nächsten Versuch.
+    if (err?.code === 'invalid_format') { key = 'invalid'; this._failures = Math.max(this._failures, 10); }
     // Bausteine sind nur für Administratoren; „Karte freigeben“ gilt für Charts und Tabellen und würde hier in die Irre führen.
     if (key === 'unauthorized' && this._config?.element) key = 'elementAdminOnly';
     if (key !== 'unknown' && key !== 'script' && err.code !== 'unauthorized') console.debug('Zeitarchiv-Karte:', err.code, err.message);
@@ -1827,7 +1873,7 @@ class ZeitarchivCard extends HTMLElement {
     if (result.renderer) { await this._drawElement(result); return; }
     if (result.table) { await this._drawTable(result); return; }
     this._els.table.hidden = true;
-    this._els.legend.hidden = true;
+    // Die Legende bleibt bis zum Neuaufbau stehen (_renderLegend, sonst _showNote): Ausgeblendet verlöre ein Eintrag den Fokus.
     if (!result.supported || !result.data) {
       this._showNote('unsupported');
       return;
@@ -1839,6 +1885,7 @@ class ZeitarchivCard extends HTMLElement {
         language: this._hass.locale?.language || this._hass.language || 'en',
         dark: Boolean(this._hass.themes?.darkMode),
         numberFormat: numberLocale(this._hass),
+        dateFormat: dateTimeLocale(this._hass),
       });
     } catch (err) {
       err.script = true;
@@ -1937,8 +1984,24 @@ class ZeitarchivCard extends HTMLElement {
 
   _paintLegend() {
     if (!this._legend) return;
+    const restoreFocus = this._legendFocus();
     this._els.legend.innerHTML = this._legendRender.renderLegendHtml(this._legend, this._hidden);
     if (this._legendSolo) this._els.legend.querySelectorAll('[data-series]').forEach((item) => { item.title = this._legendSolo.HINT; });
+    restoreFocus();
+  }
+
+  // Merkt sich vor einem Neuaufbau, welcher Eintrag den Tastaturfokus hat; die zurückgegebene Funktion setzt ihn danach auf
+  // denselben Eintrag. Sonst begänne die Tabulatortaste nach jeder Aktualisierung wieder am Seitenanfang.
+  _legendFocus() {
+    const items = () => [...this._els.legend.querySelectorAll('[data-series]')];
+    const active = this.shadowRoot.activeElement;
+    const before = active ? items() : [];
+    const index = before.indexOf(active);
+    if (index < 0) return () => {};
+    const name = active.dataset.series;
+    // Begleitserien tragen den Namen ihrer Hauptserie: der wievielte Eintrag dieses Namens war es?
+    const nth = before.slice(0, index).filter((item) => item.dataset.series === name).length;
+    return () => items().filter((item) => item.dataset.series === name)[nth]?.focus({preventScroll: true});
   }
 
   // Zeigt an den vorhandenen Einträgen, welche Serien ausgeblendet sind. Bewusst kein Neuaufbau: Würde der erste Klick die
@@ -2019,6 +2082,7 @@ class ZeitarchivCard extends HTMLElement {
   // ein oder aus. Bei nur einer Serie und beim Donut entfällt sie (Titel bzw. Beschriftung nennen alles).
   _renderNameLegend() {
     const box = this._els.legend;
+    const restoreFocus = this._legendFocus();
     box.replaceChildren();
     box.className = 'legend';
     this._legend = null;
@@ -2052,6 +2116,7 @@ class ZeitarchivCard extends HTMLElement {
       if (this._legendSolo) item.title = this._legendSolo.HINT;
       box.appendChild(item);
     });
+    restoreFocus();
   }
 
   // Text für Screenreader: das Chart ist ein Bild (Canvas), also nennt der Name zu jeder Serie ihren Wert, bei
@@ -2089,6 +2154,7 @@ class ZeitarchivCard extends HTMLElement {
         language: this._hass.locale?.language || this._hass.language || 'en',
         dark: Boolean(this._hass.themes?.darkMode),
         numberFormat: numberLocale(this._hass),
+        dateFormat: dateTimeLocale(this._hass),
       });
     } catch (err) {
       err.script = true;
@@ -2122,6 +2188,7 @@ class ZeitarchivCard extends HTMLElement {
         language: this._hass.locale?.language || this._hass.language || 'en',
         dark: Boolean(this._hass.themes?.darkMode),
         numberFormat: numberLocale(this._hass),
+        dateFormat: dateTimeLocale(this._hass),
       });
     } catch (err) {
       err.script = true;

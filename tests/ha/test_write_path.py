@@ -6,12 +6,14 @@ from __future__ import annotations
 from typing import Any
 from unittest.mock import MagicMock, patch
 
+import pytest
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.zeitarchiv.api import ZeitarchivApiError
 from custom_components.zeitarchiv.const import CONF_ENTITIES, CONF_ENTITY_PATTERNS, DOMAIN
 
 from .conftest import ENTRY_DATA, NOTICES, wait_for_events
@@ -40,16 +42,35 @@ async def test_snapshot_and_changes_of_selected_entities_are_sent(
     await wait_for_events(hass, written, 1)
     assert [(e["entity_id"], e["value"]) for e in written] == [(SELECTED, 21.5)]
 
-    # Reine Attributänderung: kein neuer Archivpunkt.
+    # Reine Attributänderung: kein neuer Archivpunkt, der Wert zählt nur als erneut gemeldet.
     hass.states.async_set(SELECTED, "21.5", {"unit_of_measurement": "°C", "x": 1})
     hass.states.async_set(SELECTED, "22.25", {"unit_of_measurement": "°C"})
     hass.states.async_set("sensor.nicht_gewaehlt", "4")
-    await wait_for_events(hass, written, 2)
+    await wait_for_events(hass, written, 3)
 
-    assert [(e["entity_id"], e["value"]) for e in written] == [
-        (SELECTED, 21.5),
-        (SELECTED, 22.25),
+    assert [(e["entity_id"], e["value"], e.get("reported")) for e in written] == [
+        (SELECTED, 21.5, None),
+        (SELECTED, 21.5, True),
+        (SELECTED, 22.25, None),
     ]
+
+
+async def test_unchanged_values_reported_as_changes_count_as_reported_and_are_throttled(
+    hass: HomeAssistant,
+    mock_client: MagicMock,
+    written: list[dict],
+    unload_after_test: MockConfigEntry,
+) -> None:
+    """force_update und wechselnde Attribute (last_seen) feuern state_changed, nie state_reported."""
+    hass.states.async_set(SELECTED, "5", {"seq": 0})
+    await _setup(hass, unload_after_test)
+    await wait_for_events(hass, written, 1)
+
+    for seq in (0, 1, 2):
+        hass.states.async_set(SELECTED, "5", {"seq": seq}, force_update=True)
+    hass.states.async_set(SELECTED, "6")
+    await wait_for_events(hass, written, 3)
+    assert [(e["value"], e.get("reported")) for e in written] == [(5.0, None), (5.0, True), (6.0, None)]
 
 
 async def test_watermark_skips_already_sent_values_after_reload(
@@ -165,6 +186,71 @@ async def test_capability_from_notices_sends_the_waiting_text_state(
 
     assert written[0]["state"] == "Idle"
     assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id) is None
+
+
+async def _setup_with_app_down(
+    hass: HomeAssistant, mock_client: MagicMock, entry: MockConfigEntry, written: list[dict]
+) -> None:
+    down = ZeitarchivApiError("weg")
+    mock_client.test_connection.side_effect = down
+    mock_client.get_notices.side_effect = down
+    mock_client.write_batch.side_effect = down
+    hass.states.async_set("climate.einzeln", "heat")
+    hass.states.async_set("climate.muster_bad", "heat")
+    hass.config_entries.async_update_entry(
+        entry, options={CONF_ENTITIES: ["climate.einzeln"], CONF_ENTITY_PATTERNS: ["climate.muster_*"]})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    hass.states.async_set("climate.einzeln", "off")
+    hass.states.async_set("climate.muster_bad", "off")
+    await hass.async_block_till_done()
+    assert ir.async_get(hass).async_get_issue(DOMAIN, f"{entry.entry_id}_text_states") is None
+
+
+async def _app_returns(
+    mock_client: MagicMock, entry: MockConfigEntry, written: list[dict], capabilities: list[str]
+) -> None:
+    mock_client.get_notices.side_effect = None
+    mock_client.get_notices.return_value = {**NOTICES, "capabilities": capabilities}
+    mock_client.write_batch.side_effect = written.extend
+    await entry.runtime_data.notices_coordinator.async_refresh()
+
+
+@pytest.mark.parametrize("remembered", [{"state": True, "outages": True}, {"outages": True}])
+async def test_text_states_are_buffered_while_the_app_is_not_up_yet(
+    hass: HomeAssistant, hass_storage: dict[str, Any], mock_client: MagicMock, written: list[dict],
+    unload_after_test: MockConfigEntry, remembered: dict[str, bool],
+) -> None:
+    """Home Assistant ist nach einem Neustart oft vor der App da; Zahlen wurden gepuffert, Text fiel weg."""
+    key = f"{DOMAIN}_{unload_after_test.entry_id}_recording"
+    hass_storage[key] = {"version": 1, "minor_version": 1, "key": key, "data": remembered}
+    await _setup_with_app_down(hass, mock_client, unload_after_test, written)
+    await _app_returns(mock_client, unload_after_test, written, ["state", "outages"])
+    await wait_for_events(hass, written, 6)  # je Entität zwei Zustände und die Bestätigung des ersten (reported)
+    for entity_id in ("climate.einzeln", "climate.muster_bad"):
+        sent = [e["state"] for e in written if e["entity_id"] == entity_id and not e.get("reported")]
+        assert sent == ["heat", "off"]
+
+
+async def test_the_first_answer_of_the_app_sends_every_waiting_text_state(
+    hass: HomeAssistant, mock_client: MagicMock, written: list[dict], unload_after_test: MockConfigEntry,
+) -> None:
+    """Ohne gemerkte Fähigkeit bleibt der jetzige Zustand, auch für über ein Muster Gewähltes."""
+    await _setup_with_app_down(hass, mock_client, unload_after_test, written)
+    await _app_returns(mock_client, unload_after_test, written, ["state"])
+    await wait_for_events(hass, written, 2)
+    assert sorted((e["entity_id"], e["state"]) for e in written) == [("climate.einzeln", "off"), ("climate.muster_bad", "off")]
+
+
+async def test_an_older_app_still_raises_the_repair_once_it_answers(
+    hass: HomeAssistant, mock_client: MagicMock, written: list[dict], unload_after_test: MockConfigEntry,
+) -> None:
+    await _setup_with_app_down(hass, mock_client, unload_after_test, written)
+    await _app_returns(mock_client, unload_after_test, written, [])
+    await hass.async_block_till_done()
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, f"{unload_after_test.entry_id}_text_states")
+    assert issue is not None and issue.translation_placeholders["entities"] == "climate.einzeln"
+    assert written == []
 
 
 async def test_migration_replaces_legacy_domains_with_entities(

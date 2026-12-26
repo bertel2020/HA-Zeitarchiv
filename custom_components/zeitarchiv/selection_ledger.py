@@ -48,11 +48,14 @@ FILTER_KEYS = (
     CONF_EXCLUDE_ENTITY_PATTERNS,
 )
 
-#: Name des vom Assistenten verwalteten Labels (erkannt wird es über die ID).
+#: Name des vom Assistenten verwalteten Labels (erkannt wird es über die ID). Trägt schon ein fremdes Label diesen
+#: Namen, bekommt die Verbindung ein eigenes mit ihrem Titel (selection_sync.HaSelectionPorts.ensure_label).
 LABEL_NAME = "Zeitarchiv"
 
 LOG_LIMIT = 200
-LOG_IDS_LIMIT = 50
+#: So viele Entitäten wie ein Auftrag höchstens hat (selection_apply.MAX_JOB_IDS): Die App baut das Rückgängig aus
+#: diesen IDs, eine kleinere Grenze ließe den Rest ausgewählt.
+LOG_IDS_LIMIT = 200
 PENDING_ACKS_LIMIT = 50
 
 SOURCES = frozenset({"assistant", "manual_ui", "undo", "manual_ha"})

@@ -21,9 +21,10 @@ Zwei unabhängige Richtungen:
 
 from __future__ import annotations
 
+import inspect
 import logging
 import time
-from collections.abc import Mapping
+from collections.abc import Callable, Iterable, Mapping
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -134,7 +135,29 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -> bool:
-    """Richtet Zeitarchiv aus einem Config-Entry ein."""
+    """Richtet Zeitarchiv aus einem Config-Entry ein.
+
+    Bricht das Laden mittendrin ab, ruft Home Assistant async_unload_entry nicht auf. Listener und Queue-Worker
+    liefen dann weiter, und nach dem nächsten Laden ginge jeder Wert doppelt hinaus. Deshalb räumt der Abbruch
+    selbst auf."""
+    cleanups: list[Callable[[], Any]] = []
+    try:
+        return await _async_setup_entry(hass, entry, cleanups)
+    except BaseException:
+        for cleanup in reversed(cleanups):
+            try:
+                result = cleanup()
+                if inspect.isawaitable(result):
+                    await result
+            except Exception:  # noqa: BLE001 — der eigentliche Fehler soll sichtbar bleiben
+                _LOGGER.warning("Zeitarchiv konnte nach abgebrochenem Laden nicht aufräumen", exc_info=True)
+        raise
+
+
+async def _async_setup_entry(
+    hass: HomeAssistant, entry: ZeitarchivConfigEntry, cleanups: list[Callable[[], Any]]
+) -> bool:
+    """Das eigentliche Laden. ``cleanups``: was ein Abbruch rückgängig machen muss."""
     integration = await async_get_integration(hass, DOMAIN)
     client = ZeitarchivClient(
         entry.data[CONF_HOST],
@@ -157,13 +180,20 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
     # nimmt Text-Zustände an. Beim Start aus /api/health, danach jede Minute
     # aus /api/notices nachgeführt (_sync_capabilities unten) — so greift
     # ein App-Update ohne Neustart von Home Assistant. Bis zur ersten
-    # Antwort gilt: keine Fähigkeit, also das bisherige Verhalten.
+    # Antwort gilt, was die App beim letzten Mal konnte (_recording_store).
     recording_store = _recording_store(hass, entry)
     last_recording: dict[str, Any] = await recording_store.async_load() or {}
-    app_capabilities: dict[str, bool] = {"state": False, "outages": False}
+    # Ohne den Schlüssel stammt der Store von einer älteren Integration; jede App mit "outages" kann auch "state".
+    app_capabilities: dict[str, bool] = {
+        "state": bool(last_recording.get("state", last_recording.get("outages"))), "outages": False,
+    }
+    # Ob die App in diesem Lauf schon gesagt hat, was sie kann. Vorher wäre der Hinweis "kann Text-Zustände noch
+    # nicht annehmen" geraten: Sie ist vielleicht nur nicht erreichbar.
+    capabilities_known = False
     caps: frozenset[str] = frozenset()
     try:
         caps = await hass.async_add_executor_job(client.test_connection)
+        capabilities_known = True
         app_capabilities["state"] = "state" in caps
         app_capabilities["outages"] = "outages" in caps
     except ZeitarchivAuthError as err:
@@ -190,6 +220,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
     # Nicht mehr erfasste Entitäten, deren Ausfall gemeldet ist: Die Meldung rückt ihren Wasserstand nicht vor, damit
     # der aktuelle Wert wieder hinausgeht, sobald sie erneut ausgewählt werden.
     dropped: set[str] = set()
+    # Zeitstempel des zuletzt nachgesendeten Zustands je Entität (siehe _resend_state).
+    resent_ts: dict[str, float] = {}
 
     def _save_watermark_later() -> None:
         nonlocal watermark_dirty
@@ -246,11 +278,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
         ),
         on_batch_sent=lambda batch: hass.add_job(_persist_watermark, batch),
     )
-    queue_writer.start()
     pending_store = _pending_store(hass, entry)
-    await _async_restore_pending(entry, pending_store, queue_writer)
-
     recording_saved = False
+    hass_started = False
 
     async def _save_recording_end() -> None:
         """Hält beim Beenden einmal fest, bis wann mitgehört wurde (zweiter Aufruf: Entladen nach dem Stopp)."""
@@ -258,7 +288,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
         if recording_saved or not hass_started:
             return
         recording_saved = True
-        await recording_store.async_save({"until": time.time(), "outages": app_capabilities["outages"]})
+        await recording_store.async_save({
+            "until": time.time(), "outages": app_capabilities["outages"], "state": app_capabilities["state"],
+        })
 
     async def _stop_writer(timeout: float = 15.0) -> bool:
         """Beendet den Worker und sichert, was noch nicht gesendet ist. Mehrfach aufrufbar.
@@ -276,6 +308,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
                 entry.title,
             )
         return stopped
+
+    queue_writer.start()
+    cleanups.append(_stop_writer)
+    await _async_restore_pending(entry, pending_store, queue_writer)
 
     async def _async_ha_stopping(_event: Event) -> None:
         # Beim Herunterfahren entlädt Home Assistant die Einträge nicht: async_unload_entry läuft nie, und der
@@ -296,7 +332,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
     # und danach einmal aktualisiert, statt je Entität.
     text_state_entities: set[str] = set()
     snapshot_done = False
-    hass_started = False
     # Zuletzt veröffentlichter Stand, nur auf dem Event-Loop geschrieben —
     # der Binärsensor liest ihn beim Anlegen, danach kommt jede Änderung per
     # Dispatcher-Signal.
@@ -378,7 +413,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
             # App sie nur noch nicht annehmen) — über ein Muster getroffene
             # Text-Sensoren sind gewollt außen vor, eine Karte dafür wäre bei
             # breiten Mustern schlicht voll.
-            if is_text and entity_id in filters.included_entities:
+            if is_text and capabilities_known and entity_id in filters.included_entities:
                 _track_text_state(entity_id, True)
             return False
         _track_text_state(entity_id, False)
@@ -430,6 +465,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
             elif gap is not None and state.last_updated.timestamp() > gap:
                 _enqueue_outage(entity_id, gap)
 
+    @callback
+    def _report_deselected(entity_ids: Iterable[str]) -> None:
+        """Über Label, Bereich oder Gerät abgewählte Entitäten fallen ab jetzt aus (wie in _report_recording_gap).
+
+        Das wirkt ohne Neuladen; ohne die Meldung gälte der letzte Wert bis zum nächsten Laden weiter."""
+        if not hass_started or not app_capabilities["outages"]:
+            return
+        now = time.time()
+        for entity_id in entity_ids:
+            _enqueue_outage(entity_id, now)
+            dropped.add(entity_id)
+            resent_ts.pop(entity_id, None)
+            if watermark.pop(entity_id, None) is not None:
+                _save_watermark_later()
+
     def _confirm_current_value(state: State) -> None:
         """Meldet den Wert einer neu ausgewählten Entität zusätzlich für jetzt.
 
@@ -456,17 +506,31 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
             return
 
         # Home Assistant feuert state_changed auch bei reinen Attribut-
-        # Änderungen. Solange der eigentliche Zustand identisch ist, wäre ein
-        # weiterer Archivpunkt nur ein künstliches Duplikat mit neuer
-        # last_updated-Zeit und würde Rohdaten/Queue unnötig aufblasen.
+        # Änderungen und bei force_update. Solange der eigentliche Zustand
+        # identisch ist, wäre ein weiterer Archivpunkt nur ein künstliches
+        # Duplikat. Ein state_reported kommt dafür aber nie: Der Wert zählt
+        # deshalb wie eines als erneut gemeldet (gedrosselt).
         old_state: State | None = event.data.get("old_state")
         if not is_state_value_change(
             old_state.state if old_state is not None else None, new_state.state
         ):
+            _enqueue_reported(new_state, new_state.last_updated.timestamp())
             return
         _enqueue_state(new_state)
 
     reported_sent: dict[str, float] = {}
+
+    def _enqueue_reported(state: State, reported_ts: float) -> None:
+        """Unveraenderter Zahlenwert: hoechstens alle REPORTED_MIN_INTERVAL Sekunden je Entitaet weiterreichen."""
+        entity_id = state.entity_id
+        if reported_ts - reported_sent.get(entity_id, 0.0) < REPORTED_MIN_INTERVAL:
+            return
+        try:
+            float(state.state)
+        except (TypeError, ValueError):
+            return
+        if _enqueue_state(state, timestamp=reported_ts, reported=True):
+            reported_sent[entity_id] = reported_ts
 
     @callback
     def _handle_state_reported(event: Event) -> None:
@@ -489,15 +553,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
             if isinstance(last_reported, int | float)
             else time.time()
         )
-        entity_id = new_state.entity_id
-        if reported_ts - reported_sent.get(entity_id, 0.0) < REPORTED_MIN_INTERVAL:
-            return
-        try:
-            float(new_state.state)
-        except (TypeError, ValueError):
-            return
-        if _enqueue_state(new_state, timestamp=reported_ts, reported=True):
-            reported_sent[entity_id] = reported_ts
+        _enqueue_reported(new_state, reported_ts)
 
     @callback
     def _reported_filter(event_data: Mapping[str, Any]) -> bool:
@@ -505,7 +561,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
 
         Ohne ihn bricht hass.bus.async_listen mit "Event filter is required for event state_reported" ab und die
         Einrichtung scheitert. Der Filter laeuft fuer jede Meldung im Event-Loop, deshalb nur billige Pruefungen;
-        Drosselung und Zahlenpruefung bleiben in _handle_state_reported.
+        Drosselung und Zahlenpruefung bleiben in _enqueue_reported.
         """
         return hass_started and event_data.get("new_state") is not None
 
@@ -524,6 +580,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
     def remove_listener() -> None:
         remove_changed_listener()
         remove_reported_listener()
+
+    cleanups.append(remove_listener)
 
     def _already_sent(state: State) -> bool:
         return is_state_already_sent(
@@ -570,8 +628,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
     # 1.33): derselbe Weg wie state_changed, aber mit Wasserstand-Schutz wie
     # der Initial-Snapshot und ohne denselben Zustand zweimal einzureihen
     # (Assistent und Label-Ereignis treffen oft dieselbe Entität).
-    resent_ts: dict[str, float] = {}
-
     def _resend_state(state: State) -> bool:
         if not hass_started:
             return False
@@ -604,6 +660,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
 
     @callback
     def _sync_capabilities() -> None:
+        nonlocal capabilities_known
         data = notices_coordinator.data
         if not data or data.get("unauthenticated"):
             return
@@ -611,15 +668,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
         available = capabilities_from(data)
         app_capabilities["state"] = "state" in available
         app_capabilities["outages"] = "outages" in available
+        first_answer, capabilities_known = not capabilities_known, True
         if app_capabilities["outages"] and not had_outages and hass_started:
             _enqueue_current_outages()
+        if first_answer and not app_capabilities["state"]:
+            # Bis eben war offen, ob die App nur nicht erreichbar ist: den zurückgehaltenen Hinweis nachholen.
+            for entity_id in sorted(filters.included_entities):
+                current = hass.states.get(entity_id)
+                if current is not None and is_text_state(current.domain, current.state):
+                    _enqueue_state(current)
         if app_capabilities["state"] and not had_state:
             # Die App kann Text-Zustände jetzt annehmen (App-Update): den
             # aktuellen Zustand der bisher abgewiesenen Entitäten gleich
-            # nachreichen, statt auf ihre nächste Änderung zu warten.
-            for entity_id in sorted(text_state_entities):
-                current = hass.states.get(entity_id)
-                if current is not None:
+            # nachreichen, statt auf ihre nächste Änderung zu warten. Auch
+            # die über Muster, Label, Bereich oder Gerät gewählten
+            # (_text_allowed); für sie gab es keinen Hinweis.
+            for current in hass.states.async_all():
+                if is_text_state(current.domain, current.state) and _text_allowed(current.entity_id):
                     _enqueue_state(current)
 
     entry.async_on_unload(notices_coordinator.async_add_listener(_sync_capabilities))
@@ -640,7 +705,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) -
         selection.on_changed = lambda: entry.async_create_background_task(
             hass, catalog_sender.async_send_now(), "zeitarchiv_catalog_now"
         )
-    _setup_registry_watch(hass, entry, filters, _resend_state, catalog_sender, selection)
+    _setup_registry_watch(hass, entry, filters, _resend_state, _report_deselected, catalog_sender, selection)
 
     def _send_catalog() -> None:
         entry.async_create_background_task(
@@ -678,14 +743,14 @@ async def _async_setup_selection(
     return selection
 
 
-def _setup_registry_watch(hass, entry, filters, resend_state, catalog_sender, selection) -> None:
+def _setup_registry_watch(hass, entry, filters, resend_state, report_deselected, catalog_sender, selection) -> None:
     """Label-/Bereichs-/Geräte-Ereignisse (ROADMAP 1.33, Phase 2): neu erfasste
-    Entitäten nachsenden, Katalog gedrosselt neu bauen. Die Listener meldet der
+    Entitäten nachsenden, abgewählte als Ausfall melden, Katalog gedrosselt neu bauen. Die Listener meldet der
     Unload ab. Ein Fehler hier lässt nur diesen Zusatz weg."""
     try:
         from .registry_watch import RegistryWatcher  # noqa: PLC0415
 
-        watcher = RegistryWatcher(hass, entry, filters, resend_state, catalog_sender, selection)
+        watcher = RegistryWatcher(hass, entry, filters, resend_state, report_deselected, catalog_sender, selection)
         watcher.async_start()
     except Exception:  # noqa: BLE001
         _LOGGER.warning("Registry-Ereignisse für Zeitarchiv nicht verfügbar", exc_info=True)

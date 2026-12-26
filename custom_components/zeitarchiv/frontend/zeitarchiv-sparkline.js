@@ -202,6 +202,8 @@ const TEXTS = {
 
 const RANGES = ['24h', '7d', '30d'];
 const REFRESH_SECONDS = 120;
+// Fehler, die sich nicht von allein erledigen: hier führt der letzte Stand in die Irre.
+const LASTING_ERRORS = ['unauthorized', 'app_outdated', 'not_loaded', 'invalid', 'invalid_format'];
 const NUMERIC_DOMAINS = /^(sensor|input_number|number|counter)\./;
 
 // Alles, was aus der App stammt (Einheit), wird maskiert, bevor es in das HTML kommt.
@@ -209,7 +211,7 @@ const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({'&': '&amp;', 
 
 const language = (hass) => hass?.locale?.language || hass?.language || document.documentElement.lang || 'en';
 // Zahlenformat aus dem Profil von Home Assistant (hass.locale.number_format); ohne eigene Wahl gilt die Sprache.
-const NUMBER_LOCALES = {decimal_comma: 'de-DE', comma_decimal: 'en-US', space_comma: 'ru-RU'};
+const NUMBER_LOCALES = {decimal_comma: 'de-DE', comma_decimal: 'en-US', space_comma: 'ru-RU', quote_decimal: 'de-CH'};
 const numberLocale = (hass) => {
   const choice = hass?.locale?.number_format;
   if (choice === 'system') return (typeof navigator !== 'undefined' && navigator.language) || language(hass);
@@ -388,9 +390,11 @@ class ZeitarchivSparkline extends HTMLElement {
     if (this._loading) { this._reload = true; return; }
     this._loading = true;
     const generation = this._generation;
+    let answered = false;
     try {
       const result = await this._hass.callWS({type: 'zeitarchiv/card/spark', entity_id: entityId, range: this._config.range});
       if (generation === this._generation) {
+        answered = true;
         this._data = result;
         this._lastGood = Date.now();
         this._failures = 0;
@@ -401,7 +405,9 @@ class ZeitarchivSparkline extends HTMLElement {
         this._failures += 1;
         const code = err && err.code;
         if (code === 'not_found') this._note('notArchived');
-        else if (this._data && ['unreachable', 'busy', 'auth_failed'].includes(code)) this._render(true);
+        // Wie die große Karte: Ein Ausfall nach einem guten Stand lässt das Bild stehen, auch ohne Fehlercode
+        // (Verbindungsabbruch, Neustart von Home Assistant). Scheitert das Zeichnen selbst, hilft das nicht.
+        else if (this._data && !answered && !LASTING_ERRORS.includes(code)) this._render(true);
         else this._note(code === 'unauthorized' || code === 'app_outdated' ? code : (code === 'unreachable' ? 'unreachable' : 'unknown'), true);
       }
     } finally {

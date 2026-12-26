@@ -24,6 +24,7 @@ class FakePorts:
         self.labels_created: list[str] = []
         self.label_exists: set[str] = set()
         self.fail_on: set[str] = set()
+        self.shared: set[str] = set()
         self.label_writes: list[tuple[str, set[str]]] = []
 
     def known(self, entity_id: str) -> bool:
@@ -50,6 +51,9 @@ class FakePorts:
         self.labels_created.append("lbl_new")
         self.label_exists.add("lbl_new")
         return "lbl_new"
+
+    def label_shared(self, label_id: str) -> bool:
+        return label_id in self.shared
 
     def is_selected(self, entity_id: str, options: Mapping[str, Any]) -> bool:
         return should_archive(
@@ -215,6 +219,42 @@ def test_managed_label_set_by_hand_is_removable() -> None:
     outcome = apply_jobs([job(action="remove", entity_ids=["sensor.x"])], {"labels": ["lbl_za"]}, ledger, ports, NOW)
     assert outcome.acks[0]["results"]["sensor.x"] == {"result": "ok", "mode": "label"}
     assert ports.registry["sensor.x"] == set()
+
+
+def test_a_label_shared_with_another_connection_stays_on_entities_of_the_other_one() -> None:
+    """Verbindungen, die sich bis 1.14.0 ein Label teilten: nur die eigenen Entitäten verlieren es."""
+    ports = FakePorts({"sensor.fremd": {"lbl_za"}, "sensor.eigen": {"lbl_za"}}, {})
+    ports.shared.add("lbl_za")
+    ledger = {**empty_ledger(), "label_id": "lbl_za", "entries": {
+        "sensor.eigen": {"origin": "assistant", "mode": "label", "topic": None, "added_ts": 1.0, "change_id": "a"}}}
+    outcome = apply_jobs(
+        [job(action="remove", entity_ids=["sensor.fremd", "sensor.eigen"])], {"labels": ["lbl_za"]}, ledger, ports, NOW)
+    results = outcome.acks[0]["results"]
+    assert results["sensor.fremd"]["result"] == "unsupported" and results["sensor.eigen"]["result"] == "ok"
+    assert ports.registry == {"sensor.fremd": {"lbl_za"}, "sensor.eigen": set()}
+
+
+def test_the_ledger_entry_is_gone_before_the_label_and_comes_back_on_an_error() -> None:
+    """Das Registry-Ereignis kommt synchron; steht der Eintrag noch da, gilt die eigene Änderung als von Hand."""
+    entry = {"origin": "assistant", "mode": "label", "topic": None, "added_ts": 1.0, "change_id": "a"}
+    ledger = {**empty_ledger(), "label_id": "lbl_za", "entries": {"sensor.a": dict(entry), "sensor.b": dict(entry)}}
+    ports = FakePorts({"sensor.a": {"lbl_za"}, "sensor.b": {"lbl_za"}}, {})
+    ports.fail_on.add("sensor.b")
+    seen = []
+    write = ports.set_entity_labels
+    ports.set_entity_labels = lambda eid, labels: (seen.append(eid in ledger["entries"]), write(eid, labels))
+    outcome = apply_jobs([job(action="remove", entity_ids=["sensor.a", "sensor.b"])], {"labels": ["lbl_za"]}, ledger, ports, NOW)
+    assert seen == [False, False]
+    assert outcome.acks[0]["results"]["sensor.b"]["result"] == "error"
+    assert ledger["entries"] == {"sensor.b": entry}
+
+
+def test_the_log_keeps_every_entity_a_job_can_have() -> None:
+    """Die App baut das Rückgängig aus dem Verlauf; mit 50 IDs blieb der Rest ausgewählt."""
+    from custom_components.zeitarchiv.selection_apply import MAX_JOB_IDS
+    from custom_components.zeitarchiv.selection_ledger import LOG_IDS_LIMIT
+
+    assert LOG_IDS_LIMIT == MAX_JOB_IDS
 
 
 def test_undo_links_log_entries() -> None:

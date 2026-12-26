@@ -94,11 +94,11 @@ def test_job_status() -> None:
 
 
 def test_log_entry_caps_ids_and_results() -> None:
-    ids = [f"sensor.s{i}" for i in range(120)]
+    ids = [f"sensor.s{i}" for i in range(LOG_IDS_LIMIT + 20)]
     results = {eid: {"result": "ok", "mode": "label"} for eid in ids}
     job = {"id": "job1", "source": "assistant", "action": "add", "mode": "label", "topic": "energie", "entity_ids": ids, "undo_of": None}
     entry = make_log_entry(job, results, "applied", 9.0)
-    assert entry["id"] == "job1" and entry["count"] == 120
+    assert entry["id"] == "job1" and entry["count"] == LOG_IDS_LIMIT + 20
     assert len(entry["entity_ids"]) == LOG_IDS_LIMIT and len(entry["results"]) == LOG_IDS_LIMIT
     assert entry["undone_by"] is None and entry["ha_detail"] is None
     remove = make_log_entry({**job, "action": "remove", "mode": "auto"}, {"sensor.s0": {"result": "ok", "mode": "ids"}}, "applied", 1.0)

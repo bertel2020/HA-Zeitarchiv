@@ -213,17 +213,23 @@ class ZeitarchivQueueWriter:
         return self._last_error
 
     def _run(self) -> None:
-        deadline = time.monotonic() + self._batch_timeout
+        # Die Frist läuft ab dem ersten Event eines Batches. Ohne offenen Batch wartet der Worker unbegrenzt: Das
+        # nächste Event weckt ihn, beim Beenden _STOP (oder, bei voller Queue, eines der Events darin).
+        deadline = 0.0
         while not self._abort_event.is_set():
-            timeout = max(0.0, deadline - time.monotonic())
             try:
-                item = self._queue.get(timeout=timeout if timeout > 0 else 0.01)
+                if self._batch:
+                    item = self._queue.get(timeout=max(0.01, deadline - time.monotonic()))
+                else:
+                    item = self._queue.get()
             except queue.Empty:
                 item = None
 
             if item is _STOP:
                 item = None
             elif item is not None:
+                if not self._batch:
+                    deadline = time.monotonic() + self._batch_timeout
                 self._batch.append(item)
 
             batch_full = len(self._batch) >= self._batch_size
@@ -234,7 +240,6 @@ class ZeitarchivQueueWriter:
                     break
                 # Neue Liste statt clear(): on_batch_sent() hat die alte weitergereicht und liest sie später.
                 self._batch = []
-                deadline = time.monotonic() + self._batch_timeout
 
             if shutting_down and not self._batch and self._queue.empty():
                 break

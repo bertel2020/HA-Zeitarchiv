@@ -92,3 +92,15 @@ def test_import_rejects_invalid_pattern() -> None:
 def test_import_rejects_invalid_or_unsupported_documents(yaml_config: str) -> None:
     with pytest.raises(OptionsImportError):
         import_options(yaml_config)
+
+
+@pytest.mark.parametrize(("version", "filters", "error"), [
+    ("[1]", "{}", "unsupported_format"),
+    ("true", "{}", "unsupported_format"),
+    ("1", "{domains: 5}", "invalid_structure"),
+    ("2", "{domains: [[a]]}", "invalid_structure"),
+    ("1", "{domains: sensor}", "invalid_structure"),
+])
+def test_unexpected_types_are_reported_instead_of_raising_a_type_error(version: str, filters: str, error: str) -> None:
+    with pytest.raises(OptionsImportError, match=error):
+        import_options(f"format: zeitarchiv-options\nversion: {version}\nfilters: {filters}\n")
