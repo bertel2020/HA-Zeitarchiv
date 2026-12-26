@@ -33,8 +33,29 @@ Die Zeitarchiv-Integration beobachtet ausgewählte Zustandsänderungen und
 erzeugt keine Kopien der archivierten Entitäten in Home Assistant: Die
 eigentlichen Zeitreihen, Charts und Tabellen bleiben Aufgabe der App.
 
-**Videos:** [Zeitarchiv ausprobiert](https://www.youtube.com/watch?v=_zp80wayg1Q) (T-Flow Smart Home) ·
-[Langzeitdaten ohne InfluxDB und Grafana](https://www.youtube.com/watch?v=BHqTi_HnoaA) (Alles Automatisch)
+## Zeitarchiv im Video
+
+Zwei unabhängige Kanäle zeigen Zeitarchiv von der Installation bis zu den
+Auswertungen:
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="300">
+      <a href="https://www.youtube.com/watch?v=_zp80wayg1Q"><img src="https://i.ytimg.com/vi/_zp80wayg1Q/maxresdefault.jpg" alt="Video von T-Flow Smart Home: Zeitarchiv ausprobiert" width="270"></a>
+      <br><strong>Zeitarchiv ausprobiert</strong>
+      <br><sub>T-Flow Smart Home · 25 min · September 2026</sub>
+      <br><br><a href="https://www.youtube.com/watch?v=_zp80wayg1Q"><img src="https://img.shields.io/badge/Video_ansehen-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="Video auf YouTube ansehen" height="22"></a>
+    </td>
+    <td align="center" valign="top" width="300">
+      <a href="https://www.youtube.com/watch?v=BHqTi_HnoaA"><img src="https://i.ytimg.com/vi/BHqTi_HnoaA/maxresdefault.jpg" alt="Video von Alles Automatisch: Langzeitdaten ohne InfluxDB und Grafana" width="270"></a>
+      <br><strong>Langzeitdaten ohne Grafana</strong>
+      <br><sub>Alles Automatisch · 17 min · Dezember 2026</sub>
+      <br><br><a href="https://www.youtube.com/watch?v=BHqTi_HnoaA"><img src="https://img.shields.io/badge/Video_ansehen-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="Video auf YouTube ansehen" height="22"></a>
+    </td>
+  </tr>
+</table>
+
+<sub>Die Videos zeigen den Stand ihres Erscheinens; einzelne Ansichten können heute anders aussehen.</sub>
 
 ## Was die Integration übernimmt
 

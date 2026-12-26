@@ -33,8 +33,29 @@ in batches to the [Zeitarchiv app](https://github.com/bertel2020/HA-Apps/tree/ma
 does not create copies of the archived entities in Home Assistant: the actual
 time series, charts and tables remain the app's job.
 
-**Videos (in German):** [Trying out Zeitarchiv](https://www.youtube.com/watch?v=_zp80wayg1Q) (T-Flow Smart Home) ·
-[Long-term data without InfluxDB and Grafana](https://www.youtube.com/watch?v=BHqTi_HnoaA) (Alles Automatisch)
+## Zeitarchiv on video
+
+Two independent channels walk through Zeitarchiv, from installation to analysis
+(videos in German):
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="300">
+      <a href="https://www.youtube.com/watch?v=_zp80wayg1Q"><img src="https://i.ytimg.com/vi/_zp80wayg1Q/maxresdefault.jpg" alt="Video by T-Flow Smart Home: trying out Zeitarchiv" width="270"></a>
+      <br><strong>Trying out Zeitarchiv</strong>
+      <br><sub>T-Flow Smart Home · 25 min · September 2026</sub>
+      <br><br><a href="https://www.youtube.com/watch?v=_zp80wayg1Q"><img src="https://img.shields.io/badge/Watch_video-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="Watch the video on YouTube" height="22"></a>
+    </td>
+    <td align="center" valign="top" width="300">
+      <a href="https://www.youtube.com/watch?v=BHqTi_HnoaA"><img src="https://i.ytimg.com/vi/BHqTi_HnoaA/maxresdefault.jpg" alt="Video by Alles Automatisch: long-term data without InfluxDB and Grafana" width="270"></a>
+      <br><strong>Long-term data without Grafana</strong>
+      <br><sub>Alles Automatisch · 17 min · December 2026</sub>
+      <br><br><a href="https://www.youtube.com/watch?v=BHqTi_HnoaA"><img src="https://img.shields.io/badge/Watch_video-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="Watch the video on YouTube" height="22"></a>
+    </td>
+  </tr>
+</table>
+
+<sub>The videos show the version current at their release; some views may look different today.</sub>
 
 ## What the integration does
 
