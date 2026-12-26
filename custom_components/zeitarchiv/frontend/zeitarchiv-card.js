@@ -1962,7 +1962,7 @@ class ZeitarchivCard extends HTMLElement {
   // Nur diese Serie zeigen, noch einmal: wieder alle (legend-solo.js). Begleitserien folgen ihrer Hauptserie.
   _soloSeries(name) {
     if (!this._chart || !this._legendSolo) return;
-    const listed = [...this._els.legend.querySelectorAll('[data-series]')].map((item) => item.dataset.series);
+    const listed = [...new Set([...this._els.legend.querySelectorAll('[data-series]')].map((item) => item.dataset.series))];
     const next = this._legendSolo.nextHidden([...this._hidden], listed, name);
     // Dasselbe Set behalten: das gezeichnete Chart liest es beim nächsten Zeichnen.
     this._hidden.clear();
@@ -2036,16 +2036,19 @@ class ZeitarchivCard extends HTMLElement {
     if (box.hidden) return;
     names.forEach((name) => {
       const index = series.findIndex((entry) => entry.name === name);
+      // Begleitserien (Vorjahr/Vorperiode, gleitender Ø) nennt die Liste mit Namen, sie schalten aber mit ihrer Hauptserie:
+      // Das Zeichnen wertet nur deren Zustand aus, ein eigener ginge bei der nächsten Aktualisierung verloren.
+      const key = series[index]?.legendOwner || name;
       const item = document.createElement('button');
       item.type = 'button';
-      item.className = `legend-item${this._hidden.has(name) ? ' inactive' : ''}`;
-      item.setAttribute('aria-pressed', String(!this._hidden.has(name)));
+      item.className = `legend-item${this._hidden.has(key) ? ' inactive' : ''}`;
+      item.setAttribute('aria-pressed', String(!this._hidden.has(key)));
       const dot = document.createElement('span');
       dot.className = 'legend-dot';
       dot.style.background = (index >= 0 && this._chart.getVisual({seriesIndex: index}, 'color')) || 'var(--primary-color)';
       item.append(dot, document.createTextNode(name));
       // Klick, Doppelklick und langes Drücken: _wireLegend() und _bindLegendSolo().
-      item.dataset.series = name;
+      item.dataset.series = key;
       if (this._legendSolo) item.title = this._legendSolo.HINT;
       box.appendChild(item);
     });
