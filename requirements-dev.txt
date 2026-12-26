@@ -5,3 +5,7 @@
 # damit auch pytest, pyyaml und requests in den dort gepinnten Versionen.
 # Setzt Python 3.14 voraus.
 pytest-homeassistant-custom-component==0.13.373
+# Das Testpaket ersetzt habluetooth.util.recover_adapter; ab habluetooth 10
+# gibt es die Funktion nicht mehr, dann scheitert jeder Test schon beim
+# Vorbereiten. Entfällt, sobald eine neuere Fassung des Testpakets passt.
+habluetooth<10
