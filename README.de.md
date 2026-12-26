@@ -33,6 +33,9 @@ Die Zeitarchiv-Integration beobachtet ausgewählte Zustandsänderungen und
 erzeugt keine Kopien der archivierten Entitäten in Home Assistant: Die
 eigentlichen Zeitreihen, Charts und Tabellen bleiben Aufgabe der App.
 
+**Videos:** [Zeitarchiv ausprobiert](https://www.youtube.com/watch?v=_zp80wayg1Q) (T-Flow Smart Home) ·
+[Langzeitdaten ohne InfluxDB und Grafana](https://www.youtube.com/watch?v=BHqTi_HnoaA) (Alles Automatisch)
+
 ## Was die Integration übernimmt
 
 | Aufgabe | Verhalten |

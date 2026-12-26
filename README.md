@@ -33,6 +33,9 @@ in batches to the [Zeitarchiv app](https://github.com/bertel2020/HA-Apps/tree/ma
 does not create copies of the archived entities in Home Assistant: the actual
 time series, charts and tables remain the app's job.
 
+**Videos (in German):** [Trying out Zeitarchiv](https://www.youtube.com/watch?v=_zp80wayg1Q) (T-Flow Smart Home) ·
+[Long-term data without InfluxDB and Grafana](https://www.youtube.com/watch?v=BHqTi_HnoaA) (Alles Automatisch)
+
 ## What the integration does
 
 | Task | Behavior |
