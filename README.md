@@ -4,6 +4,8 @@
 
 <h1 align="center">Zeitarchiv Integration</h1>
 
+<p align="center"><a href="https://bertel2020.github.io/en/projects/zeitarchiv.html">Project page</a> · <a href="https://bertel2020.github.io/en/">All Home Assistant projects</a></p>
+
 <p align="center">
   The reliable write path from Home Assistant into Zeitarchiv.
 </p>
