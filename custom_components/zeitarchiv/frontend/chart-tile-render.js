@@ -100,6 +100,12 @@
     year: {medium: 30 * 24 * 60 * 60, coarse: 90 * 24 * 60 * 60},
     decade: {medium: 365 * 24 * 60 * 60, coarse: 2 * 365 * 24 * 60 * 60},
   };
+  // Ab einem Monat zählt der Kalender statt fester Sekunden: 30-Tage-Abschnitte legten Februar und März in einen Balken.
+  // RESOLUTION_SECONDS gibt dort nur noch die ungefähre Breite an. Gleiche Tabelle in chart_editor.js.
+  const CALENDAR_MONTHS = {
+    year: {medium: 1, coarse: 3},
+    decade: {medium: 12, coarse: 24},
+  };
 
   // ECharts stapelt auf einer Zeit-Achse nach INDEX in den Daten, nicht nach
   // Zeitstempel (nachgemessen mit ECharts 5.6: Serie B mit Beginn im April
@@ -163,20 +169,38 @@
   function resamplePoints(points, range, preset, aggregationType, windowStart) {
     const seconds = RESOLUTION_SECONDS[range] && RESOLUTION_SECONDS[range][preset];
     if (!seconds || !points.length || windowStart == null) return points;
-    const anchor = bucketAnchor(windowStart, seconds, preset);
+    const months = CALENDAR_MONTHS[range] && CALENDAR_MONTHS[range][preset];
+    const anchor = months ? 0 : bucketAnchor(windowStart, seconds, preset);
+    const originYear = months ? window.ServerTime.parts(windowStart).year : 0;
+    let span = [0, 0];  // letzter Kalenderabschnitt: die Punkte sind sortiert, das spart je Punkt eine Datumsrechnung
+    const bucketStart = ts => {
+      if (!months) return anchor + Math.floor((ts - anchor) / seconds) * seconds;
+      if (ts < span[0] || ts >= span[1]) span = window.ServerTime.calendarSpan(ts, months, originYear);
+      return span[0];
+    };
     const groups = new Map();
     points.forEach(point => {
-      const bucket = Math.floor((point.ts - anchor) / seconds);
+      const bucket = bucketStart(point.ts);
       const values = groups.get(bucket) || [];
       if (Number.isFinite(point.value)) values.push(point.value);
       groups.set(bucket, values);
     });
     return Array.from(groups.entries()).sort((a, b) => a[0] - b[0]).map(([bucket, values]) => ({
-      ts: anchor + bucket * seconds,
+      ts: bucket,
       value: aggregationType === 'standard'
         ? values.reduce((sum, value) => sum + value, 0) / values.length
         : values.reduce((sum, value) => sum + value, 0),
     })).filter(point => Number.isFinite(point.value));
+  }
+
+  // Zeitstempel (s) einer Vergleichsserie -> Stelle auf der Achse des angezeigten Zeitraums (ms). Sonst um die Differenz
+  // der Fenster; bei Kalenderabschnitten um ganze Monate, damit z. B. März 2024 genau auf März 2025 liegt (Schalttag).
+  // Gleiche Funktion in chart_editor.js.
+  function compareShifter(range, preset, windowStart, compareStart) {
+    const shift = windowStart != null && compareStart != null ? windowStart - compareStart : 0;
+    if (!shift || !(CALENDAR_MONTHS[range] && CALENDAR_MONTHS[range][preset])) return ts => (ts + shift) * 1000;
+    const months = Math.round(shift / (365.25 / 12 * 86400));
+    return ts => window.ServerTime.addMonths(ts, months) * 1000;
   }
 
   // Jede Datumsformatierung in dieser Datei läuft über Intl mit dieser einen Konstante;
@@ -1450,8 +1474,7 @@
     if (compare && !singleBucket) {
       // Gestapelte Balken: je Stapel ein eigener, blasser Vergleichsstapel ('<Schlüssel>-cmp') mit
       // denselben Segmenten; bei Anteilen (%) auf die eigene Summe normiert (Parität zu chart_editor.js).
-      const compareShiftMs = s => ((s.compare_window_start != null && data.window_start != null)
-        ? (data.window_start - s.compare_window_start) * 1000 : 0);
+      const compareToAxis = s => compareShifter(range, resolutionPreset, data.window_start, s.compare_window_start);
       const compareResampled = s => resamplePoints(
         s.compare_points, range, resolutionPreset, s.aggregation_type, s.compare_window_start
       );
@@ -1466,18 +1489,18 @@
         if (!normalizeActive || !barOnlyAxis.has(axisKey(s))) return;
         if (!compareTotals.has(key)) compareTotals.set(key, new Map());
         const totals = compareTotals.get(key);
-        const shift = compareShiftMs(s);
-        compareResampled(s).forEach(p => { const x = p.ts * 1000 + shift; totals.set(x, (totals.get(x) || 0) + p.value); });
+        const toAxis = compareToAxis(s);
+        compareResampled(s).forEach(p => { const x = toAxis(p.ts); totals.set(x, (totals.get(x) || 0) + p.value); });
       });
       series.forEach((s, i) => {
         if (!s.compare_points || !s.compare_points.length) return;
         const color = colorFor(s.entity_id);
         const displayName = entityNames[s.entity_id] || s.friendly_name;
-        const shiftMs = compareShiftMs(s);
+        const toAxis = compareToAxis(s);
         const cmpStackKey = compareStackKey(s, i);
         const cmpNormalized = !!cmpStackKey && normalizeActive && barOnlyAxis.has(axisKey(s));
         const compareData = compareResampled(s).map(p => {
-          const x = p.ts * 1000 + shiftMs;
+          const x = toAxis(p.ts);
           if (!cmpNormalized) return [x, p.value, s.unit, effectiveDecimals(s), isDurationSeries(s)];
           const total = compareTotals.get(cmpStackKey).get(x) || 0;
           return [x, total ? (p.value / total) * 100 : 0, '%', 0, false, p.value, s.unit, effectiveDecimals(s)];

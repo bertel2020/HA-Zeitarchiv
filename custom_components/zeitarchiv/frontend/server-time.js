@@ -63,5 +63,19 @@ window.ServerTime = (() => {
     return ts;
   }
 
-  return {zone: zoneName, withZone, parts, toEpoch};
+  // Kalenderabschnitt aus `months` Monaten, in dem der Zeitstempel liegt: [Beginn, Ende).
+  // 1, 3 und 12 zählen ab Januar; zwei Jahre brauchen das Jahr, ab dem gepaart wird.
+  function calendarSpan(epochSeconds, months, originYear = 0) {
+    const p = parts(epochSeconds);
+    const index = Math.floor(((p.year - originYear) * 12 + p.month - 1) / months) * months;
+    return [toEpoch(originYear, index + 1, 1), toEpoch(originYear, index + months + 1, 1)];
+  }
+
+  // Derselbe Kalendertag `months` Monate später (auch negativ), 0 Uhr.
+  function addMonths(epochSeconds, months) {
+    const p = parts(epochSeconds);
+    return toEpoch(p.year, p.month + months, p.day);
+  }
+
+  return {zone: zoneName, withZone, parts, toEpoch, calendarSpan, addMonths};
 })();

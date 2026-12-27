@@ -34,6 +34,7 @@
 - **Lovelace card**
   - Elements follow the date selection of Home Assistant from version 2026.4 on as well
   - The tooltip in charts is no longer cut off at the left edge on phones
+  - Charts with the resolution “1 month”, “3 months”, “1 year” or “2 years” follow the calendar, so February and March no longer end up in one bar
   - More than 10 entities and wrong settings in the YAML are explained
   - The keyboard focus stays in the legend when the card refreshes
   - The sparkline keeps showing the last state on temporary errors
