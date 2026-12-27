@@ -40,7 +40,7 @@
   // Zellen-Bausteine, die die normale und die getauschte Tabelle teilen (ROADMAP 1.86): Abschnitte, Farbskala,
   // „bei leer ausblenden“ und das HTML einer Wert- bzw. Σ-Zelle. ci/ri sind Indizes der sichtbaren Spalten/Zeilen,
   // die Abschnitts-Suche läuft wie im Editor über ALLE Zeilen (allRows/allValues).
-  function cellKit({visibleCols, allRows, visibleRowIndexes, visibleRows, style, values, allValues, windowStarts, elapsedSeconds, rowSums}) {
+  function cellKit({visibleCols, allRows, visibleRowIndexes, visibleRows, style, values, allValues, windowStarts, elapsedSeconds, rowSums, editor}) {
     // Abschnitts-Mitglieder (Entität-/Gruppen-Zeilen zwischen zwei Trennlinien
     // derselben Spalte) — Traversal-Gegenstück zu sectionMemberCells() in
     // table_editor.html, hier index- statt uid-basiert (dieselbe Datenform
@@ -133,7 +133,12 @@
       const heatmapCss = (col.heatmap && (row.row_type === 'entity' || row.row_type === 'group'))
         ? TableCompute.heatmapStyle(values[ci] && values[ci][ri], columnHeatmapRange(ci, ri)) : '';
       const cellStyleAttr = (widthCss || heatmapCss) ? ` style="${widthCss}${heatmapCss}"` : '';
-      return `<td class="${cellClasses.join(' ')}"${cellStyleAttr}><span class="tbl-cell"><span class="tbl-cell-number"><span class="tbl-number-whole">${escapeHtml(numberParts.whole)}</span><span class="tbl-number-separator">${escapeHtml(numberParts.separator)}</span><span class="tbl-number-fraction">${escapeHtml(numberParts.fraction)}</span></span>${unit ? `<span class="tbl-cell-unit">${escapeHtml(unit)}</span>` : ''}</span>${deviation ? `<span class="tbl-cell-deviation" data-tooltip-fixed="${escapeHtml(deviationTitle)}">${escapeHtml(deviation)}</span>` : ''}</td>`;
+      // Nur auf der Tabellen-Seite (args.editor.valueLink): die Zahl führt zur Entität. Kachel und Karte bleiben ohne Link.
+      const link = editor && editor.valueLink ? editor.valueLink(row, col) : null;
+      const [open, close] = link
+        ? [`<a class="tbl-cell value-jump" href="${escapeHtml(link.href)}" data-jump="${escapeHtml(link.key)}">`, '</a>']
+        : ['<span class="tbl-cell">', '</span>'];
+      return `<td class="${cellClasses.join(' ')}"${cellStyleAttr}>${open}<span class="tbl-cell-number"><span class="tbl-number-whole">${escapeHtml(numberParts.whole)}</span><span class="tbl-number-separator">${escapeHtml(numberParts.separator)}</span><span class="tbl-number-fraction">${escapeHtml(numberParts.fraction)}</span></span>${unit ? `<span class="tbl-cell-unit">${escapeHtml(unit)}</span>` : ''}${close}${deviation ? `<span class="tbl-cell-deviation" data-tooltip-fixed="${escapeHtml(deviationTitle)}">${escapeHtml(deviation)}</span>` : ''}</td>`;
     }
     // Σ-Zelle einer Zeile (Summe über die Zeiträume, TableCompute.computeRowSums()).
     function sumTd(row, ri, extraClasses = []) {
@@ -314,7 +319,8 @@
   // * fette/hervorgehobene Zeile → fette/hervorgehobene Spalte (Zellklassen statt tr-Klasse).
   // Gespeicherte Spaltenbreiten gelten hier nicht (sie gehören zu den Zeiträumen) und bleiben unangetastet.
   // args.editor (nur Tabelleneditor): {letters: Buchstabe je Zeile aus allRows, numbers: Nummer je sichtbarem
-  // Zeitraum, linkBase: Adresse der App für Links auf Entitäten}. Buchstaben und Nummern stehen nur als
+  // Zeitraum, linkBase: Adresse der App für Links auf Entitäten, valueLink(row, col): Link eines Werts als
+  // {href, key} oder null}. Buchstaben und Nummern stehen nur als
   // data-t-letter/data-t-number an Kopfzelle bzw. Zeile; der Editor misst sie und zeichnet die grauen Kreise
   // außerhalb der Tabelle wie in der normalen Ausrichtung (syncTransposedMarks()).
   function buildTransposedHtml(args) {
