@@ -193,16 +193,6 @@
     })).filter(point => Number.isFinite(point.value));
   }
 
-  // Zeitstempel (s) einer Vergleichsserie -> Stelle auf der Achse des angezeigten Zeitraums (ms). Sonst um die Differenz
-  // der Fenster; bei Kalenderabschnitten um ganze Monate, damit z. B. März 2024 genau auf März 2025 liegt (Schalttag).
-  // Gleiche Funktion in chart_editor.js.
-  function compareShifter(range, preset, windowStart, compareStart) {
-    const shift = windowStart != null && compareStart != null ? windowStart - compareStart : 0;
-    if (!shift || !(CALENDAR_MONTHS[range] && CALENDAR_MONTHS[range][preset])) return ts => (ts + shift) * 1000;
-    const months = Math.round(shift / (365.25 / 12 * 86400));
-    return ts => window.ServerTime.addMonths(ts, months) * 1000;
-  }
-
   // Jede Datumsformatierung in dieser Datei läuft über Intl mit dieser einen Konstante;
   // das Format kommt aus der Einstellung (window.ZA_FORMAT, siehe i18n.js).
   const LOCALE = window.ZA_FORMAT;
@@ -1474,7 +1464,6 @@
     if (compare && !singleBucket) {
       // Gestapelte Balken: je Stapel ein eigener, blasser Vergleichsstapel ('<Schlüssel>-cmp') mit
       // denselben Segmenten; bei Anteilen (%) auf die eigene Summe normiert (Parität zu chart_editor.js).
-      const compareToAxis = s => compareShifter(range, resolutionPreset, data.window_start, s.compare_window_start);
       const compareResampled = s => resamplePoints(
         s.compare_points, range, resolutionPreset, s.aggregation_type, s.compare_window_start
       );
@@ -1489,17 +1478,19 @@
         if (!normalizeActive || !barOnlyAxis.has(axisKey(s))) return;
         if (!compareTotals.has(key)) compareTotals.set(key, new Map());
         const totals = compareTotals.get(key);
-        const toAxis = compareToAxis(s);
-        compareResampled(s).forEach(p => { const x = toAxis(p.ts); totals.set(x, (totals.get(x) || 0) + p.value); });
+        const points = compareResampled(s);
+        const {toAxis} = window.ServerTime.compareShifter(points, data.window_start, s.compare_window_start);
+        points.forEach(p => { const x = toAxis(p.ts); totals.set(x, (totals.get(x) || 0) + p.value); });
       });
       series.forEach((s, i) => {
         if (!s.compare_points || !s.compare_points.length) return;
         const color = colorFor(s.entity_id);
         const displayName = entityNames[s.entity_id] || s.friendly_name;
-        const toAxis = compareToAxis(s);
+        const comparePoints = compareResampled(s);
+        const {toAxis} = window.ServerTime.compareShifter(comparePoints, data.window_start, s.compare_window_start);
         const cmpStackKey = compareStackKey(s, i);
         const cmpNormalized = !!cmpStackKey && normalizeActive && barOnlyAxis.has(axisKey(s));
-        const compareData = compareResampled(s).map(p => {
+        const compareData = comparePoints.map(p => {
           const x = toAxis(p.ts);
           if (!cmpNormalized) return [x, p.value, s.unit, effectiveDecimals(s), isDurationSeries(s)];
           const total = compareTotals.get(cmpStackKey).get(x) || 0;

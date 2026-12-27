@@ -71,11 +71,27 @@ window.ServerTime = (() => {
     return [toEpoch(originYear, index + 1, 1), toEpoch(originYear, index + months + 1, 1)];
   }
 
-  // Derselbe Kalendertag `months` Monate später (auch negativ), 0 Uhr.
+  // Dieselbe Uhrzeit am selben Kalendertag `months` Monate später (auch negativ).
   function addMonths(epochSeconds, months) {
     const p = parts(epochSeconds);
-    return toEpoch(p.year, p.month + months, p.day);
+    return toEpoch(p.year, p.month + months, p.day, p.hour, p.minute);
   }
 
-  return {zone: zoneName, withZone, parts, toEpoch, calendarSpan, addMonths};
+  // Legt eine Vergleichsserie auf die Achse des angezeigten Zeitraums: toAxis(Zeitstempel in s) -> Achsenstelle in ms,
+  // toReal(Achsenstelle in ms) -> echter Zeitpunkt in ms. Sonst zählt die Differenz der beiden Fenster. Beginnt jeder
+  // Punkt einen Monat, wandert er um ganze Monate: März 2024 läge sonst wegen des Schalttags einen Tag neben März 2025,
+  // und der Tooltip ließe die Vergleichszeile weg. Tage nicht, dort fielen 29. Februar und 1. März zusammen.
+  function compareShifter(points, windowStart, compareStart) {
+    const shift = windowStart != null && compareStart != null ? windowStart - compareStart : 0;
+    const months = Math.round(shift / (365.25 / 12 * 86400));
+    const monthly = months >= 3 && points.every(({ts}) => {
+      const p = parts(ts);
+      return p.day === 1 && p.hour === 0 && p.minute === 0;
+    });
+    return monthly
+      ? {toAxis: ts => addMonths(ts, months) * 1000, toReal: ms => addMonths(ms / 1000, -months) * 1000}
+      : {toAxis: ts => (ts + shift) * 1000, toReal: ms => ms - shift * 1000};
+  }
+
+  return {zone: zoneName, withZone, parts, toEpoch, calendarSpan, addMonths, compareShifter};
 })();

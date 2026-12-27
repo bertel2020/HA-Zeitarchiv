@@ -88,6 +88,16 @@ window.TooltipHold = (() => {
     return [...byIndex.values()].sort((a, b) => a.seriesIndex - b.seriesIndex);
   }
 
+  // Zeilen (Stellen in params), deren Zeitpunkt die Überschrift nennt. Veraltete tragen ihren selbst. Linien gehen vor
+  // Balken, die am Beginn ihres Abschnitts liegen statt am Cursor. Ohne eigene Linie zählen die eigenen Balken, nicht der
+  // Vergleich (ohne holdBucket), sonst stünde über den Werten von 2025 nur „Dezember 2024“.
+  function headingRows(params) {
+    const fresh = params.map((p, i) => i).filter(i => !params[i].holdAgeMs);
+    if (fresh.some(i => params[i].holdBucket === false)) return fresh.filter(i => !params[i].holdBucket);
+    const bars = fresh.filter(i => params[i].holdBucket);
+    return bars.length ? bars : fresh;
+  }
+
   // Zusatzzeile unter dem Wert einer veralteten Zeile: "10:30 · vor 5m".
   // fmtStamp(ms) liefert den Zeitpunkt (null: nur das Alter, wenn die Zeile den
   // Zeitpunkt schon an anderer Stelle trägt).
@@ -128,5 +138,5 @@ window.TooltipHold = (() => {
     };
   }
 
-  return {complete, note, attach};
+  return {complete, headingRows, note, attach};
 })();
