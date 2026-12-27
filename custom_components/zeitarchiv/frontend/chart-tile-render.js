@@ -1661,7 +1661,7 @@
               : (p.data[8] != null ? ` <span style="color:${inkFaint};">(${fmtCompactNumber(p.data[8], 0)} %)</span>` : '');
             return `<div style="display:flex;justify-content:space-between;gap:14px;">`
                  + `<span>${p.marker}${escapeHtml(p.seriesName)}</span>`
-                 + `<span style="margin-left:8px;text-align:right;"><strong>${value}${extra}</strong>`
+                 + `<span style="margin-left:8px;text-align:right;white-space:nowrap;"><strong>${value}${extra}</strong>`
                  + `${TooltipHold.note(p, inkFaint, ms => fmtTooltipTimestamp(ms, tooltipBucketSeconds))}</span></div>`;
           };
           // Summe je Stapel (nur mit eigenen Stapeln): bei Anteilen (%) die Summe der Absolutwerte.
@@ -1680,7 +1680,7 @@
           const sumRowFor = (key, e) => {
             const value = e.duration ? NumberFormat.fmtDuration(e.sum) : `${fmtCompactNumber(e.sum, e.decimals)}${e.unit ? ' ' + escapeHtml(e.unit) : ''}`;
             return `<div style="display:flex;justify-content:space-between;gap:14px;margin-top:4px;padding-top:4px;border-top:1px solid ${borderColor};margin-bottom:6px;">`
-                 + `<span>Σ ${escapeHtml(stackNameByKey.get(key) || '')}</span><span style="margin-left:8px;text-align:right;"><strong>${value}</strong></span></div>`;
+                 + `<span>Σ ${escapeHtml(stackNameByKey.get(key) || '')}</span><span style="margin-left:8px;text-align:right;white-space:nowrap;"><strong>${value}</strong></span></div>`;
           };
           // Mitglieder eines Stapels stehen eingerückt beisammen (an der Stelle des ersten) mit der Summe darunter,
           // übrige Zeilen in Reihenfolge (Parität zu stackedRows in chart_editor.js).

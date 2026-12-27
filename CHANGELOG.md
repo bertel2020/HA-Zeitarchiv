@@ -25,6 +25,7 @@
   - An open filter form no longer overwrites a selection made in the app in the meantime
 - **YAML import**: Malformed files report the problem clearly instead of “Unknown error”
 - **Lovelace card**
+  - The tooltip in charts is no longer cut off at the left edge on phones
   - More than 10 entities and wrong settings in the YAML are explained
   - The keyboard focus stays in the legend when the card refreshes
   - The sparkline keeps showing the last state on temporary errors

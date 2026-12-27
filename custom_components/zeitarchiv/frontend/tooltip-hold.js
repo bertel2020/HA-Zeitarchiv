@@ -98,5 +98,35 @@ window.TooltipHold = (() => {
     return `<span style="display:block;font-size:0.85em;color:${color};">${text}</span>`;
   }
 
-  return {complete, note};
+  // Abstand des Tooltips zum Fensterrand und (wie ECharts) zum Zeiger, in px.
+  const EDGE = 8;
+  const GAP = 20;
+
+  // Hält die Tooltips einer Diagramm-Instanz im Fenster. ECharts klappt sie nach links um, sobald sie rechts über das
+  // Diagramm ragen, prüft aber nicht, ob sie dann links aus dem Fenster laufen: Auf dem Handy fehlten so die Namen.
+  // `confine` genügt nicht, denn mit langen Namen ist der Tooltip breiter als das Diagramm. Deshalb dürfen Namen
+  // umbrechen, sobald das Fenster zu schmal ist. Mit genug Platz bleibt die Stelle dieselbe wie bei ECharts.
+  function attach(chart) {
+    const place = ([x, y], params, el, rect, size) => {
+      const [width, height] = size.contentSize;
+      const [viewWidth, viewHeight] = size.viewSize;
+      const dom = chart.getDom();
+      const offset = dom.getBoundingClientRect().left;
+      const wanted = x + width + GAP > viewWidth ? x - width - GAP : x + GAP;
+      const max = dom.ownerDocument.documentElement.clientWidth - EDGE - width - offset;
+      return [
+        Math.max(EDGE - offset, Math.min(wanted, max)),
+        y + height + GAP > viewHeight ? y - height - GAP : y + GAP,
+      ];
+    };
+    const original = chart.setOption.bind(chart);
+    chart.setOption = (option, ...rest) => {
+      const tip = option && option.tooltip;
+      if (!tip || tip.show === false || tip.confine || tip.position) return original(option, ...rest);
+      const extraCssText = `width:max-content;max-width:calc(100vw - ${2 * EDGE}px);box-sizing:border-box;white-space:normal;${tip.extraCssText || ''}`;
+      return original({...option, tooltip: {...tip, position: place, extraCssText}}, ...rest);
+    };
+  }
+
+  return {complete, note, attach};
 })();

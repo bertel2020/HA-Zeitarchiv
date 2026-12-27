@@ -1272,7 +1272,7 @@ const buildRuntime = (sources, {timezone, language, dark, numberFormat, dateForm
     `${sources.elementKpiRender}\nreturn window.ElementKpiRender;`,
     ['window', 't', 'escapeHtml', 'NumberFormat'], [win, t, win.escapeHtml, win.NumberFormat], 'element-kpi-render.js',
   );
-  return {render, setVars: (map) => Object.assign(vars, map), tables: {TableCompute: win.TableCompute, TableTileRender}, ElementTableRender, ElementChartRender, ElementKpiRender, LegendRender, LegendSolo};
+  return {render, setVars: (map) => Object.assign(vars, map), tables: {TableCompute: win.TableCompute, TableTileRender}, ElementTableRender, ElementChartRender, ElementKpiRender, LegendRender, LegendSolo, TooltipHold: win.TooltipHold};
 };
 
 const runtimeFor = async (settings) => {
@@ -1900,7 +1900,10 @@ class ZeitarchivCard extends HTMLElement {
     if (!R.hasData(series)) { this._showNote('noData'); return; }
     this._els.note.hidden = true;
     this._els.chart.hidden = false;
-    if (!this._chart) this._chart = runtime.echarts.init(this._els.chart);
+    if (!this._chart) {
+      this._chart = runtime.echarts.init(this._els.chart);
+      runtime.TooltipHold.attach(this._chart);
+    }
     // Das Element war evtl. versteckt: ECharts meldet sonst beim Zeichnen noch die alte Größe.
     this._chart.resize();
     this._dropDonutHandlers();
@@ -2277,7 +2280,10 @@ class ZeitarchivCard extends HTMLElement {
     this._els.table.hidden = true;
     this._els.legend.hidden = true;
     this._els.chart.hidden = false;
-    if (!this._chart) this._chart = runtime.echarts.init(this._els.chart);
+    if (!this._chart) {
+      this._chart = runtime.echarts.init(this._els.chart);
+      runtime.TooltipHold.attach(this._chart);
+    }
     this._dropDonutHandlers();
     const option = make(runtime.ElementChartRender, colors, {band: this._config.band !== false, narrow: this._els.chart.clientWidth < 520}, palette);
     if (!option) { this._showNote('noData'); return; }
