@@ -517,7 +517,25 @@ style: stacked       # auto (je Entität), stacked (gestapelt), percent (Anteile
 ```
 
 `day`, `week`, `month` und `year` zeigen den laufenden Kalenderzeitraum (`week` ab Montag bis jetzt), `24h`, `7d` und
-`30d` einen fortlaufenden bis jetzt. Zu früheren Zeiträumen blättert die Karte nicht; für ältere Werte einen längeren Zeitraum wählen.
+`30d` einen fortlaufenden bis jetzt. Wie die Karte zu früheren Zeiträumen kommt, steht im nächsten Punkt.
+
+**Zeitraum wechseln:** Mit `navigation` zeigt die Karte auch frühere Zeiträume. Das gilt für Charts, Tabellen, Entitäten und
+Bausteine mit Zeitraum; ohne die Angabe bleibt der Zeitraum fest.
+
+```yaml
+type: custom:zeitarchiv-card
+chart_id: 1
+navigation: energy   # energy (Datumsauswahl von Home Assistant) oder arrows (Pfeile in der Karte)
+```
+
+- `energy` folgt der Karte „Energie-Datumsauswahl“ (`energy-date-selection`) auf demselben Dashboard.
+  - Tag, Woche, Monat und Jahr werden übernommen, auch bei Charts mit anderem gespeicherten Zeitraum
+  - Bei Quartal, „Letzte 7 Tage“ oder freien Bereichen zeigt die Karte ihren eigenen Zeitraum mit dem letzten gewählten Tag und sagt das dazu
+  - Tabellen behalten ihre Spalten und zeigen den Stand des letzten gewählten Tages
+  - Hat die Datumsauswahl einen eigenen `collection_key`, denselben auch in der Karte eintragen
+- `arrows` zeigt Pfeile unter dem Titel. Ein Schritt ist der Zeitraum des Charts; nach dem Neuladen gilt wieder der aktuelle.
+- Charts mit festem Zeitraum bleiben stehen.
+- Unter dem Titel steht immer der Zeitraum, der gerade zu sehen ist.
 
 - **Standardmäßig nur für Administratoren.** Home Assistant kennt keine Rechte je Chart, deshalb
   zeigt die Karte anderen Benutzern nichts. Soll sie auch auf einem Wandtablet oder unter einem
@@ -563,9 +581,8 @@ offset: -1                                # Perioden zurück, 0 = aktuell
 | `energie.kenntage` | Kenntage je Jahr | `years`, `mode` (`komplett` = ganze Jahre, sonst bis heute) |
 | `energie.veraenderungen` | Verbraucher mit der größten Änderung zum Vorjahr | `mode`, `limit` (1 bis 20) |
 
-Mit `follow_energy_date: true` folgen Anteile, Lastprofil, Kennzahlen und Speicher der Datumsauswahl des
-Energie-Dashboards von Home Assistant; sie steht nur zur Verfügung, wenn schon eine Energie-Ansicht sie angelegt hat,
-sonst gilt der Zeitraum der Karte. Die Karte zeichnet mit denselben Funktionen wie die Dashboards der App.
+Anteile, Lastprofil, Kennzahlen und Speicher wechseln den Zeitraum mit `navigation` wie oben beschrieben; das frühere
+`follow_energy_date: true` gilt weiter und entspricht `navigation: energy`. Die Karte zeichnet mit denselben Funktionen wie die Dashboards der App.
 
 ### Verlauf unter einer Kachelkarte
 

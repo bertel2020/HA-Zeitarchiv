@@ -4,6 +4,13 @@
 
 ## Unreleased
 
+### Neu
+
+- **Lovelace-Karte**: Frühere Zeiträume ansehen, einstellbar unter „Zeitraum wechseln“ (braucht auch die nächste Version der App)
+  - Der Datumsauswahl von Home Assistant auf demselben Dashboard folgen
+  - Oder mit eigenen Pfeilen in der Karte blättern
+  - Für Charts, Tabellen, Entitäten und Bausteine mit Zeitraum; unter dem Titel steht der gezeigte Zeitraum
+
 ### Geändert
 
 - **Mehrere Verbindungen**: Der Auswahl-Assistent legt je Verbindung ein eigenes Label an
@@ -25,6 +32,7 @@
   - Ein offenes Filterformular überschreibt keine Auswahl mehr, die inzwischen in der App getroffen wurde
 - **YAML-Import**: Falsch aufgebaute Dateien melden den Fehler verständlich statt „Unbekannter Fehler“
 - **Lovelace-Karte**
+  - Bausteine folgen der Datumsauswahl von Home Assistant auch ab Version 2026.4
   - Der Tooltip in Diagrammen wird am Handy nicht mehr am linken Rand abgeschnitten
   - Mehr als 10 Entitäten und falsche Angaben in der YAML werden erklärt
   - Der Tastaturfokus bleibt in der Legende stehen, wenn sich die Karte aktualisiert

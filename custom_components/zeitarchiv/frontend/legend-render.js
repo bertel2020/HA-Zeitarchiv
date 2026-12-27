@@ -14,6 +14,8 @@
   // (LEGEND_METRIC_OPTIONS dort), nur "Ø" stand hier schon vorher so; t("Summe")
   // war bis jetzt der einzige verbliebene Text-Ausreißer.
   const LEGEND_METRIC_LABELS = {last: t('Aktuell'), min: t('Min'), max: t('Max'), average: 'Ø', sum: 'Σ'};
+  // Karte in Home Assistant: in einem vergangenen Zeitraum ist nichts „aktuell“.
+  const metricLabel = (key, past) => (past && key === 'last' ? t('Letzter Wert') : LEGEND_METRIC_LABELS[key]);
   const METRIC_ORDER = ['last', 'min', 'max', 'average', 'sum'];
 
   // Kennzahlen einer Serie. Dieselbe Berechnung wie seriesStats() in
@@ -114,7 +116,7 @@
   // Chip-Variante (Standard) — dieselben Chips/Kennzahlen wie chart_editor.html
   // (.chart-legend-item aus app.css), hier zusätzlich klickbar, anders als die
   // "static" (nicht umschaltbare) Variante auf entity_detail.html.
-  function renderLegendChips(items, legendMetrics, showStats, hiddenSet) {
+  function renderLegendChips(items, legendMetrics, showStats, hiddenSet, past) {
     const chip = item => {
       // "+N Jahre" (Langzeit-Kachel): nur ein Hinweis, kein Serien-Umschalter.
       if (item.more) return `<span class="chart-legend-item is-more">${escapeHtml(item.more)}</span>`;
@@ -128,7 +130,7 @@
         for (const key of METRIC_ORDER) {
           if (!legendMetrics.includes(key)) continue;
           if (item[key] === null) continue;
-          parts.push(`<span>${LEGEND_METRIC_LABELS[key]} <strong>${escapeHtml(item[key])}</strong></span>`);
+          parts.push(`<span>${metricLabel(key, past)} <strong>${escapeHtml(item[key])}</strong></span>`);
         }
         if (parts.length) values = `<span class="values">${parts.join('')}</span>`;
       }
@@ -154,9 +156,9 @@
   // — dieselbe Spalten-Darstellung wie .chart-legend-table in chart_editor.html
   // (table.dt compact). Zeilen sind wie die Chips klickbare Serien-Umschalter
   // (dieselbe .chart-legend-table-row-Klasse/CSS wie dort, siehe app.css).
-  function renderLegendTable(items, legendMetrics, showStats, hiddenSet) {
+  function renderLegendTable(items, legendMetrics, showStats, hiddenSet, past) {
     const cols = showStats ? METRIC_ORDER.filter(k => legendMetrics.includes(k)) : [];
-    const headerCells = cols.map(key => `<th>${LEGEND_METRIC_LABELS[key]}</th>`).join('');
+    const headerCells = cols.map(key => `<th>${metricLabel(key, past)}</th>`).join('');
     const row = (item, member) => {
       const cells = cols.map(key => `<td>${escapeHtml(item[key] === null ? '—' : item[key])}</td>`).join('');
       const inactive = hiddenSet.has(item.name) ? ' inactive' : '';
@@ -192,11 +194,11 @@
   // legend = {items, legendMetrics, showStats, style}; hiddenSet = Namen der
   // ausgeblendeten Serien.
   function renderLegendHtml(legend, hiddenSet) {
-    const {items, legendMetrics, showStats, style} = legend;
+    const {items, legendMetrics, showStats, style, past} = legend;
     if (style === 'off') return '';
     return style === 'table'
-      ? renderLegendTable(items, legendMetrics, showStats, hiddenSet)
-      : renderLegendChips(items, legendMetrics, showStats, hiddenSet);
+      ? renderLegendTable(items, legendMetrics, showStats, hiddenSet, past)
+      : renderLegendChips(items, legendMetrics, showStats, hiddenSet, past);
   }
 
   // Die Legenden-Einträge eines Charts: je Serie einen, bei der Langzeit-Kachel das angezeigte Jahr und den Ø

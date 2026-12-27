@@ -200,7 +200,7 @@ def test_elements_go_to_fixed_paths_with_a_key_and_known_words() -> None:
      {"key": "energie.zeitraeume", "columns": "monat"}, {"key": "energie.zeitraeume", "mode": "y"},
      {"key": "energie.matrix", "role": "gas"}, {"key": "energie.matrix", "years": 99}, {"key": "energie.matrix", "years": True}, {"key": "wetter.zeitraeume", "group": "x"}, {"key": "wetter.monatsvergleich", "metric": "x"},
      {"key": "energie.anteile", "range_key": "decade"}, {"key": "energie.anteile", "offset": 1}, {"key": "energie.anteile", "offset": True},
-     {"key": "energie.anteile", "offset": -61}, {"key": "energie.anteile", "side": "x"},
+     {"key": "energie.anteile", "offset": -5001}, {"key": "energie.anteile", "side": "x"},
      {"key": "energie.kennzahlen", "values": "erzeugung"}, {"key": "energie.kennzahlen", "values": ["A B"]}, {"key": "energie.kennzahlen", "values": ["a"] * 9},
      {"key": "energie.veraenderungen", "limit": 0}, {"key": "energie.veraenderungen", "limit": 21}, {"key": "energie.veraenderungen", "limit": True}],
 )

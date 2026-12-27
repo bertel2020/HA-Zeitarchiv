@@ -4,6 +4,13 @@
 
 ## Unreleased
 
+### New
+
+- **Lovelace card**: View earlier periods, set under “Change the period” (also needs the next version of the app)
+  - Follow the date selection of Home Assistant on the same dashboard
+  - Or step with arrows in the card
+  - For charts, tables, entities and elements with a period; the period shown is named below the title
+
 ### Changed
 
 - **Several connections**: The selection assistant creates a separate label for each connection
@@ -25,6 +32,7 @@
   - An open filter form no longer overwrites a selection made in the app in the meantime
 - **YAML import**: Malformed files report the problem clearly instead of “Unknown error”
 - **Lovelace card**
+  - Elements follow the date selection of Home Assistant from version 2026.4 on as well
   - The tooltip in charts is no longer cut off at the left edge on phones
   - More than 10 entities and wrong settings in the YAML are explained
   - The keyboard focus stays in the legend when the card refreshes

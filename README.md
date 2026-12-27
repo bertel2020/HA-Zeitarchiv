@@ -496,7 +496,25 @@ style: stacked       # auto (per entity), stacked, percent (shares in percent)
 ```
 
 `day`, `week`, `month` and `year` show the current calendar period (`week` from Monday until now), `24h`, `7d` and
-`30d` a rolling one up to now. The card does not page back to earlier periods; for older values choose a longer period.
+`30d` a rolling one up to now. The next point describes how the card gets to earlier periods.
+
+**Changing the period:** With `navigation` the card also shows earlier periods. This works for charts, tables, entities and
+elements with a period; without it the period stays fixed.
+
+```yaml
+type: custom:zeitarchiv-card
+chart_id: 1
+navigation: energy   # energy (date selection of Home Assistant) or arrows (arrows in the card)
+```
+
+- `energy` follows the "Energy date selection" card (`energy-date-selection`) on the same dashboard.
+  - Day, week, month and year are taken over, also for charts saved with a different period
+  - For a quarter, "Last 7 days" or free ranges the card shows its own period with the last selected day and says so
+  - Tables keep their columns and show the state of the last selected day
+  - If the date selection has its own `collection_key`, enter the same one in the card
+- `arrows` shows arrows below the title. One step is the period of the chart; after a reload the current one applies again.
+- Charts with a fixed period stay as they are.
+- The period being shown is always named below the title.
 
 - **Administrators only by default.** Home Assistant has no per-chart permissions, so the card
   shows nothing to other users. To run it on a wall tablet or under a family account, choose in
@@ -541,9 +559,8 @@ offset: -1                                # periods back, 0 = current
 | `energie.kenntage` | Key days per year | `years`, `mode` (`komplett` = whole years, otherwise until today) |
 | `energie.veraenderungen` | Consumers with the biggest change from last year | `mode`, `limit` (1 to 20) |
 
-With `follow_energy_date: true`, shares, load profile, key figures and storage follow the date selection of the Home
-Assistant energy dashboard; it is only available once an energy view has created it, otherwise the period of the card
-applies. The card draws with the same functions as the app's dashboards.
+Shares, load profile, key figures and storage change the period with `navigation` as described above; the former
+`follow_energy_date: true` still works and equals `navigation: energy`. The card draws with the same functions as the app's dashboards.
 
 ### History under a tile card
 

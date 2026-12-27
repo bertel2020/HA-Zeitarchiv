@@ -60,7 +60,7 @@ const TEXTS = {
     elementsNone: 'In der Zeitarchiv-App ist noch kein Baustein eingerichtet.',
     elementsOutdated: 'Die Integration kennt diesen Baustein nicht. Bitte die Integration aktualisieren.',
     elementAdminOnly: 'Dashboard-Bausteine sehen nur Administratoren.',
-    element_offset: 'Perioden zurück (0 = aktuell)', element_side: 'Seite', element_follow: 'Datumsauswahl der Energie von Home Assistant folgen',
+    element_offset: 'Perioden zurück (0 = aktuell)', element_side: 'Seite',
     side_verbrauch: 'Verbrauch', side_versorgung: 'Versorgung',
     element_values: 'Werte', element_sparkline: 'Verlauf anzeigen',
     element_metric: 'Kennzahl', element_band: 'Spanne der Jahre anzeigen',
@@ -74,6 +74,24 @@ const TEXTS = {
     chart_id: 'Chart aus dem Zeitarchiv',
     entities: 'Entitäten (nur archivierte)',
     period: 'Zeitraum',
+    navigation: 'Zeitraum wechseln',
+    navigation_off: 'Nicht (fester Zeitraum)',
+    navigation_energy: 'Datumsauswahl von Home Assistant folgen',
+    navigation_arrows: 'Pfeile in der Karte',
+    help_navigation_off: 'Die Karte zeigt immer den oben gewählten Zeitraum.',
+    help_navigation_energy: 'Folgt der Karte „Energie-Datumsauswahl“ auf demselben Dashboard.',
+    help_navigation_arrows: 'Unter dem Titel stehen Pfeile für den vorigen und nächsten Zeitraum. Nach dem Neuladen gilt wieder der aktuelle.',
+    collection_key: 'Schlüssel der Datumsauswahl (optional)',
+    help_collection_key: 'Nur nötig, wenn die Datumsauswahl in ihrer YAML einen „collection_key“ hat; dann hier denselben eintragen.',
+    navPrev: 'Vorheriger Zeitraum',
+    navNext: 'Nächster Zeitraum',
+    navToday: 'Heute',
+    navAsOf: 'Stand: {day}',
+    navFixed: '{period}, fester Zeitraum',
+    navInexact: 'Gewählt: {range}. Zu sehen ist der Zeitraum mit dem letzten gewählten Tag.',
+    navFuture: 'Gewählt: {range}. Dafür gibt es noch keine Werte.',
+    navMissing: 'Keine Datumsauswahl von Home Assistant auf diesem Dashboard gefunden.',
+    navFailed: '{period} konnte nicht geladen werden.',
     style: 'Darstellung',
     period_saved: 'Wie im Chart gespeichert',
     legend: 'Legende anzeigen',
@@ -114,7 +132,6 @@ const TEXTS = {
     help_vorjahr: 'Zeigt zu jeder Spalte daneben den Wert des Vorjahres.',
     help_diff: 'Zeigt unter dem Wert die Veränderung zum Vorjahr. Braucht „Mit Vorjahr vergleichen“.',
     help_offset: '0 ist der aktuelle Zeitraum, −1 der davor.',
-    help_follow: 'Zeitraum und Versatz folgen dann der Datumsauswahl im Energie-Dashboard von Home Assistant.',
     refresh: 'Aktualisierung',
     help_refresh: 'Leer: 60 Sekunden, mindestens 15.',
     height: 'Höhe',
@@ -164,7 +181,7 @@ const TEXTS = {
     elementsNone: 'No element is set up in the Zeitarchiv app yet.',
     elementsOutdated: 'The integration does not know this element. Please update the integration.',
     elementAdminOnly: 'Dashboard elements are visible to administrators only.',
-    element_offset: 'Periods back (0 = current)', element_side: 'Side', element_follow: 'Follow the date selection of the Home Assistant energy dashboard',
+    element_offset: 'Periods back (0 = current)', element_side: 'Side',
     side_verbrauch: 'Consumption', side_versorgung: 'Supply',
     element_values: 'Values', element_sparkline: 'Show trend',
     element_metric: 'Measure', element_band: 'Show range of years',
@@ -178,6 +195,24 @@ const TEXTS = {
     chart_id: 'Chart from Zeitarchiv',
     entities: 'Entities (archived only)',
     period: 'Period',
+    navigation: 'Change the period',
+    navigation_off: 'No (fixed period)',
+    navigation_energy: 'Follow the date selection of Home Assistant',
+    navigation_arrows: 'Arrows in the card',
+    help_navigation_off: 'The card always shows the period chosen above.',
+    help_navigation_energy: 'Follows the “Energy date selection” card on the same dashboard.',
+    help_navigation_arrows: 'Arrows below the title step to the previous and next period. After a reload the current one applies again.',
+    collection_key: 'Key of the date selection (optional)',
+    help_collection_key: 'Only needed if the date selection has a “collection_key” in its YAML; enter the same one here.',
+    navPrev: 'Previous period',
+    navNext: 'Next period',
+    navToday: 'Today',
+    navAsOf: 'As of {day}',
+    navFixed: '{period}, fixed period',
+    navInexact: 'Selected: {range}. Shown is the period with the last selected day.',
+    navFuture: 'Selected: {range}. There are no values for it yet.',
+    navMissing: 'No date selection of Home Assistant found on this dashboard.',
+    navFailed: '{period} could not be loaded.',
     style: 'Display',
     period_saved: 'As saved in the chart',
     legend: 'Show legend',
@@ -218,7 +253,6 @@ const TEXTS = {
     help_vorjahr: 'Shows the value of the previous year next to each column.',
     help_diff: 'Shows the change from the previous year below the value. Needs "Compare with last year".',
     help_offset: '0 is the current period, −1 the one before.',
-    help_follow: 'Period and offset then follow the date selection of the Home Assistant energy dashboard.',
     refresh: 'Refresh',
     help_refresh: 'Empty: 60 seconds, at least 15.',
     height: 'Height',
@@ -277,7 +311,7 @@ const TEXTS = {
     elementAdminOnly: 'Seuls les administrateurs voient les éléments de tableau de bord.',
     element_offset: 'Périodes en arrière (0 = actuelle)',
     element_side: 'Côté',
-    element_follow: 'Suivre la sélection de date de l\'énergie de Home Assistant',
+   
     side_verbrauch: 'Consommation',
     side_versorgung: 'Approvisionnement',
     element_values: 'Valeurs',
@@ -312,6 +346,24 @@ const TEXTS = {
     chart_id: 'Graphique de Zeitarchiv',
     entities: 'Entités (archivées uniquement)',
     period: 'Période',
+    navigation: 'Changer de période',
+    navigation_off: 'Non (période fixe)',
+    navigation_energy: 'Suivre la sélection de date de Home Assistant',
+    navigation_arrows: 'Flèches dans la carte',
+    help_navigation_off: 'La carte affiche toujours la période choisie ci-dessus.',
+    help_navigation_energy: 'Suit la carte « Sélection de date de l\'énergie » du même tableau de bord.',
+    help_navigation_arrows: 'Des flèches sous le titre mènent à la période précédente ou suivante. Après un rechargement, la période actuelle s\'applique de nouveau.',
+    collection_key: 'Clé de la sélection de date (facultatif)',
+    help_collection_key: 'Nécessaire seulement si la sélection de date a une « collection_key » dans son YAML ; saisis alors la même ici.',
+    navPrev: 'Période précédente',
+    navNext: 'Période suivante',
+    navToday: 'Aujourd\'hui',
+    navAsOf: 'État : {day}',
+    navFixed: '{period}, période fixe',
+    navInexact: 'Sélection : {range}. La période affichée est celle du dernier jour sélectionné.',
+    navFuture: 'Sélection : {range}. Il n\'y a pas encore de valeurs.',
+    navMissing: 'Aucune sélection de date de Home Assistant trouvée sur ce tableau de bord.',
+    navFailed: '{period} : chargement impossible.',
     style: 'Apparence',
     period_saved: 'Comme enregistré dans le graphique',
     legend: 'Afficher la légende',
@@ -361,7 +413,6 @@ const TEXTS = {
     help_vorjahr: 'Affiche à côté de chaque colonne la valeur de l\'année précédente.',
     help_diff: 'Affiche sous la valeur la variation par rapport à l\'année précédente. Nécessite « Comparer avec l\'année précédente ».',
     help_offset: '0 est la période actuelle, −1 la précédente.',
-    help_follow: 'La période et le décalage suivent alors la sélection de date du tableau de bord énergie de Home Assistant.',
     refresh: 'Actualisation',
     help_refresh: 'Vide : 60 secondes, au moins 15.',
     height: 'Hauteur',
@@ -420,7 +471,7 @@ const TEXTS = {
     elementAdminOnly: 'Solo los administradores ven los bloques del panel.',
     element_offset: 'Periodos atrás (0 = actual)',
     element_side: 'Lado',
-    element_follow: 'Seguir la selección de fecha de la energía de Home Assistant',
+   
     side_verbrauch: 'Consumo',
     side_versorgung: 'Suministro',
     element_values: 'Valores',
@@ -455,6 +506,24 @@ const TEXTS = {
     chart_id: 'Gráfico de Zeitarchiv',
     entities: 'Entidades (solo archivadas)',
     period: 'Periodo',
+    navigation: 'Cambiar de periodo',
+    navigation_off: 'No (periodo fijo)',
+    navigation_energy: 'Seguir la selección de fecha de Home Assistant',
+    navigation_arrows: 'Flechas en la tarjeta',
+    help_navigation_off: 'La tarjeta muestra siempre el periodo elegido arriba.',
+    help_navigation_energy: 'Sigue la tarjeta «Selección de fecha de energía» del mismo panel.',
+    help_navigation_arrows: 'Las flechas bajo el título llevan al periodo anterior y al siguiente. Al recargar vuelve a valer el actual.',
+    collection_key: 'Clave de la selección de fecha (opcional)',
+    help_collection_key: 'Solo es necesaria si la selección de fecha tiene una «collection_key» en su YAML; introduce aquí la misma.',
+    navPrev: 'Periodo anterior',
+    navNext: 'Periodo siguiente',
+    navToday: 'Hoy',
+    navAsOf: 'Estado: {day}',
+    navFixed: '{period}, periodo fijo',
+    navInexact: 'Seleccionado: {range}. Se muestra el periodo con el último día seleccionado.',
+    navFuture: 'Seleccionado: {range}. Todavía no hay valores.',
+    navMissing: 'No se ha encontrado ninguna selección de fecha de Home Assistant en este panel.',
+    navFailed: 'No se ha podido cargar: {period}.',
     style: 'Apariencia',
     period_saved: 'Como se guardó en el gráfico',
     legend: 'Mostrar leyenda',
@@ -504,7 +573,6 @@ const TEXTS = {
     help_vorjahr: 'Muestra junto a cada columna el valor del año anterior.',
     help_diff: 'Muestra bajo el valor el cambio respecto al año anterior. Requiere «Comparar con el año anterior».',
     help_offset: '0 es el periodo actual, −1 el anterior.',
-    help_follow: 'El periodo y el desfase siguen entonces la selección de fecha del panel de energía de Home Assistant.',
     refresh: 'Actualización',
     help_refresh: 'Vacío: 60 segundos, mínimo 15.',
     height: 'Altura',
@@ -563,7 +631,7 @@ const TEXTS = {
     elementAdminOnly: 'Apenas os administradores veem os blocos do painel.',
     element_offset: 'Períodos para trás (0 = atual)',
     element_side: 'Lado',
-    element_follow: 'Seguir a seleção de data da energia do Home Assistant',
+   
     side_verbrauch: 'Consumo',
     side_versorgung: 'Abastecimento',
     element_values: 'Valores',
@@ -598,6 +666,24 @@ const TEXTS = {
     chart_id: 'Gráfico do Zeitarchiv',
     entities: 'Entidades (apenas arquivadas)',
     period: 'Período',
+    navigation: 'Mudar de período',
+    navigation_off: 'Não (período fixo)',
+    navigation_energy: 'Seguir a seleção de data do Home Assistant',
+    navigation_arrows: 'Setas no cartão',
+    help_navigation_off: 'O cartão mostra sempre o período escolhido acima.',
+    help_navigation_energy: 'Segue o cartão «Seleção de data da energia» do mesmo painel.',
+    help_navigation_arrows: 'As setas por baixo do título levam ao período anterior e ao seguinte. Ao recarregar, volta a valer o atual.',
+    collection_key: 'Chave da seleção de data (opcional)',
+    help_collection_key: 'Só é necessária se a seleção de data tiver uma «collection_key» no seu YAML; introduz aqui a mesma.',
+    navPrev: 'Período anterior',
+    navNext: 'Período seguinte',
+    navToday: 'Hoje',
+    navAsOf: 'Estado: {day}',
+    navFixed: '{period}, período fixo',
+    navInexact: 'Selecionado: {range}. É mostrado o período com o último dia selecionado.',
+    navFuture: 'Selecionado: {range}. Ainda não há valores.',
+    navMissing: 'Não foi encontrada nenhuma seleção de data do Home Assistant neste painel.',
+    navFailed: 'Não foi possível carregar: {period}.',
     style: 'Aspeto',
     period_saved: 'Como guardado no gráfico',
     legend: 'Mostrar legenda',
@@ -647,7 +733,6 @@ const TEXTS = {
     help_vorjahr: 'Mostra ao lado de cada coluna o valor do ano anterior.',
     help_diff: 'Mostra por baixo do valor a variação face ao ano anterior. Requer «Comparar com o ano anterior».',
     help_offset: '0 é o período atual, −1 o anterior.',
-    help_follow: 'O período e o desfasamento seguem então a seleção de data do painel de energia do Home Assistant.',
     refresh: 'Atualização',
     help_refresh: 'Vazio: 60 segundos, no mínimo 15.',
     height: 'Altura',
@@ -706,7 +791,7 @@ const TEXTS = {
     elementAdminOnly: 'Bloki dashboardu widzą tylko administratorzy.',
     element_offset: 'Okresy wstecz (0 = bieżący)',
     element_side: 'Strona',
-    element_follow: 'Podążaj za wyborem daty w dashboardzie energii Home Assistant',
+   
     side_verbrauch: 'Zużycie',
     side_versorgung: 'Zasilanie',
     element_values: 'Wartości',
@@ -741,6 +826,24 @@ const TEXTS = {
     chart_id: 'Wykres z Zeitarchiv',
     entities: 'Encje (tylko archiwizowane)',
     period: 'Okres',
+    navigation: 'Zmiana okresu',
+    navigation_off: 'Nie (stały okres)',
+    navigation_energy: 'Podążaj za wyborem daty w Home Assistant',
+    navigation_arrows: 'Strzałki na karcie',
+    help_navigation_off: 'Karta zawsze pokazuje okres wybrany powyżej.',
+    help_navigation_energy: 'Podąża za kartą wyboru daty energii na tym samym dashboardzie.',
+    help_navigation_arrows: 'Strzałki pod tytułem prowadzą do poprzedniego i następnego okresu. Po ponownym wczytaniu znów obowiązuje bieżący.',
+    collection_key: 'Klucz wyboru daty (opcjonalnie)',
+    help_collection_key: 'Potrzebny tylko wtedy, gdy wybór daty ma w YAML „collection_key”; wpisz tu ten sam.',
+    navPrev: 'Poprzedni okres',
+    navNext: 'Następny okres',
+    navToday: 'Dziś',
+    navAsOf: 'Stan: {day}',
+    navFixed: '{period}, stały okres',
+    navInexact: 'Wybrano: {range}. Widoczny jest okres z ostatnim wybranym dniem.',
+    navFuture: 'Wybrano: {range}. Nie ma jeszcze wartości.',
+    navMissing: 'Na tym dashboardzie nie znaleziono wyboru daty Home Assistant.',
+    navFailed: 'Nie udało się wczytać: {period}.',
     style: 'Wygląd',
     period_saved: 'Jak zapisano w wykresie',
     legend: 'Pokaż legendę',
@@ -790,7 +893,6 @@ const TEXTS = {
     help_vorjahr: 'Pokazuje obok każdej kolumny wartość z poprzedniego roku.',
     help_diff: 'Pokazuje pod wartością zmianę względem poprzedniego roku. Wymaga opcji „Porównaj z poprzednim rokiem”.',
     help_offset: '0 to bieżący okres, −1 poprzedni.',
-    help_follow: 'Okres i przesunięcie podążają wtedy za wyborem daty w dashboardzie energii Home Assistant.',
     refresh: 'Odświeżanie',
     help_refresh: 'Puste: 60 sekund, co najmniej 15.',
     height: 'Wysokość',
@@ -849,7 +951,7 @@ const TEXTS = {
     elementAdminOnly: 'Dashboard-bouwstenen zijn alleen zichtbaar voor beheerders.',
     element_offset: 'Perioden terug (0 = huidig)',
     element_side: 'Kant',
-    element_follow: 'Datumselectie van het Home Assistant-energiedashboard volgen',
+   
     side_verbrauch: 'Verbruik',
     side_versorgung: 'Voorziening',
     element_values: 'Waarden',
@@ -884,6 +986,24 @@ const TEXTS = {
     chart_id: 'Grafiek uit Zeitarchiv',
     entities: 'Entiteiten (alleen gearchiveerde)',
     period: 'Periode',
+    navigation: 'Periode wisselen',
+    navigation_off: 'Niet (vaste periode)',
+    navigation_energy: 'Datumselectie van Home Assistant volgen',
+    navigation_arrows: 'Pijlen in de kaart',
+    help_navigation_off: 'De kaart toont altijd de hierboven gekozen periode.',
+    help_navigation_energy: 'Volgt de kaart met de energiedatumselectie op hetzelfde dashboard.',
+    help_navigation_arrows: 'Onder de titel staan pijlen voor de vorige en volgende periode. Na opnieuw laden geldt weer de huidige.',
+    collection_key: 'Sleutel van de datumselectie (optioneel)',
+    help_collection_key: 'Alleen nodig als de datumselectie in haar YAML een ‘collection_key’ heeft; vul hier dan dezelfde in.',
+    navPrev: 'Vorige periode',
+    navNext: 'Volgende periode',
+    navToday: 'Vandaag',
+    navAsOf: 'Stand: {day}',
+    navFixed: '{period}, vaste periode',
+    navInexact: 'Gekozen: {range}. Te zien is de periode met de laatst gekozen dag.',
+    navFuture: 'Gekozen: {range}. Daarvoor zijn er nog geen waarden.',
+    navMissing: 'Geen datumselectie van Home Assistant gevonden op dit dashboard.',
+    navFailed: '{period} kon niet worden geladen.',
     style: 'Weergave',
     period_saved: 'Zoals in de grafiek opgeslagen',
     legend: 'Legenda tonen',
@@ -933,7 +1053,6 @@ const TEXTS = {
     help_vorjahr: 'Toont naast elke kolom de waarde van het vorige jaar.',
     help_diff: 'Toont onder de waarde de verandering ten opzichte van het vorige jaar. Vereist “Met vorig jaar vergelijken”.',
     help_offset: '0 is de huidige periode, −1 de periode ervoor.',
-    help_follow: 'Periode en verschuiving volgen dan de datumselectie in het energiedashboard van Home Assistant.',
     refresh: 'Verversen',
     help_refresh: 'Leeg: 60 seconden, minimaal 15.',
     height: 'Hoogte',
@@ -992,7 +1111,7 @@ const TEXTS = {
     elementAdminOnly: 'I componenti della dashboard sono visibili solo agli amministratori.',
     element_offset: 'Periodi indietro (0 = attuale)',
     element_side: 'Lato',
-    element_follow: 'Segui la selezione della data della dashboard energia di Home Assistant',
+   
     side_verbrauch: 'Consumo',
     side_versorgung: 'Fornitura',
     element_values: 'Valori',
@@ -1027,6 +1146,24 @@ const TEXTS = {
     chart_id: 'Grafico da Zeitarchiv',
     entities: 'Entità (solo archiviate)',
     period: 'Periodo',
+    navigation: 'Cambiare periodo',
+    navigation_off: 'No (periodo fisso)',
+    navigation_energy: 'Segui la selezione della data di Home Assistant',
+    navigation_arrows: 'Frecce nella scheda',
+    help_navigation_off: 'La scheda mostra sempre il periodo scelto sopra.',
+    help_navigation_energy: 'Segue la scheda di selezione della data dell\'energia nella stessa dashboard.',
+    help_navigation_arrows: 'Le frecce sotto il titolo portano al periodo precedente e a quello successivo. Dopo il ricaricamento vale di nuovo quello attuale.',
+    collection_key: 'Chiave della selezione della data (facoltativa)',
+    help_collection_key: 'Serve solo se la selezione della data ha una «collection_key» nel suo YAML; inserisci qui la stessa.',
+    navPrev: 'Periodo precedente',
+    navNext: 'Periodo successivo',
+    navToday: 'Oggi',
+    navAsOf: 'Stato: {day}',
+    navFixed: '{period}, periodo fisso',
+    navInexact: 'Selezionato: {range}. È mostrato il periodo con l\'ultimo giorno selezionato.',
+    navFuture: 'Selezionato: {range}. Non ci sono ancora valori.',
+    navMissing: 'Nessuna selezione della data di Home Assistant trovata in questa dashboard.',
+    navFailed: 'Impossibile caricare: {period}.',
     style: 'Aspetto',
     period_saved: 'Come salvato nel grafico',
     legend: 'Mostra legenda',
@@ -1076,7 +1213,6 @@ const TEXTS = {
     help_vorjahr: 'Mostra accanto a ogni colonna il valore dell\'anno precedente.',
     help_diff: 'Mostra sotto il valore la variazione rispetto all\'anno precedente. Richiede «Confronta con l\'anno precedente».',
     help_offset: '0 è il periodo attuale, −1 quello precedente.',
-    help_follow: 'Periodo e offset seguono quindi la selezione della data nella dashboard energia di Home Assistant.',
     refresh: 'Aggiornamento',
     help_refresh: 'Vuoto: 60 secondi, minimo 15.',
     height: 'Altezza',
@@ -1282,6 +1418,97 @@ const runtimeFor = async (settings) => {
   return {...runtimes.get(key), echarts: sources.echarts, tableCss: sources.tableCss};
 };
 
+// --- Zeitraum wechseln -----------------------------------------------------------------
+// Gerechnet wird mit Tagesnummern (Tage seit 1970) in der Zeitzone von Home Assistant, nie mit der des Browsers.
+
+const DAY_MS = 864e5;
+// Wie die App: weiter zurück nimmt sie bei den Bausteinen nicht an (card_elements.MAX_OFFSET).
+const MAX_OFFSET = 5000;
+// Bausteine mit wählbarem Zeitraum; die übrigen haben feste Spalten oder Jahre.
+const RANGED_ELEMENTS = ['energie.anteile', 'energie.kennzahlen', 'energie.speicher', 'energie.heatmap'];
+const ROLLING_DAYS = {day: 1, week: 7, month: 30, year: 365};
+const RANGE_ORDER = ['day', 'week', 'month', 'quarter', 'year', 'decade'];
+
+const dayNumber = (y, m, d) => Date.UTC(y, m, d) / DAY_MS;
+const dayDate = (day) => new Date(day * DAY_MS);
+const isoDay = (day) => dayDate(day).toISOString().slice(0, 10);
+const parseDay = (iso) => Date.parse(`${iso}T00:00:00Z`) / DAY_MS;
+
+// Der Kalendertag eines Zeitpunkts in einer Zeitzone (ohne oder mit unbekannter Zone: in der des Browsers).
+const dayOf = (date, zone) => {
+  try {
+    const got = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: zone || undefined, year: 'numeric', month: 'numeric', day: 'numeric'})
+      .formatToParts(date).map((part) => [part.type, Number(part.value)]));
+    return dayNumber(got.year, got.month - 1, got.day);
+  } catch (err) {
+    return dayNumber(date.getFullYear(), date.getMonth(), date.getDate());
+  }
+};
+
+// Erster Tag des Zeitraums, in dem ein Tag liegt, und erster Tag des folgenden (Woche ab Montag wie in der App).
+const calendarPeriod = (range, day) => {
+  const date = dayDate(day);
+  const y = date.getUTCFullYear();
+  const m = date.getUTCMonth();
+  if (range === 'week') { const start = day - ((date.getUTCDay() + 6) % 7); return [start, start + 7]; }
+  if (range === 'month') return [dayNumber(y, m, 1), dayNumber(y, m + 1, 1)];
+  if (range === 'quarter') { const q = m - (m % 3); return [dayNumber(y, q, 1), dayNumber(y, q + 3, 1)]; }
+  if (range === 'year') return [dayNumber(y, 0, 1), dayNumber(y + 1, 0, 1)];
+  if (range === 'decade') { const first = y - (y % 10); return [dayNumber(first, 0, 1), dayNumber(first + 10, 0, 1)]; }
+  return [day, day + 1];
+};
+
+// Ein Schritt zurück (-1) oder vor (1): der letzte Tag des Nachbarzeitraums, bei "Letzte 7 Tage" usw. um dessen Länge.
+const stepDay = (range, continuous, day, direction) => {
+  if (continuous) return day + direction * (ROLLING_DAYS[range] || 1);
+  const [start, next] = calendarPeriod(range, day);
+  return direction < 0 ? start - 1 : calendarPeriod(range, next)[1] - 1;
+};
+
+// Wie viele Zeiträume ein Tag zurückliegt (0 = der laufende, negativ = davor).
+const periodsBack = (range, day, today) => {
+  const [a, b] = [day, today].map((value) => calendarPeriod(range, value)[0]);
+  if (range === 'day') return a - b;
+  if (range === 'week') return Math.round((a - b) / 7);
+  const months = ([x, y]) => (x.getUTCFullYear() - y.getUTCFullYear()) * 12 + x.getUTCMonth() - y.getUTCMonth();
+  return months([dayDate(a), dayDate(b)]) / (range === 'year' ? 12 : 1);
+};
+
+// Der Tag, an dem der Zeitraum "offset" Schritte zurück endet (der laufende: heute).
+const dayAtOffset = (range, offset, today) => {
+  let day = today;
+  for (let i = 0; i > offset && i > -MAX_OFFSET; i -= 1) day = stepDay(range, false, day, -1);
+  return day;
+};
+
+// Was die Datumsauswahl von Home Assistant meint: ganze Tage, Wochen, Monate und Jahre haben hier denselben Zeitraum, alles
+// andere (Quartal, letzte 7 Tage, freie Bereiche) nicht (range: null). Beginnt die Woche in Home Assistant am Samstag oder
+// Sonntag, liegt ihr letzter Tag in der Kalenderwoche mit den meisten gemeinsamen Tagen.
+const readSelection = (collection, zone, today) => {
+  if (!(collection?.start instanceof Date)) return null;
+  const first = dayOf(collection.start, zone);
+  const last = Math.max(first, collection.end instanceof Date ? dayOf(collection.end, zone) : today);
+  let range = null;
+  if (first === last) range = 'day';
+  else if (last - first === 6 && [6, 0, 1].includes(dayDate(first).getUTCDay())) range = 'week';
+  else range = ['month', 'year'].find((key) => { const [start, next] = calendarPeriod(key, first); return start === first && next === last + 1; }) || null;
+  return {first, last, range, day: Math.min(last, today), future: first > today};
+};
+
+const formatDays = (locale, first, last, options) => {
+  const format = new Intl.DateTimeFormat(locale, {timeZone: 'UTC', ...options});
+  return first === last ? format.format(dayDate(first)) : format.formatRange(dayDate(first), dayDate(last));
+};
+const formatDay = (locale, day) => formatDays(locale, day, day, {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'});
+// Der Name eines Zeitraums aus seinem ersten und letzten Tag: "Dezember 2026", "21.–27. Dez. 2026", "2026".
+const formatPeriod = (locale, range, continuous, first, last) => {
+  if (first === last) return formatDay(locale, first);
+  if (!continuous && range === 'month') return formatDays(locale, first, first, {month: 'long', year: 'numeric'});
+  if (!continuous && range === 'quarter') return formatDays(locale, first, last, {month: 'short', year: 'numeric'});
+  if (!continuous && (range === 'year' || range === 'decade')) return formatDays(locale, first, range === 'year' ? first : last, {year: 'numeric'});
+  return formatDays(locale, first, last, {day: 'numeric', month: 'short', year: 'numeric'});
+};
+
 // --- Karte -----------------------------------------------------------------------------
 
 // Reihenfolge der Kennzahlen wie in legend-render.js; unbekannte Schlüssel aus der Konfiguration fallen weg.
@@ -1302,6 +1529,24 @@ const STYLE = `
             font-weight: var(--ha-font-weight-normal, 400); line-height: var(--ha-line-height-condensed, 1.2); letter-spacing: -0.012em;
             color: var(--ha-card-header-color, var(--primary-text-color)); }
   .body { position: relative; padding: 8px 8px 12px; }
+  .nav { display: flex; align-items: center; gap: 4px; min-height: 28px; padding: 4px 16px 0; font-size: var(--ha-font-size-m, 14px);
+         color: var(--secondary-text-color); }
+  /* Ohne Titel beginnt die Karte mit dieser Zeile. */
+  .header[hidden] ~ .nav { padding-top: 12px; }
+  .nav svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  /* Ein span, weil „hidden“ als Eigenschaft bei SVG nichts bewirkt. */
+  .nav-icon { display: inline-flex; margin-right: 4px; }
+  .nav-icon svg { width: 18px; height: 18px; }
+  .nav-label { min-width: 0; color: var(--primary-text-color); font-variant-numeric: tabular-nums; }
+  .nav-button, .nav-today { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; flex: none;
+         background: none; border: 0; border-radius: 22px; padding: 0; font: inherit; color: var(--primary-text-color); cursor: pointer; }
+  /* Der Pfeil selbst steht auf der Kante des Titels, die Tippfläche ragt darüber hinaus. */
+  .nav-prev { margin-left: -12px; }
+  .nav-button[aria-disabled="true"] { opacity: .35; cursor: default; }
+  .nav-today { margin-left: auto; padding: 0 12px; color: var(--primary-color); font-weight: var(--ha-font-weight-medium, 500); }
+  .nav-button:focus-visible, .nav-today:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -4px; }
+  @media (hover: hover) { .nav-button:not([aria-disabled="true"]):hover, .nav-today:hover { background: var(--secondary-background-color, rgba(127, 127, 127, .08)); } }
+  .nav-hint { padding: 2px 16px 0; font-size: 12px; color: var(--secondary-text-color); }
   .chart { width: 100%; }
   .note { padding: 16px; color: var(--secondary-text-color); }
   .note.error { color: var(--error-color); }
@@ -1378,10 +1623,20 @@ class ZeitarchivCard extends HTMLElement {
     this._hidden = new Set();
     this._lastGood = 0;
     this._failures = 0;
+    this._navSeq = 0;
+    this._resetNav();
     this.shadowRoot.innerHTML = `<style>${STYLE}</style>
       <ha-card>
         <div class="header" part="header" hidden></div>
         <div class="action-key" hidden></div>
+        <div class="nav" hidden>
+          <button type="button" class="nav-button nav-prev" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></span>
+          <span class="nav-label" aria-live="polite"></span>
+          <button type="button" class="nav-button nav-next" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          <button type="button" class="nav-today" hidden></button>
+        </div>
+        <div class="nav-hint" role="status" hidden></div>
         <div class="body">
           <div class="chart" role="img" hidden></div>
           <div class="legend" hidden></div>
@@ -1402,6 +1657,10 @@ class ZeitarchivCard extends HTMLElement {
       tableWrap: this.shadowRoot.querySelector('.tablewrap'),
       tableCss: this.shadowRoot.querySelector('.tablecss'),
       actionKey: this.shadowRoot.querySelector('.action-key'),
+      nav: this.shadowRoot.querySelector('.nav'), navIcon: this.shadowRoot.querySelector('.nav-icon'),
+      navLabel: this.shadowRoot.querySelector('.nav-label'), navHint: this.shadowRoot.querySelector('.nav-hint'),
+      navPrev: this.shadowRoot.querySelector('.nav-prev'), navNext: this.shadowRoot.querySelector('.nav-next'),
+      navToday: this.shadowRoot.querySelector('.nav-today'),
     };
     this._els.card = this.shadowRoot.querySelector('ha-card');
     this._actionTarget = null;
@@ -1409,6 +1668,18 @@ class ZeitarchivCard extends HTMLElement {
     this._wireTableTips();
     this._wireAction();
     this._wireLegend();
+    this._wireNav();
+  }
+
+  // Der gewählte Zeitraum gilt nur, solange die Karte offen ist (bewusst nicht gespeichert).
+  _resetNav() {
+    this._navDay = null;
+    this._navOffset = null;
+    this._navFailed = null;
+    this._drawn = null;
+    this._fixedChart = false;
+    this._selectionMissing = false;
+    this._askedSelection = undefined;
   }
 
   // Tippen: die Standard-Aktion von Home Assistant (tap_action). Die Karte löst nur das Ereignis aus,
@@ -1569,6 +1840,7 @@ class ZeitarchivCard extends HTMLElement {
     this._lastGood = 0;
     this._failures = 0;
     this._generation += 1;
+    this._resetNav();
     this._applyAction();
     this._followEnergy();
     if (this._hass) this._load();
@@ -1629,8 +1901,7 @@ class ZeitarchivCard extends HTMLElement {
   disconnectedCallback() {
     clearTimeout(this._timer);
     this._timer = null;
-    this._unfollow?.();
-    this._unfollow = null;
+    this._stopFollowing();
     this._observer?.disconnect();
     window.removeEventListener('scroll', this._hideTableTip, true);
     this._hideTableTip();
@@ -1669,7 +1940,9 @@ class ZeitarchivCard extends HTMLElement {
   }
 
   // Die Anfrage an Home Assistant: Entitäten direkt oder ein gespeichertes Chart.
-  _request() {
+  _request() { return this._applyNavigation(this._baseRequest()); }
+
+  _baseRequest() {
     const config = this._config;
     // Breite der Karte: der Zeitstrahl in Jahr und Dekade wird in dieser Breite vom Server zusammengefasst.
     const px = Math.min(4000, Math.max(0, Math.round(this.getBoundingClientRect().width)));
@@ -1687,16 +1960,7 @@ class ZeitarchivCard extends HTMLElement {
       if (Array.isArray(config.values) && config.values.length) request.values = config.values;
       if (config.sparkline === false) request.sparkline = false;
       if (config.period && ['day', 'week', 'month', 'year'].includes(config.period)) request.range = config.period;
-      if (Number(config.offset) < 0) request.offset = Math.max(-60, Math.round(Number(config.offset)));
-      // Optional: die Datumsauswahl der Energie von Home Assistant. Sie steht nur zur Verfügung, wenn schon eine Energie-Ansicht sie
-      // angelegt hat (hass.connection._energy); sonst gilt der feste Zeitraum der Karte.
-      const energy = config.follow_energy_date ? this._energyPeriod() : null;
-      if (energy) {
-        request.range = energy.range;
-        request.offset = energy.offset;
-        // Die Heatmap kennt nur Woche, Monat und Jahr: ein gewählter Tag zeigt die Woche, in der er liegt.
-        if (energy.range === 'day' && config.element === 'energie.heatmap') { request.range = 'week'; request.offset = energy.weekOffset; }
-      }
+      if (Number(config.offset) < 0) request.offset = this._elementOffset();
       if (config.years != null) request.years = Number(config.years);
       if (config.mode === 'komplett') request.mode = 'komplett';
       if (config.limit != null) request.limit = Number(config.limit);
@@ -1708,84 +1972,266 @@ class ZeitarchivCard extends HTMLElement {
     return request;
   }
 
-  // Zeitraum der Datumsauswahl der Energie von Home Assistant als Bereich und Versatz in Perioden zurück, oder null.
-  // HA legt die Sammlung erst an, wenn eine Energie-Ansicht sie braucht; ihr Aufbau ist nicht dokumentiert (die Quelle nennt
-  // den Zugriff von Karten ausdrücklich), darum jeder Zugriff abgesichert.
-  _energyPeriod() {
+  // --- Zeitraum wechseln ---
+
+  // 'energy' (der Datumsauswahl von Home Assistant folgen), 'arrows' (eigene Pfeile) oder null (fester Zeitraum).
+  // follow_energy_date ist die frühere Schreibweise der Bausteine.
+  _navMode() {
+    const config = this._config;
+    if (!config || !this._hasSource()) return null;
+    if (this._sourceKind() === 'element' && !RANGED_ELEMENTS.includes(config.element)) return null;
+    if (['energy', 'arrows'].includes(config.navigation)) return config.navigation;
+    return !config.navigation && config.follow_energy_date ? 'energy' : null;
+  }
+
+  _sourceKind() {
+    const config = this._config;
+    if (config.entities.length) return 'entities';
+    if (config.element) return 'element';
+    return config.table_id && !config.chart_id ? 'table' : 'chart';
+  }
+
+  _today() { return dayOf(new Date(), this._hass?.config?.time_zone); }
+
+  // Die Sammlung der Datumsauswahl. Home Assistant legt sie seit 2026.4 je Dashboard an (_energy_<Dashboard>), mit
+  // collection_key unter _<Schlüssel>, davor unter _energy. Ihr Aufbau ist nicht dokumentiert (die Quelle nennt den Zugriff
+  // von Karten ausdrücklich), darum jeder Zugriff abgesichert.
+  _energyCollection() {
+    const connection = this._hass?.connection;
+    if (!connection) return null;
+    const key = String(this._config?.collection_key || '').trim();
+    if (key) return connection[`_${key}`] || null;
+    return connection[`_energy_${this._hass.panelUrl}`] || connection._energy || null;
+  }
+
+  _selection() {
     try {
-      const collection = this._hass?.connection?._energy;
-      const start = collection?.start;
-      if (!(start instanceof Date)) return null;
-      const end = collection.end instanceof Date ? collection.end : new Date();
-      const days = (end - start) / 864e5;
-      // Kalenderteile in der Zeitzone von Home Assistant (wie die Sammlung selbst), nicht in der des Browsers.
-      const zone = this._hass?.config?.time_zone;
-      const parts = (date) => {
-        let y = date.getFullYear(); let m = date.getMonth(); let d = date.getDate(); let wd = date.getDay();
-        if (zone) {
-          try {
-            const got = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: zone, year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short'})
-              .formatToParts(date).map((part) => [part.type, part.value]));
-            y = Number(got.year); m = Number(got.month) - 1; d = Number(got.day);
-            wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(got.weekday);
-          } catch (err) { /* unbekannte Zeitzone: Browserzeit */ }
-        }
-        return {y, m, d, wd, day: Date.UTC(y, m, d)};
-      };
-      const s = parts(start);
-      const n = parts(new Date());
-      let range;
-      let offset;
-      let weekOffset;
-      if (days <= 1.5) {
-        range = 'day';
-        offset = Math.round((s.day - n.day) / 864e5);
-        // Montag der Woche des gewählten Tages gegen Montag der laufenden Woche (wie die Wochenansicht der App).
-        weekOffset = Math.round(((s.day - ((s.wd + 6) % 7) * 864e5) - (n.day - ((n.wd + 6) % 7) * 864e5)) / (7 * 864e5));
-      }
-      else if (days <= 8) {
-        // Wochenanfang der laufenden Woche mit demselben Wochentag wie der gewählte Start vergleichen,
-        // sonst rundet eine rohe Tagesdifferenz ab dem vierten Wochentag auf die falsche Woche.
-        range = 'week';
-        const thisWeek = n.day - ((n.wd - s.wd + 7) % 7) * 864e5;
-        offset = Math.round((s.day - thisWeek) / (7 * 864e5));
-      }
-      else if (days <= 32) { range = 'month'; offset = (s.y - n.y) * 12 + s.m - n.m; }
-      else if (days <= 370) { range = 'year'; offset = s.y - n.y; }
-      else return null;
-      return {range, offset: Math.max(-60, Math.min(0, offset)), weekOffset: Math.max(-60, Math.min(0, weekOffset ?? offset))};
+      return readSelection(this._energyCollection(), this._hass?.config?.time_zone, this._today());
     } catch (err) {
       return null;
     }
   }
 
-  // Wechselt die Datumsauswahl, lädt die Karte neu; abgemeldet wird beim Entfernen der Karte.
-  _followEnergy() {
-    this._unfollow?.();
-    this._unfollow = null;
-    const collection = this._hass?.connection?._energy;
-    if (!this._config?.follow_energy_date || typeof collection?.subscribe !== 'function') return;
+  _selectionKey() {
+    const selection = this._navMode() === 'energy' ? this._selection() : null;
+    return selection ? `${selection.first}|${selection.last}` : '';
+  }
+
+  // Meldet sich an der Datumsauswahl an. Gibt es sie noch nicht (sie kann nach der Karte entstehen), wird kurz weitergesucht;
+  // danach sagt die Zeile, dass sie fehlt, und jede Aktualisierung sucht noch einmal.
+  _followEnergy(tries = 0) {
+    this._stopFollowing();
+    if (this._navMode() !== 'energy' || !this._hass) return;
+    const collection = this._energyCollection();
+    if (typeof collection?.subscribe !== 'function') {
+      if (tries < 10) this._findTimer = setTimeout(() => { if (this.isConnected) this._followEnergy(tries + 1); }, 500);
+      else { this._selectionMissing = true; this._updateNav(); }
+      return;
+    }
+    this._collection = collection;
+    this._selectionMissing = false;
     try {
-      let first = true;
-      const stop = collection.subscribe(() => {
-        if (first) { first = false; return; }
-        this._load();
-      });
+      const stop = collection.subscribe(() => this._selectionChanged());
       this._unfollow = typeof stop === 'function' ? stop : null;
     } catch (err) {
       this._unfollow = null;
     }
+    if (tries) this._selectionChanged();
+  }
+
+  _stopFollowing() {
+    clearTimeout(this._findTimer);
+    this._unfollow?.();
+    this._unfollow = null;
+    this._collection = null;
+  }
+
+  // Home Assistant meldet auch neue Werte zur selben Auswahl; geladen wird nur, wenn sie sich seit dem letzten Abruf änderte.
+  _selectionChanged() {
+    if (this._askedSelection !== undefined && this._selectionKey() !== this._askedSelection) this._navigate();
+  }
+
+  // Neuer Zeitraum: Eine noch laufende Antwort zum alten wird nicht mehr gezeichnet.
+  _navigate() {
+    this._navSeq += 1;
+    this._navFailed = null;
+    this._load();
+  }
+
+  // Bereich eines Bausteins ohne eigene Angabe: der Monat, wie in der App.
+  _elementRange() { return RANGE_ORDER.slice(0, 5).includes(this._config.period) ? this._config.period : 'month'; }
+
+  _elementOffset() { return Math.max(-MAX_OFFSET, Math.min(0, Math.round(Number(this._config.offset) || 0))); }
+
+  // Trägt den gewählten Zeitraum in die Anfrage ein.
+  _applyNavigation(request) {
+    const mode = this._navMode();
+    if (!mode) return request;
+    const today = this._today();
+    const kind = this._sourceKind();
+    if (mode === 'arrows') {
+      if (kind === 'element') return {...request, range: this._elementRange(), offset: this._navOffset ?? this._elementOffset()};
+      return this._navDay == null || this._navDay >= today ? request : {...request, at: isoDay(this._navDay)};
+    }
+    const selection = this._selection();
+    if (!selection) return request;
+    if (kind === 'element') {
+      let range = selection.range || this._elementRange();
+      // Die Heatmap kennt nur Woche, Monat und Jahr: ein gewählter Tag zeigt die Woche, in der er liegt.
+      if (range === 'day' && this._config.element === 'energie.heatmap') range = 'week';
+      return {...request, range, offset: Math.max(-MAX_OFFSET, periodsBack(range, selection.day, today))};
+    }
+    const next = {...request};
+    if (selection.day < today) next.at = isoDay(selection.day);
+    // Tabellen behalten ihre Spalten, ein im Chart gespeicherter fester Zeitraum bleibt stehen.
+    if (selection.range && kind !== 'table' && !this._fixedChart) next.period = selection.range;
+    return next;
+  }
+
+  // Schrittweite der Pfeile und ob es sie gibt: der Zeitraum, den die letzte Antwort zeigt.
+  _navStep() {
+    const kind = this._sourceKind();
+    if (kind === 'element') return {range: this._elementRange(), continuous: false};
+    const result = this._drawn?.result;
+    if (kind === 'table') {
+      const shown = (result?.table?.columns || []).filter((column) => !column.hidden).map((column) => column.range_key);
+      return {range: shown.includes('hour') ? 'day' : RANGE_ORDER.find((range) => shown.includes(range)) || 'day', continuous: false};
+    }
+    // Ohne Antwort ist der Zeitraum des Charts unbekannt; eine einzelne Stunde kann ein Tag als Stichtag nicht wählen.
+    if (!RANGE_ORDER.includes(result?.spec?.range) || this._isFixed(result)) return null;
+    return {range: result.spec.range, continuous: result.spec.continuous === 'true' || result.spec.continuous === true};
+  }
+
+  _isFixed(result) { return Boolean(result?.fixed) && !this._config.period; }
+
+  _step(direction) {
+    const step = this._navStep();
+    if (!step) return;
+    const today = this._today();
+    if (this._sourceKind() === 'element') {
+      const offset = this._navOffset ?? this._elementOffset();
+      if (direction > 0 && offset >= 0) return;
+      this._navOffset = Math.max(-MAX_OFFSET, Math.min(0, offset + direction));
+    } else {
+      if (direction > 0 && this._navDay == null) return;
+      const day = stepDay(step.range, step.continuous, this._navDay ?? today, direction);
+      const running = !step.continuous && calendarPeriod(step.range, today)[0] <= day;
+      this._navDay = day >= today || running ? null : day;
+    }
+    this._navigate();
+    this._updateNav(true);
+  }
+
+  _stepToday() {
+    this._navDay = null;
+    this._navOffset = this._sourceKind() === 'element' ? 0 : null;
+    this._navigate();
+    this._updateNav(true);
+    // „Heute“ verschwindet damit; der Fokus bleibt in der Zeile.
+    this._els.navPrev.focus();
+  }
+
+  // Der Name des Zeitraums einer Anfrage; mit Antwort aus deren Fenster, sonst gerechnet (solange sie noch lädt).
+  _periodName(request, result) {
+    const locale = dateTimeLocale(this._hass);
+    const today = this._today();
+    const kind = this._sourceKind();
+    if (kind === 'table') return text(this._hass, 'navAsOf', {day: formatDay(locale, request.at ? parseDay(request.at) : today)});
+    let range;
+    let continuous = false;
+    let day = request.at ? parseDay(request.at) : today;
+    if (kind === 'element') {
+      range = request.range || this._elementRange();
+      day = dayAtOffset(range, request.offset ?? this._elementOffset(), today);
+    } else {
+      const zone = result?.env?.timezone || this._hass?.config?.time_zone;
+      const start = result?.data?.window_start;
+      const end = result?.data?.period_end ?? result?.data?.window_end;
+      const spec = result?.spec || this._drawn?.result?.spec;
+      if (!RANGE_ORDER.includes(spec?.range) && spec?.range !== 'hour') return '';
+      range = spec.range;
+      continuous = spec.continuous === 'true' || spec.continuous === true;
+      if (Number.isFinite(start) && Number.isFinite(end)) {
+        return formatPeriod(locale, range, continuous, dayOf(new Date(start * 1000), zone), dayOf(new Date(end * 1000 - 1000), zone));
+      }
+    }
+    if (continuous) return formatPeriod(locale, range, true, day - (ROLLING_DAYS[range] || 1) + 1, day);
+    const [first, next] = calendarPeriod(range, day);
+    return formatPeriod(locale, range, false, first, next - 1);
+  }
+
+  // Die Zeile unter dem Titel: der Zeitraum, der wirklich zu sehen ist. Nur nach einem Klick auf die Pfeile steht der neue
+  // schon da, während er lädt.
+  _updateNav(pending = false) {
+    const {nav, navIcon, navLabel, navHint, navPrev, navNext, navToday} = this._els;
+    const mode = this._navMode();
+    nav.hidden = !mode || !this._hass;
+    navHint.hidden = true;
+    if (nav.hidden) return;
+    const kind = this._sourceKind();
+    const drawn = this._drawn;
+    const fixed = this._isFixed(drawn?.result);
+    const name = pending || !drawn ? this._periodName(this._request(), null) : this._periodName(drawn.request, drawn.result);
+    navLabel.textContent = fixed && name ? text(this._hass, 'navFixed', {period: name}) : name;
+    const arrows = mode === 'arrows' && Boolean(this._navStep());
+    const back = kind === 'element' ? (this._navOffset ?? this._elementOffset()) < 0 : this._navDay != null;
+    navIcon.hidden = arrows;
+    navPrev.hidden = navNext.hidden = !arrows;
+    navToday.hidden = !arrows || !back;
+    navPrev.setAttribute('aria-label', text(this._hass, 'navPrev'));
+    navNext.setAttribute('aria-label', text(this._hass, 'navNext'));
+    // Nicht „disabled“: der Knopf verlöre sonst beim letzten Schritt den Tastaturfokus.
+    navNext.setAttribute('aria-disabled', String(!back));
+    navToday.textContent = text(this._hass, 'navToday');
+    const hint = this._navHintText(mode, kind, fixed);
+    navHint.textContent = hint;
+    navHint.hidden = !hint;
+  }
+
+  _navHintText(mode, kind, fixed) {
+    if (this._navFailed) return text(this._hass, 'navFailed', {period: this._navFailed});
+    if (mode !== 'energy' || fixed) return '';
+    const selection = this._selection();
+    if (!selection) return this._selectionMissing ? text(this._hass, 'navMissing') : '';
+    const range = formatPeriod(dateTimeLocale(this._hass), selection.range, false, selection.first, selection.last);
+    if (selection.future) return text(this._hass, 'navFuture', {range});
+    // Tabellen zeigen immer den Stand eines Tages; dort weicht nichts ab.
+    if (kind === 'table') return '';
+    const other = kind === 'element' && selection.range === 'day' && this._config.element === 'energie.heatmap';
+    return !selection.range || other ? text(this._hass, 'navInexact', {range}) : '';
+  }
+
+  _sameNavigation(a, b) { return ['at', 'period', 'range', 'offset'].every((key) => a[key] === b[key]); }
+
+  _wireNav() {
+    const {navPrev, navNext, navToday} = this._els;
+    const on = (el, action) => el.addEventListener('click', (event) => { event.stopPropagation(); action(); });
+    on(navPrev, () => this._step(-1));
+    on(navNext, () => this._step(1));
+    on(navToday, () => this._stepToday());
+  }
+
+  // Ein abgeschlossener Zeitraum ändert sich nicht mehr: keine regelmäßige Aktualisierung. Nur, wenn die Karte ihn über die
+  // Navigation zeigt; ohne sie bleibt alles beim eingestellten Takt.
+  _finished() {
+    const {request, result} = this._drawn || {};
+    if (!result || !this._navMode() || this._failures) return false;
+    if (request.type === 'zeitarchiv/card/element') return request.offset < 0;
+    if (!request.at) return false;
+    if (result.table) return (result.query?.columns || []).every((column) => column.is_current === false);
+    const end = result.data?.period_end ?? result.data?.window_end;
+    return Number.isFinite(end) && end * 1000 <= Date.now();
   }
 
   _stale() {
-    return Date.now() - this._lastGood > Math.max(15, Number(this._config?.refresh) || 60) * 1000;
+    return !this._finished() && Date.now() - this._lastGood > Math.max(15, Number(this._config?.refresh) || 60) * 1000;
   }
 
   _schedule() {
     clearTimeout(this._timer);
     if (!this.isConnected) return;
     this._timer = setTimeout(() => {
-      if (!document.hidden && this._visible) this._load();
+      if (!document.hidden && this._visible && !this._finished()) this._load();
       else this._schedule();
     }, retryDelaySeconds(this._failures, this._config?.refresh) * 1000);
   }
@@ -1814,28 +2260,50 @@ class ZeitarchivCard extends HTMLElement {
     // Läuft schon eine Anfrage (alte Konfiguration), wird danach sofort neu geladen, statt ihr Ergebnis
     // bis zur nächsten Aktualisierung stehen zu lassen.
     if (this._loading) { this._reload = true; return; }
-    // Legt die Energie-Ansicht die Datumsauswahl erst nach der Karte an, entstand beim Einhängen kein Abo: hier nachholen.
-    if (this._config.follow_energy_date && !this._unfollow && this.isConnected) this._followEnergy();
+    // Die Datumsauswahl kann später entstehen oder ersetzt werden: dann hier neu anmelden.
+    if (this._navMode() === 'energy' && this.isConnected && this._energyCollection() !== this._collection && (this._collection || this._selectionMissing)) this._followEnergy();
     if (!this._hasSource()) { this._showNote('chooseChart'); return; }
     if (this._config.entities.length > MAX_ENTITIES) { this._showNote('tooManyEntities', true, {max: MAX_ENTITIES}); return; }
     this._loading = true;
     const generation = this._generation;
+    const navSeq = this._navSeq;
+    const current = () => generation === this._generation && navSeq === this._navSeq;
+    const request = this._request();
+    this._askedSelection = this._selectionKey();
+    if (!this._drawn) this._updateNav(true);
     try {
-      const result = await this._hass.callWS(this._request());
-      if (generation === this._generation) {
-        await this._draw(result);
-        this._lastGood = Date.now();
-        this._failures = 0;
-        this._els.badge.hidden = true;
+      const result = await this._hass.callWS(request);
+      if (current()) {
+        if (result?.fixed && request.period && !this._config.period) {
+          // Das Chart hat einen gespeicherten festen Zeitraum, den die Datumsauswahl nicht überschreibt: noch einmal ohne sie.
+          this._fixedChart = true;
+          this._navSeq += 1;
+        } else {
+          this._pastPeriod = false;
+          const before = this._drawn;
+          this._drawn = {request, result};
+          this._failures = 0;
+          this._pastPeriod = this._finished();
+          try {
+            await this._draw(result);
+          } catch (err) {
+            this._drawn = before;
+            throw err;
+          }
+          this._lastGood = Date.now();
+          this._navFailed = null;
+          this._els.badge.hidden = true;
+          if (current()) this._updateNav();
+        }
       }
     } catch (err) {
-      if (generation === this._generation) {
+      if (current()) {
         this._failures += 1;
-        this._fail(err);
+        this._fail(err, request);
       }
     } finally {
       this._loading = false;
-      if (this._reload || generation !== this._generation) {
+      if (this._reload || !current()) {
         this._reload = false;
         this._load();
       } else {
@@ -1844,7 +2312,7 @@ class ZeitarchivCard extends HTMLElement {
     }
   }
 
-  _fail(err) {
+  _fail(err, request = null) {
     let key = err && typeof err === 'object' && err.code && TEXTS.en[err.code] ? err.code : (err && err.script ? 'script' : 'unknown');
     // Home Assistant weist die Anfrage selbst ab, etwa bei einem Tippfehler in der YAML (period: monat). Das ändert sich nicht
     // von allein: gleich der längste Abstand bis zum nächsten Versuch.
@@ -1856,6 +2324,16 @@ class ZeitarchivCard extends HTMLElement {
     // Ein Ausfall nach einem guten Stand lässt das Bild stehen und sagt nur, wie alt es ist.
     // Auch Fehler ohne bekannten Code (Verbindungsabbruch, HA-Neustart) gehören dazu; Skriptfehler (key 'script') nicht.
     if (this._shown && this._lastGood && ['unreachable', 'busy', 'auth_failed', 'too_large', 'app_error', 'unknown'].includes(key)) {
+      // Der gewählte Zeitraum kam nicht an: Das alte Bild bleibt, die Zeile nennt dessen Zeitraum und was fehlt.
+      if (request && this._navMode() && this._drawn && !this._sameNavigation(request, this._drawn.request)) {
+        this._navFailed = this._periodName(request, null);
+        if (this._navMode() === 'arrows') {
+          this._navDay = this._drawn.request.at ? parseDay(this._drawn.request.at) : null;
+          this._navOffset = this._drawn.request.offset ?? null;
+        }
+        this._updateNav();
+        return;
+      }
       // Nur „nicht erreichbar“ sagt das auch; bei den übrigen Fehlern steht die Ursache im Hinweistext des Badges.
       this._els.badge.textContent = text(this._hass, key === 'unreachable' ? 'stale' : 'staleError', {min: Math.max(1, Math.round((Date.now() - this._lastGood) / 60000))});
       this._els.badge.title = key === 'unreachable' || key === 'unknown' ? '' : text(this._hass, key);
@@ -1950,7 +2428,7 @@ class ZeitarchivCard extends HTMLElement {
     const style = this._legendStyle(this._chartLegendStyle);
     this._legend = {
       items: runtime.LegendRender.buildLegendItems({series, data: result.data, spec, multiYear}),
-      legendMetrics: Array.isArray(metrics) ? metrics : [], showStats: true, style,
+      legendMetrics: Array.isArray(metrics) ? metrics : [], showStats: true, style, past: Boolean(this._pastPeriod),
     };
     this._legendRender = runtime.LegendRender;
     box.className = 'legend values dtile-legend is-visible';
@@ -2313,6 +2791,12 @@ class ZeitarchivCard extends HTMLElement {
 
 // --- Editor ----------------------------------------------------------------------------
 
+// Wie die Karte den Zeitraum wechselt, als Wert des Feldes; follow_energy_date ist die frühere Schreibweise.
+const navigationOf = (config) => {
+  if (['energy', 'arrows'].includes(config?.navigation)) return config.navigation;
+  return !config?.navigation && config?.follow_energy_date ? 'energy' : 'off';
+};
+
 class ZeitarchivCardEditor extends HTMLElement {
   constructor() {
     super();
@@ -2422,6 +2906,9 @@ class ZeitarchivCardEditor extends HTMLElement {
       label: item.supported ? item.name : `${item.name} (${label('notSupportedShort')})`,
     }));
     const select = (name, options) => ({name, selector: {select: {mode: 'dropdown', options}}});
+    // Zeitraum wechseln: für alle Quellen dasselbe Feld; der Schlüssel nur dort, wo er etwas bewirkt.
+    const navigation = [select('navigation', ['off', 'energy', 'arrows'].map((value) => ({value, label: label(`navigation_${value}`)}))),
+      ...(navigationOf(this._config) === 'energy' ? [{name: 'collection_key', selector: {text: {}}}] : [])];
     const tableOptions = this._tables.map((item) => ({value: String(item.id), label: item.name}));
     const schema = [select('source', [
       {value: 'chart', label: label('sourceChart')}, {value: 'table', label: label('sourceTable')},
@@ -2434,6 +2921,7 @@ class ZeitarchivCardEditor extends HTMLElement {
         {name: 'entities', required: true, selector: {entity: {multiple: true, include_entities: [...new Set([
           ...(this._config.entities || []), ...(this._entities || []).map((e) => e.entity_id)])]}}},
         select('period', PERIODS.map((value) => ({value, label: label(`period_${value}`)}))),
+        ...navigation,
         // Stapeln und Prozent gibt es nur, wo es Balken zu stapeln gibt (draw(): stackedActive); sonst bleibt der Wert in der YAML,
         // das Feld fehlt im Formular.
         ...(this._stackable() ? [select('style', ['auto', 'stacked', 'percent'].map((value) => ({value, label: label(`style_${value}`)})))] : []),
@@ -2472,7 +2960,7 @@ class ZeitarchivCardEditor extends HTMLElement {
           schema: [
             select('period', chosen.ranges.map((value) => ({value, label: label(`period_${value}`)}))),
             {name: 'offset', selector: {number: {min: -60, max: 0, step: 1, mode: 'box'}}},
-            {name: 'follow_energy_date', selector: {boolean: {}}},
+            ...navigation,
           ],
         });
       }
@@ -2487,11 +2975,12 @@ class ZeitarchivCardEditor extends HTMLElement {
         );
       }
     } else if (this._source === 'table') {
-      schema.push({...select('table_id', tableOptions), required: true});
+      schema.push({...select('table_id', tableOptions), required: true}, ...navigation);
     } else {
       schema.push(
         {...select('chart_id', chartOptions), required: true},
         select('period', ['saved', ...PERIODS].map((value) => ({value, label: label(`period_${value}`)}))),
+        ...navigation,
       );
     }
     if (this._source !== 'table' && this._source !== 'element') {
@@ -2539,6 +3028,7 @@ class ZeitarchivCardEditor extends HTMLElement {
     } else if (this._source === 'chart') {
       data.period = data.period || 'saved';
     }
+    data.navigation = navigationOf(data);
     data.legend = data.legend !== false;
     data.legend_style = data.legend_style || 'chart';
     data.legend_size = data.legend_size || 'chart';
@@ -2559,7 +3049,6 @@ class ZeitarchivCardEditor extends HTMLElement {
       if (chosen?.ranges?.length) {
         data.period = chosen.ranges.includes(data.period) ? data.period : (chosen.ranges.includes('month') ? 'month' : chosen.ranges[0]);
         data.offset = Number(data.offset) || 0;
-        data.follow_energy_date = Boolean(data.follow_energy_date);
       }
       if (chosen && /monatsvergleich$/.test(chosen.key)) data.band = data.band !== false;
       if (chosen?.roles?.length) data.role = data.role || chosen.roles[0];
@@ -2579,7 +3068,7 @@ class ZeitarchivCardEditor extends HTMLElement {
       this._retryFailed();
       delete next.chart_id; delete next.table_id; delete next.entities; delete next.period; delete next.style; delete next.legend;
       delete next.legend_style; delete next.legend_size; delete next.legend_metrics;
-      delete next.element; delete next.columns; delete next.vorjahr; delete next.diff; delete next.role; delete next.years; delete next.group; delete next.metric; delete next.band; delete next.side; delete next.offset; delete next.follow_energy_date; delete next.values; delete next.sparkline; delete next.mode; delete next.limit;
+      delete next.element; delete next.columns; delete next.vorjahr; delete next.diff; delete next.role; delete next.years; delete next.group; delete next.metric; delete next.band; delete next.side; delete next.offset; delete next.navigation; delete next.collection_key; delete next.values; delete next.sparkline; delete next.mode; delete next.limit;
       if (source === 'entities') this._loadEntities();
       if (source === 'element') this._loadElements();
     }
@@ -2598,7 +3087,7 @@ class ZeitarchivCardEditor extends HTMLElement {
     if (!Array.isArray(next.legend_metrics) || !next.legend_metrics.length || next.legend === false || ['table', 'element'].includes(this._source)) delete next.legend_metrics;
     if (this._source !== 'chart') delete next.chart_id;
     if (this._source !== 'table') delete next.table_id;
-    if (this._source !== 'element') for (const key of ['element', 'columns', 'vorjahr', 'diff', 'role', 'years', 'group', 'metric', 'band', 'side', 'offset', 'follow_energy_date', 'values', 'sparkline', 'mode', 'limit']) delete next[key];
+    if (this._source !== 'element') for (const key of ['element', 'columns', 'vorjahr', 'diff', 'role', 'years', 'group', 'metric', 'band', 'side', 'offset', 'values', 'sparkline', 'mode', 'limit']) delete next[key];
     else {
       // Vorgaben nicht in die YAML schreiben: alle Spalten, mit Vorjahr, mit Differenz.
       const all = (this._elements || []).find((item) => item.key === next.element)?.columns || [];
@@ -2629,14 +3118,18 @@ class ZeitarchivCardEditor extends HTMLElement {
         if (!Array.isArray(next.values) || !next.values.length || everything) delete next.values;
         if ((!allValues.length && chosenElement?.key !== 'energie.speicher') || next.sparkline !== false) delete next.sparkline;
         if (!chosenElement?.sides?.length || next.side === chosenElement.sides[0]) delete next.side;
-        if (!chosenElement?.ranges?.length) { delete next.period; delete next.offset; delete next.follow_energy_date; }
+        if (!chosenElement?.ranges?.length) { delete next.period; delete next.offset; delete next.navigation; }
         else {
           if (next.period === (chosenElement.ranges.includes('month') ? 'month' : chosenElement.ranges[0])) delete next.period;
           if (!Number(next.offset)) delete next.offset; else next.offset = Math.max(-60, Math.min(0, Math.round(Number(next.offset))));
-          if (!next.follow_energy_date) delete next.follow_energy_date;
         }
       }
     }
+    // Die frühere Schreibweise der Bausteine (follow_energy_date) geht beim Speichern in navigation auf.
+    delete next.follow_energy_date;
+    if (!['energy', 'arrows'].includes(next.navigation)) delete next.navigation;
+    next.collection_key = String(next.collection_key || '').trim();
+    if (!next.collection_key || next.navigation !== 'energy') delete next.collection_key;
     this._config = {...next, type: 'custom:zeitarchiv-card'};
     this.dispatchEvent(new CustomEvent('config-changed', {detail: {config: this._config}, bubbles: true, composed: true}));
     this._render();
@@ -2648,7 +3141,6 @@ class ZeitarchivCardEditor extends HTMLElement {
     if (!name) return undefined;
     if (name === 'title' && (this._source === 'element' || this._source === 'table')) return text(this._hass, `title_${this._source}`);
     if (this._source === 'element') {
-      if (name === 'follow_energy_date') return text(this._hass, 'element_follow');
       if (ELEMENT_FIELDS.has(name)) return text(this._hass, `element_${name}`);
     }
     return text(this._hass, name);
@@ -2661,10 +3153,10 @@ class ZeitarchivCardEditor extends HTMLElement {
       const described = text(this._hass, key);
       return described === key ? undefined : described;
     }
-    const common = {refresh: 'help_refresh', height: 'help_height'}[schema.name];
+    const common = {refresh: 'help_refresh', height: 'help_height', navigation: `help_navigation_${navigationOf(this._config)}`, collection_key: 'help_collection_key'}[schema.name];
     if (common) return text(this._hass, common);
     if (this._source !== 'element') return undefined;
-    const key = {vorjahr: 'help_vorjahr', diff: 'help_diff', offset: 'help_offset', follow_energy_date: 'help_follow'}[schema.name];
+    const key = {vorjahr: 'help_vorjahr', diff: 'help_diff', offset: 'help_offset'}[schema.name];
     return key ? text(this._hass, key) : undefined;
   }
 
