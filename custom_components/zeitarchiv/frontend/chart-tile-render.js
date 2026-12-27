@@ -100,11 +100,14 @@
     year: {medium: 30 * 24 * 60 * 60, coarse: 90 * 24 * 60 * 60},
     decade: {medium: 365 * 24 * 60 * 60, coarse: 2 * 365 * 24 * 60 * 60},
   };
-  // Ab einem Monat zählt der Kalender statt fester Sekunden: 30-Tage-Abschnitte legten Februar und März in einen Balken.
-  // RESOLUTION_SECONDS gibt dort nur noch die ungefähre Breite an. Gleiche Tabelle in chart_editor.js.
-  const CALENDAR_MONTHS = {
-    year: {medium: 1, coarse: 3},
-    decade: {medium: 12, coarse: 24},
+  // Ab einem Tag zählt der Kalender statt fester Sekunden: 30-Tage-Abschnitte legten Februar und März in einen Balken,
+  // 24-Stunden-Abschnitte bei der Zeitumstellung zwei Tage. RESOLUTION_SECONDS gibt dort nur noch die ungefähre Breite an.
+  // Gleiche Tabelle in chart_editor.js.
+  const CALENDAR_STEPS = {
+    week: {coarse: {days: 1}},
+    month: {medium: {days: 1}, coarse: {days: 7}},
+    year: {medium: {months: 1}, coarse: {months: 3}},
+    decade: {medium: {months: 12}, coarse: {months: 24}},
   };
 
   // ECharts stapelt auf einer Zeit-Achse nach INDEX in den Daten, nicht nach
@@ -169,13 +172,12 @@
   function resamplePoints(points, range, preset, aggregationType, windowStart) {
     const seconds = RESOLUTION_SECONDS[range] && RESOLUTION_SECONDS[range][preset];
     if (!seconds || !points.length || windowStart == null) return points;
-    const months = CALENDAR_MONTHS[range] && CALENDAR_MONTHS[range][preset];
-    const anchor = months ? 0 : bucketAnchor(windowStart, seconds, preset);
-    const originYear = months ? window.ServerTime.parts(windowStart).year : 0;
+    const step = CALENDAR_STEPS[range] && CALENDAR_STEPS[range][preset];
+    const anchor = step ? 0 : bucketAnchor(windowStart, seconds, preset);
     let span = [0, 0];  // letzter Kalenderabschnitt: die Punkte sind sortiert, das spart je Punkt eine Datumsrechnung
     const bucketStart = ts => {
-      if (!months) return anchor + Math.floor((ts - anchor) / seconds) * seconds;
-      if (ts < span[0] || ts >= span[1]) span = window.ServerTime.calendarSpan(ts, months, originYear);
+      if (!step) return anchor + Math.floor((ts - anchor) / seconds) * seconds;
+      if (ts < span[0] || ts >= span[1]) span = window.ServerTime.calendarSpan(ts, step, windowStart);
       return span[0];
     };
     const groups = new Map();

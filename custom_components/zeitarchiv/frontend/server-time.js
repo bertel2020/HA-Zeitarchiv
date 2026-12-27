@@ -63,12 +63,18 @@ window.ServerTime = (() => {
     return ts;
   }
 
-  // Kalenderabschnitt aus `months` Monaten, in dem der Zeitstempel liegt: [Beginn, Ende).
-  // 1, 3 und 12 zählen ab Januar; zwei Jahre brauchen das Jahr, ab dem gepaart wird.
-  function calendarSpan(epochSeconds, months, originYear = 0) {
+  // Kalenderabschnitt, in dem der Zeitstempel liegt: [Beginn, Ende). step ist {months} oder {days}, gezählt ab dem Jahr
+  // bzw. dem Tag von `origin` (Beginn des Fensters). Der Tag der Zeitumstellung hat 23 oder 25 Stunden, zählt aber als einer.
+  function calendarSpan(epochSeconds, step, origin) {
     const p = parts(epochSeconds);
-    const index = Math.floor(((p.year - originYear) * 12 + p.month - 1) / months) * months;
-    return [toEpoch(originYear, index + 1, 1), toEpoch(originYear, index + months + 1, 1)];
+    const o = parts(origin);
+    if (step.months) {
+      const index = Math.floor(((p.year - o.year) * 12 + p.month - 1) / step.months) * step.months;
+      return [toEpoch(o.year, index + 1, 1), toEpoch(o.year, index + step.months + 1, 1)];
+    }
+    const passed = (Date.UTC(p.year, p.month - 1, p.day) - Date.UTC(o.year, o.month - 1, o.day)) / 86400000;
+    const day = o.day + Math.floor(passed / step.days) * step.days;
+    return [toEpoch(o.year, o.month, day), toEpoch(o.year, o.month, day + step.days)];
   }
 
   // Dieselbe Uhrzeit `months` Monate und `days` Tage später (auch negativ).
