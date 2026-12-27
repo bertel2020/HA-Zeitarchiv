@@ -71,27 +71,32 @@ window.ServerTime = (() => {
     return [toEpoch(originYear, index + 1, 1), toEpoch(originYear, index + months + 1, 1)];
   }
 
-  // Dieselbe Uhrzeit am selben Kalendertag `months` Monate später (auch negativ).
-  function addMonths(epochSeconds, months) {
+  // Dieselbe Uhrzeit `months` Monate und `days` Tage später (auch negativ).
+  function addCalendar(epochSeconds, months, days) {
     const p = parts(epochSeconds);
-    return toEpoch(p.year, p.month + months, p.day, p.hour, p.minute);
+    return toEpoch(p.year, p.month + months, p.day + days, p.hour, p.minute);
   }
 
   // Legt eine Vergleichsserie auf die Achse des angezeigten Zeitraums: toAxis(Zeitstempel in s) -> Achsenstelle in ms,
-  // toReal(Achsenstelle in ms) -> echter Zeitpunkt in ms. Sonst zählt die Differenz der beiden Fenster. Beginnt jeder
-  // Punkt einen Monat, wandert er um ganze Monate: März 2024 läge sonst wegen des Schalttags einen Tag neben März 2025,
-  // und der Tooltip ließe die Vergleichszeile weg. Tage nicht, dort fielen 29. Februar und 1. März zusammen.
+  // toReal(Achsenstelle in ms) -> echter Zeitpunkt in ms. Sonst zählt die Differenz der beiden Fenster. Monats- und
+  // Tageswerte wandern um ganze Monate bzw. Tage: März 2024 läge sonst wegen des Schalttags einen Tag neben März 2025,
+  // ein Tag nach der Zeitumstellung eine Stunde daneben, und der Tooltip ließe die Vergleichszeile weg. Tage nicht um
+  // Monate, dort fielen 29. Februar und 1. März zusammen.
   function compareShifter(points, windowStart, compareStart) {
     const shift = windowStart != null && compareStart != null ? windowStart - compareStart : 0;
-    const months = Math.round(shift / (365.25 / 12 * 86400));
-    const monthly = months >= 3 && points.every(({ts}) => {
-      const p = parts(ts);
-      return p.day === 1 && p.hour === 0 && p.minute === 0;
-    });
-    return monthly
-      ? {toAxis: ts => addMonths(ts, months) * 1000, toReal: ms => addMonths(ms / 1000, -months) * 1000}
+    const starts = points.map(({ts}) => parts(ts));
+    const daily = starts.every(p => p.hour === 0 && p.minute === 0);
+    let months = Math.round(shift / (365.25 / 12 * 86400));
+    let days = 0;
+    if (months < 3 || !daily || starts.some(p => p.day !== 1)) {
+      months = 0;
+      days = daily ? Math.round(shift / 86400) : 0;
+      if (Math.abs(shift - days * 86400) > 3600) days = 0;  // mehr als die Zeitumstellung: keine ganzen Tage
+    }
+    return months || days
+      ? {toAxis: ts => addCalendar(ts, months, days) * 1000, toReal: ms => addCalendar(ms / 1000, -months, -days) * 1000}
       : {toAxis: ts => (ts + shift) * 1000, toReal: ms => ms - shift * 1000};
   }
 
-  return {zone: zoneName, withZone, parts, toEpoch, calendarSpan, addMonths, compareShifter};
+  return {zone: zoneName, withZone, parts, toEpoch, calendarSpan, compareShifter};
 })();
