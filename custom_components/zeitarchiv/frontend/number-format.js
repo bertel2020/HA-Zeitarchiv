@@ -144,5 +144,20 @@ window.NumberFormat = (() => {
     });
   }
 
-  return {LOCALE, DECIMAL_SEP, THOUSANDS_SEP, fmt, parse, parseStrict, fmtDuration, harmonizeUnits};
+  // „Werte anzeigen“ mit Vergleich: Die blassen Balken daneben (compareLabel) tragen dieselbe Zahl, aber nur, wenn die
+  // längste Zahl aller Balken in einen Balken passt. Sonst liefen Haupt- und Vergleichszahl ineinander. Entweder alle
+  // oder keine: einzelne fehlende Zahlen sähen nach fehlenden Werten aus. Entschieden wird im labelLayout, weil erst
+  // dort die Balkenbreite feststeht (auch nach dem Ändern der Fenstergröße); ausblenden heißt aus dem Bild schieben,
+  // hideOverlap prüfte nur die Vergleichszahlen untereinander.
+  function fitCompareLabels(seriesList) {
+    const labelled = seriesList.filter(s => s.type === 'bar' && !s.stack && s.label && s.label.show);
+    const longest = Math.max(0, ...labelled.map(s => s.data.reduce(
+      (max, d) => Math.max(max, String(s.label.formatter({value: d, data: d})).length), 0)));
+    labelled.filter(s => s.compareLabel).forEach(s => {
+      s.labelLayout = ({text, labelRect, rect}) => (
+        text && labelRect.width / text.length * longest > rect.width * 1.1 ? {x: -9999, y: -9999} : {});
+    });
+  }
+
+  return {fitCompareLabels, LOCALE, DECIMAL_SEP, THOUSANDS_SEP, fmt, parse, parseStrict, fmtDuration, harmonizeUnits};
 })();

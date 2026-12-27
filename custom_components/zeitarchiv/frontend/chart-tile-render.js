@@ -1511,8 +1511,13 @@
           cmp.stack = cmpStackKey;
           stackNameByKey.set(cmpStackKey, `${stackNameByKey.get(stackKeys[i]) || ''}${hasStackGroups ? ' ' : ''}(${compare.mode === 'year' ? t('Vorjahr') : t('Vorperiode')})`.trim());
         }
+        if (showValues && s.chart_type === 'bar' && !cmpStackKey) {
+          cmp.compareLabel = true;
+          cmp.label = {...echartsSeries[i].label, opacity: 0.75};
+        }
         echartsSeries.push(cmp);
       });
+      NumberFormat.fitCompareLabels(echartsSeries);
     }
     // Summe über jedem Stapel einer absoluten Achse: ein unsichtbares, leeres Segment obenauf, dessen
     // Beschriftung die Summe zeigt. Es liegt im selben Stapel und sitzt deshalb genau über dem Balken.

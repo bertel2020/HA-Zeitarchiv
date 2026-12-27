@@ -10,6 +10,7 @@
   - Until now they all shared the label “Zeitarchiv” and therefore also archived each other's selection
   - Connections that already share a label keep it; removing entities no longer touches those of the other connection
 - **Lovelace card**: The time and date format of the Home Assistant profile now also apply in the card, as does the number format 1'234'567.89
+- **Lovelace card**: With a comparison, “Show values” now also labels the bars of the previous period or previous year, if all numbers fit next to each other
 
 ### Fixed
 
