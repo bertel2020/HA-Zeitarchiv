@@ -246,7 +246,7 @@
     }
     const stackNames = window.ChartTileRender.stackLabels(series, spec);
     const stackMembers = (spec.stackGroups && spec.stackGroups.members) || {};
-    const axisOf = s => window.ChartTileRender.durationSeries(s, spec.timeline) ? ' duration' : s.unit;
+    const axisOf = window.ChartTileRender.stackAxis(series, spec);
     return series.filter(inLegend).flatMap(s => {
       const name = entityNames[s.entity_id] || s.friendly_name;
       // „Kurve einfärben“ (Schwellen, ROADMAP 1.80): der Punkt zeigt den Verlauf der Schwellenfarben.

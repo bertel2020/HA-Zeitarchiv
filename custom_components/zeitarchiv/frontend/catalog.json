@@ -2,6 +2,10 @@
   "en": {
     "(bis {cutoff})": "(until {cutoff})",
     "(bisher)": "(so far)",
+    "+{count} Bereich": {
+      "one": "+{count} panel",
+      "other": "+{count} panels"
+    },
     "+{n} Jahre": "+{n} years",
     "1 Beobachtung": "1 observation",
     "Abweichung": "Deviation",
@@ -188,6 +192,10 @@
   "es": {
     "(bis {cutoff})": "(hasta {cutoff})",
     "(bisher)": "(hasta ahora)",
+    "+{count} Bereich": {
+      "one": "+{count} subgráfico",
+      "other": "+{count} subgráficos"
+    },
     "+{n} Jahre": "+{n} años",
     "1 Beobachtung": "1 observación",
     "Abweichung": "Desviación",
@@ -374,6 +382,10 @@
   "fr": {
     "(bis {cutoff})": "(jusqu'au {cutoff})",
     "(bisher)": "(jusqu'ici)",
+    "+{count} Bereich": {
+      "one": "+{count} panneau",
+      "other": "+{count} panneaux"
+    },
     "+{n} Jahre": "+{n} ans",
     "1 Beobachtung": "1 observation",
     "Abweichung": "Écart",
@@ -560,6 +572,10 @@
   "it": {
     "(bis {cutoff})": "(fino al {cutoff})",
     "(bisher)": "(finora)",
+    "+{count} Bereich": {
+      "one": "+{count} sezione",
+      "other": "+{count} sezioni"
+    },
     "+{n} Jahre": "+{n} anni",
     "1 Beobachtung": "1 osservazione",
     "Abweichung": "Scostamento",
@@ -746,6 +762,10 @@
   "nl": {
     "(bis {cutoff})": "(tot {cutoff})",
     "(bisher)": "(tot nu toe)",
+    "+{count} Bereich": {
+      "one": "+{count} paneel",
+      "other": "+{count} panelen"
+    },
     "+{n} Jahre": "+{n} jaar",
     "1 Beobachtung": "1 waarneming",
     "Abweichung": "Afwijking",
@@ -932,6 +952,12 @@
   "pl": {
     "(bis {cutoff})": "(do {cutoff})",
     "(bisher)": "(dotychczas)",
+    "+{count} Bereich": {
+      "one": "+{count} panel",
+      "few": "+{count} panele",
+      "many": "+{count} paneli",
+      "other": "+{count} panelu"
+    },
     "+{n} Jahre": "+{n} lat",
     "1 Beobachtung": "1 obserwacja",
     "Abweichung": "Odchylenie",
@@ -1124,6 +1150,10 @@
   "pt": {
     "(bis {cutoff})": "(até {cutoff})",
     "(bisher)": "(até agora)",
+    "+{count} Bereich": {
+      "one": "+{count} subgráfico",
+      "other": "+{count} subgráficos"
+    },
     "+{n} Jahre": "+{n} anos",
     "1 Beobachtung": "1 observação",
     "Abweichung": "Desvio",

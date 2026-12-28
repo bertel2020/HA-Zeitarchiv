@@ -110,6 +110,18 @@
     decade: {medium: {months: 12}, coarse: {months: 24}},
   };
 
+  // Zeitabschnitt eines Balkens für ChartAreas.barLayout(). Gleiche Funktion in chart_editor.js.
+  function barResolution(range, preset, aggregationType) {
+    const auto = {
+      hour: {seconds: aggregationType === 'counter' ? 300 : 60}, day: {seconds: 3600},
+      week: {days: 1}, month: {days: 1}, year: {months: 1}, decade: {months: 12},
+    }[range];
+    const seconds = (RESOLUTION_SECONDS[range] || {})[preset];
+    const chosen = (CALENDAR_STEPS[range] || {})[preset] || {seconds};
+    const length = step => step.seconds || (step.days || step.months * 30) * 86400;
+    return seconds && length(chosen) > length(auto) ? {step: chosen, preset} : {step: auto, preset: 'auto'};
+  }
+
   // ECharts stapelt auf einer Zeit-Achse nach INDEX in den Daten, nicht nach
   // Zeitstempel (nachgemessen mit ECharts 5.6: Serie B mit Beginn im April
   // landete auf Serie A vom Januar). Der Server liefert Buckets aber erst ab
@@ -851,6 +863,9 @@
     // Schwellen je Serie (saved_charts.thresholds, ROADMAP 1.80), siehe thresholdDecor().
     let thresholds = {};
     try { thresholds = JSON.parse(ds.thresholds || '{}') || {}; } catch (e) { thresholds = {}; }
+    // Bereiche (saved_charts.chart_areas, siehe chart-areas.js). Eine ältere App schickt sie nicht: eine Zeichenfläche.
+    let chartAreas = {};
+    try { chartAreas = JSON.parse(ds.chartAreas || '{}') || {}; } catch (e) { chartAreas = {}; }
     // "Ausrichtung" (Optionen-Menü, nur bei Auflösung "Voll") — siehe
     // horizontalActive in draw() (chart_editor.js-Parität).
     const horizontal = ds.horizontal === 'true';
@@ -860,7 +875,7 @@
     const spec = {
       entityIds, entityNames, colorFor, range, continuous, resolutionPreset, dynamicYAxis, animation,
       chartType, timeline, donut, donutAggregation, effectiveDecimals, showValues, averageLine,
-      averageStyle, areaFill, showPoints, stacked, normalize, stackGroups, seriesStyle, thresholds, horizontal, heatmapStates,
+      averageStyle, areaFill, showPoints, stacked, normalize, stackGroups, seriesStyle, thresholds, chartAreas, horizontal, heatmapStates,
       periodAnchor: ds.periodAnchor || '',
       compareSettings: ds.compareSettings || '',
     };
@@ -962,6 +977,75 @@
       ? StateEntities.defaultMode(range) : chartType;
   }
 
+  // --- Mehrere Bereiche (Roadmap 1.100) ---------------------------------------------------------------------------
+  // Gezeichnete Bereiche mit ihren Serien, leer = ein Chart wie immer. Dieselbe Regel wie drawnAreas() in
+  // chart_editor.js. Ohne chart-areas.js (Karte, die das Modul noch nicht lädt) gibt es keine Bereiche.
+  const areaOwner = s => s.base_entity_id || s.entity_id;  // die Anzahl-Linie eines Schalters liegt bei ihrer Dauer
+  function drawnAreas(spec, series) {
+    const {ChartAreas} = window;
+    if (!ChartAreas || !ChartAreas.active(spec.chartAreas)) return [];
+    const {blocking} = ChartAreas.conflicts({
+      areas: spec.chartAreas, compare: !!spec.compare, normalize: spec.normalize, horizontal: spec.horizontal,
+      stacked: spec.stacked && series.filter(s => s.chart_type === 'bar').length >= 2, resolutionPreset: spec.resolutionPreset,
+    });
+    if (blocking.length) return [];
+    return ChartAreas.resolve(spec.chartAreas, [...new Set(series.map(areaOwner))]).filter(area => !area.empty);
+  }
+  const areaIdOf = areas => {
+    const ids = new Map(areas.flatMap(area => area.members.map(id => [id, area.id])));
+    return s => ids.get(areaOwner(s));
+  };
+
+  // Zeile unter der Zeitachse für „+2 Bereiche“.
+  const AREA_NOTE_PX = 16;
+  // Bereiche, die in die Höhe passen, und die Höhe, die ihnen bleibt.
+  function fitAreas(areas, height) {
+    const {ChartAreas} = window;
+    const room = height - ChartAreas.AXIS_PX;
+    let {shown, hidden} = ChartAreas.fit(areas, room);
+    if (hidden) ({shown, hidden} = ChartAreas.fit(areas, room - AREA_NOTE_PX));
+    return {shown, hidden, height: hidden ? height - AREA_NOTE_PX : height};
+  }
+
+  // Chart -> {ctx, width, height} der zuletzt gezeichneten Bereiche; ohne Eintrag ist das Chart ungeteilt.
+  const areaCharts = new WeakMap();
+  const areaHooks = new WeakSet();
+  let areaText = null;
+
+  // Breite der Beschriftungen je Y-Achse, wie AxisFit.labelWidth() auf der Chart-Seite (die Karte hat axis-fit.js nicht).
+  function axisLabelWidths(chart) {
+    areaText ||= document.createElement('canvas').getContext('2d');
+    return chart.getModel().queryComponents({mainType: 'yAxis'}).map(axis => {
+      areaText.font = axis.getModel('axisLabel').getFont();
+      return Math.max(0, ...axis.axis.getViewLabels().map(label => areaText.measureText(label.formattedLabel).width));
+    });
+  }
+
+  // Zeichnet die Bereiche neu, mit den Serien, die in der Legende gerade an sind.
+  function redrawAreas(chart) {
+    const state = areaCharts.get(chart);
+    if (!state || chart.isDisposed()) return;
+    const selected = chart.getOption().legend?.[0]?.selected || {};
+    const hiddenSet = new Set(Object.keys(selected).filter(name => selected[name] === false));
+    draw(chart, {...state.ctx, hiddenSet, spec: {...state.ctx.spec, animation: false}});
+  }
+
+  // Wie viele Bereiche passen, hängt an der Höhe, die Ränder hängen an den Beschriftungen. Beides ändert sich auch ohne
+  // neues Zeichnen durch die Hülle: Größe, Legende (ein Stapel rückt nach, die Skala folgt), nachgeladene Schrift.
+  function hookAreas(chart) {
+    if (areaHooks.has(chart)) return;
+    areaHooks.add(chart);
+    const resize = chart.resize.bind(chart);
+    chart.resize = (...args) => {
+      const result = resize(...args);
+      const state = areaCharts.get(chart);
+      if (state && (state.width !== chart.getWidth() || state.height !== chart.getHeight())) redrawAreas(chart);
+      return result;
+    };
+    ['legendselected', 'legendunselected'].forEach(type => chart.on(type, () => redrawAreas(chart)));
+    if (document.fonts && document.fonts.status === 'loading') document.fonts.ready.then(() => redrawAreas(chart));
+  }
+
   // Zeichnet das Chart. ctx: spec (readSpec), data (fetchChartData), series
   // (prepareSeries), viewType (viewTypeFor), multiYear (tileMultiYear oder
   // null), hiddenSet (per Legende ausgeblendete Serien oder undefined) und
@@ -969,9 +1053,11 @@
   // keine CSS-Variablen).
   function draw(chart, ctx) {
     const {spec, data, viewType, multiYear, hiddenSet, style} = ctx;
+    // Mehrere Bereiche: Ein offener Tooltip muss vor dem Ersetzen der Option zu sein (siehe render() in chart_editor.js).
+    if (areaCharts.delete(chart)) chart.dispatchAction({type: 'hideTip'});
     // Kompatible Einheiten (Wh/kWh, W/kW) teilen sich eine Achse; die Legende
     // oben berechnet ihre Kennzahlen weiter aus den Originalserien.
-    const series = NumberFormat.harmonizeUnits(ctx.series);
+    let series = NumberFormat.harmonizeUnits(ctx.series);
     const {
       entityNames, colorFor, range, resolutionPreset, dynamicYAxis, animation, timeline, donut,
       donutAggregation, effectiveDecimals, showValues, averageLine, averageStyle, areaFill,
@@ -1025,6 +1111,15 @@
       return;
     }
 
+    // Mehrere Bereiche: Was nicht in die Höhe passt, entfällt von unten; seine Serien bleiben in der Legende.
+    const {ChartAreas} = window;
+    const allAreas = drawnAreas(spec, series);
+    const fitted = allAreas.length ? fitAreas(allAreas, chart.getHeight()) : null;
+    const areas = fitted ? fitted.shown : [];
+    const areaOf = areaIdOf(areas);
+    const areaIndex = s => (areas.length ? areas.findIndex(area => area.id === areaOf(s)) : undefined);
+    if (fitted && fitted.hidden) series = series.filter(s => areaOf(s));
+
     // Eine Y-Achse je unterschiedlicher Einheit (genau wie auf der vollen
     // Chart-Seite, chart_editor.html) — ohne das teilen sich z. B. Watt- und
     // kWh-Werte dieselbe Achse, wodurch die kWh-Balken bei einer viel
@@ -1040,8 +1135,10 @@
     // Eine Linie mit „Eigene Achse“ (saved_charts.series_style) bekommt eine Achse für sich; der Schlüssel
     // trägt die Entität hinter einem Trennzeichen, die Achse zeigt davon nur die Einheit (axisUnit).
     const ownAxis = s => s.chart_type === 'line' && !!(seriesStyle && seriesStyle[s.entity_id] && seriesStyle[s.entity_id].axis === 'own');
-    const axisKey = s => isDurationSeries(s) ? ' duration' : (ownAxis(s) ? `${s.unit}\u0001${s.entity_id}` : s.unit);
-    const axisUnitText = u => String(u == null ? '' : u).split('\u0001')[0];
+    // Mit mehreren Bereichen steht hinter einem zweiten Trennzeichen der Bereich: Achsen und Stapel zählen je Bereich.
+    const unitKey = s => isDurationSeries(s) ? ' duration' : (ownAxis(s) ? `${s.unit}\u0001${s.entity_id}` : s.unit);
+    const axisKey = s => areas.length ? `${unitKey(s) ?? ''}\u0002${areaOf(s)}` : unitKey(s);
+    const axisUnitText = u => String(u == null ? '' : u).split(/[\u0001\u0002]/)[0];
     const units = [...new Set(series.map(axisKey))];
     // Auflösung "Voll" (Tag/Woche/Monat/Jahr) fasst den kompletten Zeitraum
     // zu genau EINEM Wert je Entität zusammen — ein Ranking-Vergleich, kein
@@ -1130,7 +1227,7 @@
     const multiAxisSide = !horizontalActive && (sideAxes('left').length > 1 || sideAxes('right').length > 1);
     const yAxis = units.map((u, i) => {
       const decimals = unitDecimals.get(u);
-      const isDuration = u === ' duration';
+      const isDuration = axisUnitText(u) === ' duration';
       // Balken zeichnen immer von der Null-Basislinie zum Wert — liegt eine
       // auto-skalierte Achse (scale:true, min/max undefined) nicht bei 0,
       // ragt der Balken optisch über den unteren Achsenrand hinaus statt
@@ -1207,6 +1304,7 @@
     // bisher) — VOR dem eigentlichen Kachel-Aufbau, damit die 100%-
     // Normierung unten die Werte ALLER Serien einer Achse zum selben Bucket
     // kennt, bevor die erste Serie fertig gebaut wird.
+    const areaBarStep = s => (areas.length && s.chart_type === 'bar' ? barResolution(range, resolutionPreset, s.aggregation_type) : null);
     const prepared = series.map((s, i) => {
       // Die Punkte, über die der Durchschnitt geht: das GEZEICHNETE, aber
       // ohne den Halte-Punkt, den der Linien-Zweig unten bis window_end
@@ -1236,10 +1334,13 @@
         };
       }
       const displayPoints = resamplePoints(
-        s.points, range, resolutionPreset, s.aggregation_type, data.window_start
+        s.points, range, (areaBarStep(s) || {preset: resolutionPreset}).preset, s.aggregation_type, data.window_start
       );
       if (tooltipBucketSeconds == null) {
         tooltipBucketSeconds = detectResolutionSeconds(displayPoints);
+      } else if (areas.length) {
+        // Ein gemeinsamer Tooltip für alle Bereiche: die feinste Serie bestimmt, wie genau er die Zeit nennt.
+        tooltipBucketSeconds = Math.min(tooltipBucketSeconds, detectResolutionSeconds(displayPoints) ?? Infinity);
       }
       const lineData = displayPoints.map(p => [p.ts * 1000, p.value, s.unit, effectiveDecimals(s), isDurationSeries(s)]);
       const averageValues = displayPoints.map(p => p.value);
@@ -1284,6 +1385,8 @@
     const holdSeries = [];
     // „Kurve einfärben“ der Schwellen (applyThresholds()), je Serie ein Eintrag.
     const visualMaps = [];
+    // Balken der Bereiche, siehe ChartAreas.barLayout().
+    const areaBars = [];
     const echartsSeries = series.map((s, i) => {
       const color = colorFor(s.entity_id);
       const displayName = entityNames[s.entity_id] || s.friendly_name;
@@ -1330,7 +1433,7 @@
         type: s.chart_type,
         // Horizontal tauschen Kategorie- und Werte-Achse die Plätze (s.
         // xAxisForHorizontal oben) — dieselbe Umkehr wie chart_editor.js.
-        xAxisIndex: horizontalActive ? units.indexOf(axisKey(s)) : undefined,
+        xAxisIndex: horizontalActive ? units.indexOf(axisKey(s)) : areaIndex(s),
         yAxisIndex: horizontalActive ? 0 : units.indexOf(axisKey(s)),
         data: lineData,
         // ECharts liest data-Tupel bei Balken/Linien sonst POSITIONAL als
@@ -1430,7 +1533,9 @@
         const windowPoints = movingAverageWindow(prepared[i].rawPoints.length);
         const rollingData = movingAverage(prepared[i].rawPoints, windowPoints)
           .filter(p => p.value !== null)
-          .map(p => [p.ts * 1000, p.value]);
+          .map(p => (areas.length ? [p.ts * 1000, p.value, s.unit, effectiveDecimals(s), isDurationSeries(s)] : [p.ts * 1000, p.value]));
+        // Der Tooltip der Bereiche nennt nur, was in holdSeries steht; sonst kommt die Zeile von ECharts.
+        if (areas.length) holdSeries.push({seriesIndex: series.length + rollingSeries.length, name: `${displayName} (Ø gleitend)`, color, data: rollingData, bucket: false});
         // Eigene, zusätzliche Serie statt eines markLine/Umbaus der
         // Hauptserie — dieselbe Technik wie chart_editor.js. Nicht über die
         // Legende einzeln umschaltbar, sie gehört sichtbar zur Hauptserie.
@@ -1438,6 +1543,7 @@
           name: `${displayName} (Ø gleitend)`,
           legendOwner: displayName,
           type: 'line',
+          xAxisIndex: areaIndex(s),
           yAxisIndex: units.indexOf(axisKey(s)),
           data: rollingData,
           smooth: true,
@@ -1449,7 +1555,8 @@
       }
       // Schwellen je Serie (ROADMAP 1.80): auf der Kachel ohne Beschriftung, dafür ist sie zu klein. Nicht bei
       // Anteilen (%), dort zeigt die Achse keine Werte der Serie mehr.
-      if (thresholdsAllowed(s, timeline) && !shareStack && !axisNormalized) {
+      // Mit mehreren Bereichen auch nicht an Balken (ChartAreas.conflicts()).
+      if (thresholdsAllowed(s, timeline) && !shareStack && !axisNormalized && !(areas.length && s.chart_type === 'bar')) {
         applyThresholds(cfg, thresholdDecor((thresholds || {})[s.entity_id], {
           unit: s.unit, decimals: effectiveDecimals(s), factor: s.unit_factor, horizontal: horizontalActive,
           labels: false, stacked: isStackedBar, surface,
@@ -1457,6 +1564,17 @@
       }
       if (!singleBucket && !horizontalActive) {
         holdSeries.push({seriesIndex: i, name: displayName, color, data: lineData, bucket: s.chart_type === 'bar'});
+      }
+      if (areas.length && s.chart_type === 'bar') {
+        areaBars.push({
+          index: i, name: displayName, stackKey: stackKeys[i],
+          item: {areaId: areaOf(s), points: prepared[i].rawPoints, step: areaBarStep(s).step, origin: data.window_start},
+        });
+        // Eigene Rechtecke statt type 'bar' und ohne Namen, Begründung in chart_editor.js (render()).
+        Object.assign(cfg, {
+          type: 'custom', name: undefined, stack: undefined, label: undefined, labelLayout: undefined, clip: true, emphasis: {disabled: true},
+          renderItem: ChartAreas.renderBar, encode: {x: [0, 1], y: [2, 3], tooltip: 4}, data: [],
+        });
       }
       return cfg;
     });
@@ -1576,11 +1694,33 @@
     // Begleitserien (Vorjahr/Vorperiode, gleitender Ø) folgen der Hauptserie
     // (legendOwner) — ausgeblendete Serie, ausgeblendete Vergleichswerte.
     echartsSeries.forEach(s => {
+      if (s.type === 'custom') return;
       const key = s.legendOwner || s.name;
       legendSelected[s.name] = !hiddenSet || !hiddenSet.has(key);
     });
 
-    chart.setOption({
+    if (areas.length) {
+      // Balken haben keinen Namen und entfallene Bereiche keine Serie: Ihr Zustand steht nur hier (redrawAreas()).
+      (hiddenSet || new Set()).forEach(name => { legendSelected[name] ??= false; });
+      const shown = areaBars.filter(bar => legendSelected[bar.name] !== false);
+      ChartAreas.barLayout(shown.map(bar => bar.item), shown.map(bar => bar.stackKey))
+        .forEach((rows, n) => { echartsSeries[shown[n].index].data = rows; });
+    }
+    const stackKeyOf = p => (areas.length ? (areaBars.find(bar => bar.index === p.seriesIndex) || {}).stackKey : (echartsSeries[p.seriesIndex] || {}).stack);
+    // Zeilen des Tooltips über alle Bereiche: der Zeitpunkt vom Fadenkreuz, die Werte aus holdSeries (siehe areaParams()
+    // in chart_editor.js).
+    const areaParams = (allParams, visible) => {
+      const pointer = chart.getModel().getComponent('xAxis', 0).axis.model.get(['axisPointer', 'value']);
+      const at = Math.min(pointer ?? allParams[0].axisValue, data.window_end != null ? data.window_end * 1000 - 1 : Infinity);
+      return TooltipHold.complete([{seriesIndex: -1, axisValue: at}], holdSeries, visible).filter(p => p.seriesIndex >= 0).map(p => {
+        if (!p.holdBucket) return p;
+        // Ein Balken gilt bis zum Ende seines Abschnitts, auch wenn der (Monat, Zeitumstellung) länger ist als die anderen.
+        const inside = echartsSeries[p.seriesIndex].data.some(bar => bar[0] <= at && at < bar[1]);
+        return {...p, holdAgeMs: inside ? 0 : at - p.holdX};
+      });
+    };
+
+    const option = {
       animation,
       textStyle: {fontFamily: style.getPropertyValue('--font-mono')},
       color: PALETTE,
@@ -1648,7 +1788,7 @@
           // Danach jede sichtbare Linien- und Balken-Serie mit ihrem letzten
           // bekannten Wert (tooltip-hold.js), auch ohne eigenen Punkt am Cursor.
           const legendState = chart.getOption().legend?.[0]?.selected || {};
-          const params = TooltipHold.complete(
+          const params = areas.length ? areaParams(allParams, name => legendState[name] !== false) : TooltipHold.complete(
             allParams.filter(p => p.data[1] != null && !(echartsSeries[p.seriesIndex] || {}).isTotalHelper),
             holdSeries,
             name => legendState[name] !== false
@@ -1685,7 +1825,7 @@
           const sums = new Map();
           if (hasStackGroups) {
             params.forEach(p => {
-              const key = (echartsSeries[p.seriesIndex] || {}).stack;
+              const key = stackKeyOf(p);
               if (!key) return;
               const abs = p.data[5];
               const entry = sums.get(key) || {n: 0, sum: 0, unit: abs != null ? p.data[6] : p.data[2], decimals: abs != null ? p.data[7] : p.data[3], duration: !!p.data[4]};
@@ -1701,21 +1841,31 @@
           };
           // Mitglieder eines Stapels stehen eingerückt beisammen (an der Stelle des ersten) mit der Summe darunter,
           // übrige Zeilen in Reihenfolge (Parität zu stackedRows in chart_editor.js).
-          const stackOfParam = p => (echartsSeries[p.seriesIndex] || {}).stack;
-          const stackedRows = renderRow => {
+          const stackedRows = (renderRow, list = params) => {
             const out = [];
             const done = new Set();
-            params.forEach(p => {
-              const key = stackOfParam(p);
+            list.forEach(p => {
+              const key = stackKeyOf(p);
               const e = key && sums.get(key);
               if (!e || e.n < 2) { out.push(renderRow(p)); return; }
               if (done.has(key)) return;
               done.add(key);
-              params.filter(q => stackOfParam(q) === key).forEach(q => out.push(`<div style="padding-left:10px;border-left:2px solid ${borderColor};">${renderRow(q)}</div>`));
+              list.filter(q => stackKeyOf(q) === key).forEach(q => out.push(`<div style="padding-left:10px;border-left:2px solid ${borderColor};">${renderRow(q)}</div>`));
               out.push(sumRowFor(key, e));
             });
             return out.join('');
           };
+          if (areas.length) {
+            const current = params.filter(p => !p.holdAgeMs);
+            const stamp = Math.max(...(current.length ? current : params).map(p => p.data[0]));
+            return `<div style="color:${inkFaint};">${fmtTooltipTimestamp(stamp, tooltipBucketSeconds)}</div>`
+                 + areas.map((area, i) => {
+                   const list = params.filter(p => echartsSeries[p.seriesIndex].xAxisIndex === i);
+                   if (!list.length) return '';
+                   return `<div style="margin:6px 0 4px;font-weight:600;${area.title ? '' : `border-top:1px solid ${borderColor};`}">${escapeHtml(area.title)}</div>`
+                        + stackedRows(rowOf, list);
+                 }).join('');
+          }
           const body = stackedRows(rowOf);
           return header ? `<div style="margin-bottom:4px;color:${inkFaint};">${header}</div>${body}` : body;
         },
@@ -1726,16 +1876,81 @@
         // entity_detail.html).
         appendToBody: true,
       },
-      legend: {show: false, data: echartsSeries.map(s => s.name), selected: legendSelected},
+      legend: {show: false, data: echartsSeries.map(s => s.name).filter(name => !areas.length || name !== undefined), selected: legendSelected},
       series: echartsSeries,
       visualMap: visualMaps,
+    };
+    // Aus der Option eines ungeteilten Charts wird die mehrerer Bereiche (Parität zu applyAreas() in chart_editor.js).
+    // widths: Breite der Beschriftungen je Achse, beim ersten Zeichnen geschätzt, danach gemessen.
+    const axisAreas = units.map(u => String(u).split('\u0002')[1]);
+    const areaPlan = widths => ChartAreas.layout({
+      areas, height: fitted.height, width: chart.getWidth(), measure: width => width,
+      axes: axisAreas.map((areaId, i) => ({areaId, labels: [widths[i]]})),
+    });
+    const areaTitles = plan => [
+      ...areas.map((area, i) => ({
+        text: area.title, padding: 0, left: plan.left + 8, top: plan.grids[i].top - 20,
+        textStyle: {
+          fontFamily: style.getPropertyValue('--font-display'), fontWeight: 600, color: style.getPropertyValue('--ink').trim(),
+          fontSize: scaledFont(11), overflow: 'truncate', width: Math.max(40, chart.getWidth() - plan.left - plan.right - 16),
+        },
+      })),
+      ...(fitted.hidden ? [{
+        text: t.n('+{count} Bereich', '+{count} Bereiche', fitted.hidden), padding: 0, left: 'center', bottom: 2,
+        textStyle: {fontFamily: style.getPropertyValue('--font-display'), fontWeight: 'normal', color: inkMuted, fontSize: scaledFont(10)},
+      }] : []),
+    ];
+    if (areas.length) {
+      const plan = areaPlan(axisAreas.map(() => 50));
+      const starts = areaBars.map(bar => echartsSeries[bar.index].data).filter(rows => rows.length).map(rows => rows[0][0]);
+      const time = {...option.xAxis, min: option.xAxis.min == null ? undefined : Math.min(option.xAxis.min, ...starts)};
+      option.grid = plan.grids.map(({left, right, top, height, containLabel}) => ({left, right, top, height, containLabel}));
+      option.title = areaTitles(plan);
+      option.xAxis = areas.map((_area, i) => ({
+        ...time, gridIndex: i, axisLabel: {...time.axisLabel, show: i === areas.length - 1},
+        // Unten statt an der Null: negative Balken schöben die Achse sonst mitten in den Bereich.
+        axisLine: {...time.axisLine, onZero: false},
+        // snap: false, sonst springt das Fadenkreuz auf den Beginn des nächsten Balkens.
+        axisPointer: {show: true, snap: false, label: {show: false}},
+      }));
+      option.yAxis = option.yAxis.map((axis, i) => {
+        const {gridIndex, position, offset, splitLine} = plan.axes[i];
+        const unit = axis.name;
+        return {
+          ...axis, gridIndex, position, offset,
+          // ECharts rundet selbst: Der genaue Höchstwert stünde in einem niedrigen Bereich über der letzten runden Zahl.
+          min: undefined, max: undefined,
+          splitNumber: Math.max(2, Math.min(5, Math.round(plan.grids[gridIndex].height / 32))),
+          splitLine: {...axis.splitLine, show: splitLine},
+          // Die Einheit steht an jeder Beschriftung, darüber ist nur Platz für den Titel.
+          name: undefined,
+          axisLabel: {...axis.axisLabel, hideOverlap: true, formatter: v => `${axis.axisLabel.formatter(v)}${unit ? ` ${unit}` : ''}`},
+        };
+      });
+      option.axisPointer = {link: [{xAxisIndex: 'all'}]};
+    }
+    chart.setOption(option,
       // notMerge: ohne dies mergt ECharts neue Optionen standardmäßig nur in
       // den bestehenden State statt ihn zu ersetzen — bei jeder erneuten
       // renderTile()-Ausführung derselben Kachel (Resize, Größenwechsel,
       // Legenden-Umschalter) könnten so Reste vorheriger Aufrufe bestehen
       // bleiben. chart_editor.html nutzt aus demselben Grund ebenfalls
       // setOption(..., true).
-    }, true);
+      true);
+    if (areas.length) {
+      const plan = areaPlan(axisLabelWidths(chart));
+      chart.setOption({
+        grid: plan.grids.map(({left, right}) => ({left, right})), title: areaTitles(plan), yAxis: plan.axes.map(({offset}) => ({offset})),
+      });
+      areaCharts.set(chart, {ctx, width: chart.getWidth(), height: chart.getHeight()});
+      hookAreas(chart);
+    }
+  }
+
+  // Achse einer Serie für die Stapel der Legende; mit mehreren Bereichen zählt jeder für sich.
+  function stackAxis(series, spec) {
+    const areaOf = areaIdOf(drawnAreas(spec, series));
+    return s => `${durationSeries(s, spec.timeline) ? ' duration' : s.unit}${areaOf(s) ? `\u0002${areaOf(s)}` : ''}`;
   }
 
   // Name des Stapels je Entität für die Legende (nur bei wirksamen Stapeln): gleiche Regel wie
@@ -1744,7 +1959,7 @@
     const out = {};
     const members = (spec.stackGroups && spec.stackGroups.members) || {};
     if (!spec.stacked || !Object.keys(members).length) return out;
-    const axisOf = s => durationSeries(s, spec.timeline) ? ' duration' : s.unit;
+    const axisOf = stackAxis(series, spec);
     const bars = series.filter(s => s.chart_type === 'bar' && members[s.entity_id]);
     const counts = new Map();
     bars.forEach(s => { const k = axisOf(s) + '|' + members[s.entity_id]; counts.set(k, (counts.get(k) || 0) + 1); });
@@ -1845,6 +2060,7 @@
     thresholdLegendColor,
     applyThresholds,
     stackLabels,
+    stackAxis,
     durationSeries,
     PALETTE,
     LOCALE,

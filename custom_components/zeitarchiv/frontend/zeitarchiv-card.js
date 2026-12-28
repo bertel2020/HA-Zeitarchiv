@@ -1266,15 +1266,15 @@ const fetchText = async (name) => {
 
 const loadSources = () => {
   sourcesPromise ||= (async () => {
-    const [echartsSource, render, numberFormat, tooltipHold, serverTime, htmlEscape, stateEntities, tableCompute, tableRender, elementTableRender, elementChartRender, elementKpiRender, legendRender, legendSolo, tableCss, catalog] = await Promise.all([
+    const [echartsSource, render, numberFormat, tooltipHold, serverTime, htmlEscape, stateEntities, tableCompute, tableRender, elementTableRender, elementChartRender, elementKpiRender, legendRender, legendSolo, chartAreas, tableCss, catalog] = await Promise.all([
       fetchText('echarts.min.js'), fetchText('chart-tile-render.js'), fetchText('number-format.js'),
       fetchText('tooltip-hold.js'), fetchText('server-time.js'), fetchText('html-escape.js'),
-      fetchText('state-entities.js'), fetchText('table-compute.js'), fetchText('table-tile-render.js'), fetchText('element-table-render.js'), fetchText('element-chart-render.js'), fetchText('element-kpi-render.js'), fetchText('legend-render.js'), fetchText('legend-solo.js'),
+      fetchText('state-entities.js'), fetchText('table-compute.js'), fetchText('table-tile-render.js'), fetchText('element-table-render.js'), fetchText('element-chart-render.js'), fetchText('element-kpi-render.js'), fetchText('legend-render.js'), fetchText('legend-solo.js'), fetchText('chart-areas.js'),
       fetchText('table.css'), fetchText('catalog.json'),
     ]);
     const module = {exports: {}};
     new Function('module', 'exports', `${echartsSource}\n//# sourceURL=zeitarchiv/echarts.min.js`).call(module.exports, module, module.exports);
-    return {echarts: module.exports, render, numberFormat, tooltipHold, serverTime, htmlEscape, stateEntities, tableCompute, tableRender, elementTableRender, elementChartRender, elementKpiRender, legendRender, legendSolo, tableCss, catalog: JSON.parse(catalog)};
+    return {echarts: module.exports, render, numberFormat, tooltipHold, serverTime, htmlEscape, stateEntities, tableCompute, tableRender, elementTableRender, elementChartRender, elementKpiRender, legendRender, legendSolo, chartAreas, tableCss, catalog: JSON.parse(catalog)};
   })().catch((err) => { sourcesPromise = null; throw err; });
   return sourcesPromise;
 };
@@ -1340,6 +1340,8 @@ const buildRuntime = (sources, {timezone, language, dark, numberFormat, dateForm
   const doc = {
     documentElement: {dataset: {tz: timezone, format}, lang}, body: {},
     createElement: (tag) => document.createElement(tag),
+    // Mehrere Bereiche messen ihre Ränder neu, sobald die Schrift geladen ist.
+    get fonts() { return document.fonts; },
   };
   // Farben aus dem CSS der App (--chart-1 …) und Werte aus dem Thema von Home Assistant, die die Karte
   // vor jedem Zeichnen setzt (setVars).
@@ -1374,6 +1376,8 @@ const buildRuntime = (sources, {timezone, language, dark, numberFormat, dateForm
   evaluate(sources.htmlEscape, ['window'], [win], 'html-escape.js');
   evaluate(sources.stateEntities, ['window', 'document', 'getComputedStyle', 't', 'NumberFormat', 'escapeHtml'],
     [win, doc, getComputedStyle, t, win.NumberFormat, win.escapeHtml], 'state-entities.js');
+  // Mehrere Bereiche untereinander (Roadmap 1.100): chart-tile-render.js liest ChartAreas aus dem window, das Modul dort ServerTime.
+  evaluate(sources.chartAreas, ['window'], [win], 'chart-areas.js');
   const render = evaluate(
     `${sources.render}\nreturn window.ChartTileRender;`,
     ['window', 'document', 'getComputedStyle', 't', 'NumberFormat', 'TooltipHold', 'StateEntities', 'PeriodNavigation', 'echarts', 'escapeHtml'],
@@ -1408,7 +1412,7 @@ const buildRuntime = (sources, {timezone, language, dark, numberFormat, dateForm
     `${sources.elementKpiRender}\nreturn window.ElementKpiRender;`,
     ['window', 't', 'escapeHtml', 'NumberFormat'], [win, t, win.escapeHtml, win.NumberFormat], 'element-kpi-render.js',
   );
-  return {render, setVars: (map) => Object.assign(vars, map), tables: {TableCompute: win.TableCompute, TableTileRender}, ElementTableRender, ElementChartRender, ElementKpiRender, LegendRender, LegendSolo, TooltipHold: win.TooltipHold};
+  return {render, setVars: (map) => Object.assign(vars, map), tables: {TableCompute: win.TableCompute, TableTileRender}, ElementTableRender, ElementChartRender, ElementKpiRender, LegendRender, LegendSolo, ChartAreas: win.ChartAreas, TooltipHold: win.TooltipHold};
 };
 
 const runtimeFor = async (settings) => {
@@ -1925,6 +1929,17 @@ class ZeitarchivCard extends HTMLElement {
     if (this._chart) { this._chart.dispose(); this._chart = null; this._shown = false; }
   }
 
+  // Die ECharts-Instanz für das nächste Zeichnen. Mehrere Bereiche zeichnen sich bei neuer Größe und aus der Legende selbst
+  // neu (hookAreas() in chart-tile-render.js). Zeichnet danach etwas anderes (Baustein, neue Laufzeit nach Wechsel von Thema
+  // oder Sprache), beginnt es mit einer neuen Instanz, sonst käme das alte Chart zurück.
+  _openChart(runtime, painter) {
+    if (this._chart && this._painter !== painter) { this._chart.dispose(); this._chart = null; }
+    this._painter = painter;
+    if (this._chart) return;
+    this._chart = runtime.echarts.init(this._els.chart);
+    runtime.TooltipHold.attach(this._chart);
+  }
+
   // Die Hover-Handler eines Donuts (state-entities.js) hängen an der Instanz. Zeichnet dieselbe Instanz danach etwas anderes
   // (Darstellung im Editor gewechselt, Chart in der App geändert), liefen sie weiter und würfen bei jedem Verlassen der Fläche
   // einen Fehler, weil der Mitteltext nicht mehr existiert. Ein Donut bindet sie beim Zeichnen neu.
@@ -2414,10 +2429,7 @@ class ZeitarchivCard extends HTMLElement {
     if (!R.hasData(series)) { this._showNote('noData'); return; }
     this._els.note.hidden = true;
     this._els.chart.hidden = false;
-    if (!this._chart) {
-      this._chart = runtime.echarts.init(this._els.chart);
-      runtime.TooltipHold.attach(this._chart);
-    }
+    this._openChart(runtime, R);
     // Das Element war evtl. versteckt: ECharts meldet sonst beim Zeichnen noch die alte Größe.
     this._chart.resize();
     this._dropDonutHandlers();
@@ -2451,7 +2463,12 @@ class ZeitarchivCard extends HTMLElement {
     const donut = (this._chart.getOption().series || []).some((entry) => entry.type === 'pie');
     // "Aus" (an der Karte oder im Chart) blendet die Legende ganz aus, auch die Namensliste.
     if ((this._config.legend_style || raw.legendStyle) === 'off') { this._hideLegend(); return; }
-    if (raw.chartStats !== 'true' || donut || this._config.legend === false) { this._renderNameLegend(); return; }
+    if (raw.chartStats !== 'true' || donut || this._config.legend === false) {
+      // Mit mehreren Bereichen kennt das Chart nicht alle Namen: Balken haben dort keinen, und Bereiche ohne Platz fehlen ganz.
+      const areas = runtime.ChartAreas?.active(spec.chartAreas);
+      this._renderNameLegend(areas ? runtime.LegendRender.buildLegendItems({series, data: result.data, spec, multiYear}).filter((item) => !item.states && !item.extra) : []);
+      return;
+    }
     const box = this._els.legend;
     let metrics = [];
     try { metrics = JSON.parse(raw.legendMetrics || '[]'); } catch (err) { /* ohne */ }
@@ -2597,7 +2614,8 @@ class ZeitarchivCard extends HTMLElement {
 
   // Legende unter dem Chart: ein Eintrag je Serie (Name und Farbe wie im Chart), ein Klick blendet die Serie
   // ein oder aus. Bei nur einer Serie und beim Donut entfällt sie (Titel bzw. Beschriftung nennen alles).
-  _renderNameLegend() {
+  // known: Einträge {name, color}, die auch ohne gleichnamige Serie im Chart in die Liste gehören.
+  _renderNameLegend(known = []) {
     const box = this._els.legend;
     const restoreFocus = this._legendFocus();
     box.replaceChildren();
@@ -2605,7 +2623,8 @@ class ZeitarchivCard extends HTMLElement {
     this._legend = null;
     const option = this._chart.getOption();
     const series = option.series || [];
-    const names = [];
+    const colors = new Map(known.map((item) => [item.name, item.color]));
+    const names = [...colors.keys()];
     (option.legend?.[0]?.data || []).forEach((entry) => {
       const name = typeof entry === 'string' ? entry : entry?.name;
       if (name && !names.includes(name)) names.push(name);
@@ -2626,7 +2645,7 @@ class ZeitarchivCard extends HTMLElement {
       item.setAttribute('aria-pressed', String(!this._hidden.has(key)));
       const dot = document.createElement('span');
       dot.className = 'legend-dot';
-      dot.style.background = (index >= 0 && this._chart.getVisual({seriesIndex: index}, 'color')) || 'var(--primary-color)';
+      dot.style.background = colors.get(name) || (index >= 0 && this._chart.getVisual({seriesIndex: index}, 'color')) || 'var(--primary-color)';
       item.append(dot, document.createTextNode(name));
       // Klick, Doppelklick und langes Drücken: _wireLegend() und _bindLegendSolo().
       item.dataset.series = key;
@@ -2794,10 +2813,7 @@ class ZeitarchivCard extends HTMLElement {
     this._els.table.hidden = true;
     this._els.legend.hidden = true;
     this._els.chart.hidden = false;
-    if (!this._chart) {
-      this._chart = runtime.echarts.init(this._els.chart);
-      runtime.TooltipHold.attach(this._chart);
-    }
+    this._openChart(runtime, runtime.ElementChartRender);
     this._dropDonutHandlers();
     const option = make(runtime.ElementChartRender, colors, {band: this._config.band !== false, narrow: this._els.chart.clientWidth < 520}, palette);
     if (!option) { this._showNote('noData'); return; }
@@ -2820,6 +2836,7 @@ class ZeitarchivCard extends HTMLElement {
       '--ink-muted': get('--primary-text-color', '#212121'),
       '--surface-alt': get('--secondary-background-color', '#f5f5f5'),
       '--surface': get('--card-background-color', '#ffffff'),
+      '--font-display': get('--ha-font-family-body', 'Roboto, sans-serif'),
       '--font-mono': get('--ha-font-family-body', 'Roboto, sans-serif'),
     };
   }
