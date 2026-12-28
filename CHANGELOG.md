@@ -23,6 +23,7 @@
 
 - **Data transfer**
   - If Home Assistant crashes while the app is not responding, at most the values of the last few minutes are lost instead of all waiting ones
+  - If the app responds slowly, the integration waits up to 30 instead of 10 seconds before sending the same values again
   - Text states, for example of climate devices, are no longer lost when the app is not reachable yet at startup; the wrong repair notice is gone as well
   - When an entity is deselected via label, area or device, its last value no longer stays valid until the next reload
   - Unchanged values also count as reported when the sensor sends them as a change

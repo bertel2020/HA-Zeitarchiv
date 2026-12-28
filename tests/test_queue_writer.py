@@ -606,3 +606,11 @@ def test_an_idle_worker_sleeps_and_still_collects_a_batch() -> None:
         assert [len(batch) for batch in client.calls] == [3]
     finally:
         assert writer.stop(timeout=2)
+
+
+def test_writing_waits_longer_than_other_requests() -> None:
+    """Nach einem Abbruch speichert die App trotzdem weiter; die Wiederholung belastet sie nur zusätzlich."""
+    with patch("custom_components.zeitarchiv.api.requests.post") as post:
+        post.return_value.status_code = 200
+        ZeitarchivClient("app", 8127, "token").write_batch([{"event_id": "e1"}])
+    assert post.call_args.kwargs["timeout"] == (10, 30)

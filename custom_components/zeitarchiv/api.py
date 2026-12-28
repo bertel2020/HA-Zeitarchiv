@@ -17,6 +17,9 @@ import requests
 _LOGGER = logging.getLogger(__name__)
 
 _TIMEOUT = 10  # Sekunden
+# Ein Paket Messwerte (POST /api/write): Verbindungsaufbau, Antwort. Länger als _TIMEOUT, weil die App nach einem Abbruch
+# trotzdem weiterspeichert und die Wiederholung sie nur zusätzlich belastet.
+_WRITE_TIMEOUT = (10, 30)
 # Auswertungen über lange Zeiträume dürfen länger dauern; die App bricht selbst
 # vor HAs 60-s-Limit pro MCP-Anfrage ab.
 _AI_TIMEOUT = 45
@@ -622,7 +625,7 @@ class ZeitarchivClient:
                 f"{self._base_url}/api/write",
                 json={"events": events},
                 headers=self._headers,
-                timeout=_TIMEOUT,
+                timeout=_WRITE_TIMEOUT,
             )
         except requests.exceptions.InvalidJSONError as err:
             # Der Batch lässt sich nicht kodieren (z. B. NaN): ein neuer Versuch gelänge nie.
