@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 668" width="800" height="668" role="img" aria-labelledby="t d" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<title id="t">Data flow from Home Assistant through the integration to the app</title>
+<desc id="d">State changes and, on loading, the current state are checked, queued, bundled into batches and sent to the app. Without an acknowledgement the batch is sent again.</desc>
+<rect width="800" height="668" rx="24" fill="#FFFFFF"/>
+<rect x="12" y="12" width="776" height="142" rx="18" fill="#F5F6F1" stroke="#CDD5C4" stroke-width="1.5"/>
+<text x="36" y="46" font-size="19" font-weight="600" fill="#16211B" text-anchor="start">Home Assistant</text>
+<rect x="36" y="62" width="352" height="74" rx="12" fill="#FFFFFF" stroke="#CDD5C4" stroke-width="1.5"/>
+<text x="212" y="94" font-size="18" font-weight="600" fill="#16211B" text-anchor="middle">State change</text>
+<text x="212" y="118" font-size="16" font-weight="400" fill="#55645B" text-anchor="middle">only for a new value, not for attributes</text>
+<path d="M212 142L212 190M206 182L212 190L218 182" fill="none" stroke="#0C6B5D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="412" y="62" width="352" height="74" rx="12" fill="#FFFFFF" stroke="#CDD5C4" stroke-width="1.5"/>
+<text x="588" y="94" font-size="18" font-weight="600" fill="#16211B" text-anchor="middle">Start or reload</text>
+<text x="588" y="118" font-size="16" font-weight="400" fill="#55645B" text-anchor="middle">the current state, once</text>
+<path d="M588 142L588 190M582 182L588 190L594 182" fill="none" stroke="#0C6B5D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="12" y="198" width="776" height="316" rx="18" fill="#E1F1EC" stroke="#0C6B5D" stroke-width="2"/>
+<text x="36" y="232" font-size="19" font-weight="600" fill="#16211B" text-anchor="start">Integration</text>
+<rect x="36" y="250" width="728" height="96" rx="14" fill="#F5F6F1" stroke="#CDD5C4" stroke-width="1.5"/>
+<text x="56" y="278" font-size="16" font-weight="500" fill="#55645B" text-anchor="start">Checks</text>
+<text x="744" y="278" font-size="16" font-weight="400" fill="#55645B" text-anchor="end">otherwise not transmitted</text>
+<g transform="translate(56.0 304.0) scale(0.9167)" fill="none" stroke="#0C6B5D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.500l3 3 5-6"/></g>
+<text x="86" y="321" font-size="16" font-weight="500" fill="#16211B" text-anchor="start">covered by the filter</text>
+<g transform="translate(300.0 304.0) scale(0.9167)" fill="none" stroke="#0C6B5D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.500l3 3 5-6"/></g>
+<text x="330" y="321" font-size="16" font-weight="500" fill="#16211B" text-anchor="start">not excluded</text>
+<g transform="translate(544.0 304.0) scale(0.9167)" fill="none" stroke="#0C6B5D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.500l3 3 5-6"/></g>
+<text x="574" y="321" font-size="16" font-weight="500" fill="#16211B" text-anchor="start">supported value</text>
+<path d="M136 352L136 386M130 378L136 386L142 378" fill="none" stroke="#0C6B5D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="36" y="394" width="200" height="102" rx="12" fill="#FFFFFF" stroke="#CDD5C4" stroke-width="1.5"/>
+<text x="136" y="425" font-size="18" font-weight="600" fill="#16211B" text-anchor="middle">Queue</text>
+<text x="136" y="451" font-size="16" font-weight="400" fill="#55645B" text-anchor="middle">5,000 events</text>
+<text x="136" y="473" font-size="16" font-weight="400" fill="#55645B" text-anchor="middle">at most</text>
+<rect x="300" y="394" width="200" height="102" rx="12" fill="#FFFFFF" stroke="#CDD5C4" stroke-width="1.5"/>
+<text x="400" y="425" font-size="18" font-weight="600" fill="#16211B" text-anchor="middle">Batch</text>
+<text x="400" y="451" font-size="16" font-weight="400" fill="#55645B" text-anchor="middle">100 events</text>
+<text x="400" y="473" font-size="16" font-weight="400" fill="#55645B" text-anchor="middle">or after 5 s</text>
+<rect x="564" y="394" width="200" height="102" rx="12" fill="#FFFFFF" stroke="#CDD5C4" stroke-width="1.5"/>
+<text x="664" y="425" font-size="18" font-weight="600" fill="#16211B" text-anchor="middle">Transmission</text>
+<text x="664" y="451" font-size="16" font-weight="400" fill="#55645B" text-anchor="middle">with API token</text>
+<text x="664" y="473" font-size="16" font-weight="400" fill="#55645B" text-anchor="middle">to port 8127</text>
+<path d="M244 445L292 445M284 439L292 445L284 451" fill="none" stroke="#0C6B5D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M508 445L556 445M548 439L556 445L548 451" fill="none" stroke="#0C6B5D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M690 502L690 570M684 562L690 570L696 562" fill="none" stroke="#0C6B5D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M638 570L638 502M644 510L638 502L632 510" fill="none" stroke="#B15E1B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="622" y="549" font-size="16" font-weight="500" fill="#16211B" text-anchor="end">Acknowledgement, otherwise retry after 1 to 60 s</text>
+<rect x="12" y="578" width="776" height="78" rx="18" fill="#E1F1EC" stroke="#0C6B5D" stroke-width="2"/>
+<text x="36" y="611" font-size="19" font-weight="600" fill="#16211B" text-anchor="start">Zeitarchiv app</text>
+<text x="36" y="637" font-size="16" font-weight="400" fill="#55645B" text-anchor="start">Recognizes repeated batches by event ID and stores no value twice</text>
+</svg>

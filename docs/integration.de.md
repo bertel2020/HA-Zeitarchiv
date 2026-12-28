@@ -85,25 +85,13 @@ sind Labels der bevorzugte Weg.
 
 ## Datenfluss
 
-```text
-Integration geladen/neu geladen ─► aktueller Zustand
-state_changed                  ───► neue Zustandsänderung
-     │
-     ├─ nur tatsächliche Zustandsänderung?
-     ├─ Filter trifft zu und nicht ausgeschlossen?
-     └─ unterstützter Wert?
-             │
-             ▼
-       In-Memory-Queue
-       max. 5.000 Events
-             │
-             ▼
-       Batch bis 100 Events
-       oder spätestens nach 5 s
-             │
-             ▼
-       Zeitarchiv-App :8127
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="img/datenfluss-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="img/datenfluss-light.svg">
+    <img src="img/datenfluss-light.svg" alt="Zustandsänderungen und beim Start oder Neuladen der aktuelle Zustand werden geprüft: vom Filter erfasst, nicht ausgeschlossen, Wert unterstützt. Danach kommen sie in eine Warteschlange mit höchstens 5.000 Ereignissen, werden zu Paketen aus 100 Ereignissen oder nach 5 Sekunden gebündelt und mit API-Token an Port 8127 der Zeitarchiv-App übertragen. Ohne Bestätigung folgt nach 1 bis 60 Sekunden ein neuer Versuch." width="720">
+  </picture>
+</p>
 
 Eine stabile Event-ID macht wiederholte Übertragungen idempotent. Geht eine
 HTTP-Antwort verloren, kann derselbe Batch erneut gesendet werden, ohne in der

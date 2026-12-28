@@ -82,25 +82,13 @@ time. For new entities and those added later, labels are the preferred way.
 
 ## Data flow
 
-```text
-Integration loaded/reloaded ─► current state
-state_changed               ───► new state change
-     │
-     ├─ actual state change only?
-     ├─ filter matches and not excluded?
-     └─ supported value?
-             │
-             ▼
-       In-memory queue
-       max. 5,000 events
-             │
-             ▼
-       Batch of up to 100 events
-       or after 5 s at the latest
-             │
-             ▼
-       Zeitarchiv app :8127
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="img/data-flow-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="img/data-flow-light.svg">
+    <img src="img/data-flow-light.svg" alt="State changes and, on start or reload, the current state are checked: covered by the filter, not excluded, supported value. They then enter a queue of at most 5,000 events, are bundled into batches of 100 events or after 5 seconds, and are sent with the API token to port 8127 of the Zeitarchiv app. Without an acknowledgement a retry follows after 1 to 60 seconds." width="720">
+  </picture>
+</p>
 
 A stable event ID makes repeated transmissions idempotent. If an HTTP
 response is lost, the same batch can be sent again without the app creating

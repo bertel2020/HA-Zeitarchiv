@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 668" width="800" height="668" role="img" aria-labelledby="t d" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<title id="t">Datenfluss von Home Assistant über die Integration zur App</title>
+<desc id="d">Zustandsänderungen und beim Laden der aktuelle Zustand werden geprüft, in eine Warteschlange gelegt, zu Paketen gebündelt und an die App übertragen. Ohne Bestätigung wird das Paket erneut gesendet.</desc>
+<rect width="800" height="668" rx="24" fill="#FFFFFF"/>
+<rect x="12" y="12" width="776" height="142" rx="18" fill="#F5F6F1" stroke="#CDD5C4" stroke-width="1.5"/>
+<text x="36" y="46" font-size="19" font-weight="600" fill="#16211B" text-anchor="start">Home Assistant</text>
+<rect x="36" y="62" width="352" height="74" rx="12" fill="#FFFFFF" stroke="#CDD5C4" stroke-width="1.5"/>
+<text x="212" y="94" font-size="18" font-weight="600" fill="#16211B" text-anchor="middle">Zustandsänderung</text>
+<text x="212" y="118" font-size="16" font-weight="400" fill="#55645B" text-anchor="middle">nur bei neuem Wert, nicht bei Attributen</text>
+<path d="M212 142L212 190M206 182L212 190L218 182" fill="none" stroke="#0C6B5D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="412" y="62" width="352" height="74" rx="12" fill="#FFFFFF" stroke="#CDD5C4" stroke-width="1.5"/>
+<text x="588" y="94" font-size="18" font-weight="600" fill="#16211B" text-anchor="middle">Start oder Neuladen</text>
+<text x="588" y="118" font-size="16" font-weight="400" fill="#55645B" text-anchor="middle">einmal der aktuelle Zustand</text>
+<path d="M588 142L588 190M582 182L588 190L594 182" fill="none" stroke="#0C6B5D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="12" y="198" width="776" height="316" rx="18" fill="#E1F1EC" stroke="#0C6B5D" stroke-width="2"/>
+<text x="36" y="232" font-size="19" font-weight="600" fill="#16211B" text-anchor="start">Integration</text>
+<rect x="36" y="250" width="728" height="96" rx="14" fill="#F5F6F1" stroke="#CDD5C4" stroke-width="1.5"/>
+<text x="56" y="278" font-size="16" font-weight="500" fill="#55645B" text-anchor="start">Prüfung</text>
+<text x="744" y="278" font-size="16" font-weight="400" fill="#55645B" text-anchor="end">sonst nicht übertragen</text>
+<g transform="translate(56.0 304.0) scale(0.9167)" fill="none" stroke="#0C6B5D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.500l3 3 5-6"/></g>
+<text x="86" y="321" font-size="16" font-weight="500" fill="#16211B" text-anchor="start">vom Filter erfasst</text>
+<g transform="translate(300.0 304.0) scale(0.9167)" fill="none" stroke="#0C6B5D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.500l3 3 5-6"/></g>
+<text x="330" y="321" font-size="16" font-weight="500" fill="#16211B" text-anchor="start">nicht ausgeschlossen</text>
+<g transform="translate(544.0 304.0) scale(0.9167)" fill="none" stroke="#0C6B5D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.500l3 3 5-6"/></g>
+<text x="574" y="321" font-size="16" font-weight="500" fill="#16211B" text-anchor="start">Wert unterstützt</text>
+<path d="M136 352L136 386M130 378L136 386L142 378" fill="none" stroke="#0C6B5D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="36" y="394" width="200" height="102" rx="12" fill="#FFFFFF" stroke="#CDD5C4" stroke-width="1.5"/>
+<text x="136" y="425" font-size="18" font-weight="600" fill="#16211B" text-anchor="middle">Warteschlange</text>
+<text x="136" y="451" font-size="16" font-weight="400" fill="#55645B" text-anchor="middle">höchstens 5.000</text>
+<text x="136" y="473" font-size="16" font-weight="400" fill="#55645B" text-anchor="middle">Ereignisse</text>
+<rect x="300" y="394" width="200" height="102" rx="12" fill="#FFFFFF" stroke="#CDD5C4" stroke-width="1.5"/>
+<text x="400" y="425" font-size="18" font-weight="600" fill="#16211B" text-anchor="middle">Paket</text>
+<text x="400" y="451" font-size="16" font-weight="400" fill="#55645B" text-anchor="middle">100 Ereignisse</text>
+<text x="400" y="473" font-size="16" font-weight="400" fill="#55645B" text-anchor="middle">oder nach 5 s</text>
+<rect x="564" y="394" width="200" height="102" rx="12" fill="#FFFFFF" stroke="#CDD5C4" stroke-width="1.5"/>
+<text x="664" y="425" font-size="18" font-weight="600" fill="#16211B" text-anchor="middle">Übertragung</text>
+<text x="664" y="451" font-size="16" font-weight="400" fill="#55645B" text-anchor="middle">mit API-Token</text>
+<text x="664" y="473" font-size="16" font-weight="400" fill="#55645B" text-anchor="middle">an Port 8127</text>
+<path d="M244 445L292 445M284 439L292 445L284 451" fill="none" stroke="#0C6B5D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M508 445L556 445M548 439L556 445L548 451" fill="none" stroke="#0C6B5D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M690 502L690 570M684 562L690 570L696 562" fill="none" stroke="#0C6B5D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M638 570L638 502M644 510L638 502L632 510" fill="none" stroke="#B15E1B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="622" y="549" font-size="16" font-weight="500" fill="#16211B" text-anchor="end">Bestätigung, sonst neuer Versuch nach 1 bis 60 s</text>
+<rect x="12" y="578" width="776" height="78" rx="18" fill="#E1F1EC" stroke="#0C6B5D" stroke-width="2"/>
+<text x="36" y="611" font-size="19" font-weight="600" fill="#16211B" text-anchor="start">Zeitarchiv-App</text>
+<text x="36" y="637" font-size="16" font-weight="400" fill="#55645B" text-anchor="start">Erkennt wiederholte Pakete an der Event-ID und legt keinen Wert doppelt an</text>
+</svg>
