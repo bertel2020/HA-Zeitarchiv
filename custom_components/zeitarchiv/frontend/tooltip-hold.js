@@ -112,7 +112,10 @@ window.TooltipHold = (() => {
   const EDGE = 8;
   const GAP = 20;
 
-  // Hält die Tooltips einer Diagramm-Instanz im Fenster. ECharts klappt sie nach links um, sobald sie rechts über das
+  // Ohne eigene Farben nähme ECharts Weiß, auch im Dunkelmodus. Als Variablen folgen sie einem Wechsel des Themes sofort.
+  const THEME = {backgroundColor: 'var(--surface)', borderColor: 'var(--border)', textStyle: {color: 'var(--ink-muted)'}};
+
+  // Hält die Tooltips einer Diagramm-Instanz im Fenster und gibt ihnen die Farben des Themes. ECharts klappt sie nach links um, sobald sie rechts über das
   // Diagramm ragen, prüft aber nicht, ob sie dann links aus dem Fenster laufen: Auf dem Handy fehlten so die Namen.
   // `confine` genügt nicht, denn mit langen Namen ist der Tooltip breiter als das Diagramm. Deshalb dürfen Namen
   // umbrechen, sobald das Fenster zu schmal ist. Mit genug Platz bleibt die Stelle dieselbe wie bei ECharts.
@@ -134,7 +137,7 @@ window.TooltipHold = (() => {
       const tip = option && option.tooltip;
       if (!tip || tip.show === false || tip.confine || tip.position) return original(option, ...rest);
       const extraCssText = `width:max-content;max-width:calc(100vw - ${2 * EDGE}px);box-sizing:border-box;white-space:normal;${tip.extraCssText || ''}`;
-      return original({...option, tooltip: {...tip, position: place, extraCssText}}, ...rest);
+      return original({...option, tooltip: {...THEME, ...tip, textStyle: {...THEME.textStyle, ...tip.textStyle}, position: place, extraCssText}}, ...rest);
     };
   }
 
