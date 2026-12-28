@@ -1426,7 +1426,9 @@ const DAY_MS = 864e5;
 const MAX_OFFSET = 5000;
 // Bausteine mit wählbarem Zeitraum; die übrigen haben feste Spalten oder Jahre.
 const RANGED_ELEMENTS = ['energie.anteile', 'energie.kennzahlen', 'energie.speicher', 'energie.heatmap'];
-const ROLLING_DAYS = {day: 1, week: 7, month: 30, year: 365};
+// Länge der fortlaufenden Zeiträume wie in der App (query._window): feste Tage, Jahr und Jahrzehnt nach dem Kalender.
+const ROLLING_DAYS = {day: 1, week: 7, month: 30, quarter: 91};
+const ROLLING_YEARS = {year: 1, decade: 10};
 const RANGE_ORDER = ['day', 'week', 'month', 'quarter', 'year', 'decade'];
 
 const dayNumber = (y, m, d) => Date.UTC(y, m, d) / DAY_MS;
@@ -1460,7 +1462,13 @@ const calendarPeriod = (range, day) => {
 
 // Ein Schritt zurück (-1) oder vor (1): der letzte Tag des Nachbarzeitraums, bei "Letzte 7 Tage" usw. um dessen Länge.
 const stepDay = (range, continuous, day, direction) => {
-  if (continuous) return day + direction * (ROLLING_DAYS[range] || 1);
+  if (continuous) {
+    if (!ROLLING_YEARS[range]) return day + direction * (ROLLING_DAYS[range] || 1);
+    // Das Fenster endet um Mitternacht nach dem Tag: von dort ganze Jahre, am 29. Februar auf den 28.
+    const end = dayDate(day + 1);
+    const [y, m, d] = [end.getUTCFullYear() + direction * ROLLING_YEARS[range], end.getUTCMonth(), end.getUTCDate()];
+    return Math.min(dayNumber(y, m, d), dayNumber(y, m + 1, 0)) - 1;
+  }
   const [start, next] = calendarPeriod(range, day);
   return direction < 0 ? start - 1 : calendarPeriod(range, next)[1] - 1;
 };
@@ -2155,7 +2163,7 @@ class ZeitarchivCard extends HTMLElement {
         return formatPeriod(locale, range, continuous, dayOf(new Date(start * 1000), zone), dayOf(new Date(end * 1000 - 1000), zone));
       }
     }
-    if (continuous) return formatPeriod(locale, range, true, day - (ROLLING_DAYS[range] || 1) + 1, day);
+    if (continuous) return formatPeriod(locale, range, true, stepDay(range, true, day, -1) + 1, day);
     const [first, next] = calendarPeriod(range, day);
     return formatPeriod(locale, range, false, first, next - 1);
   }
