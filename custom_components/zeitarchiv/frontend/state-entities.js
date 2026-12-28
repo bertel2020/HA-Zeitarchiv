@@ -154,7 +154,7 @@ window.StateEntities = (() => {
   // STATE_SHARE_LEVEL in storage/query.py. Bis zur Woche entstehen die
   // Buckets im Browser aus den Rohwechseln, ab dem Monat kommen sie vom Server.
   const RANGE_BUCKETS = {
-    hour: () => bucketFns.minutes(5), '12h': () => bucketFns.hour(), day: () => bucketFns.hour(), '3d': () => bucketFns.hour(), week: () => bucketFns.day(),
+    hour: () => bucketFns.minutes(5), day: () => bucketFns.hour(), week: () => bucketFns.day(),
     month: () => bucketFns.day(), year: () => bucketFns.month(), decade: () => bucketFns.year(),
   };
   const SERVER_SHARE_RANGES = ['month', 'year', 'decade'];
@@ -206,8 +206,7 @@ window.StateEntities = (() => {
     const d = new Date(ts * 1000);
     const loc = window.ZA_FORMAT;
     const zoned = options => ST().withZone(options);
-    if (['hour', '12h', 'day'].includes(range)) return d.toLocaleTimeString(loc, zoned({hour: '2-digit', minute: '2-digit'}));
-    if (range === '3d') return d.toLocaleString(loc, zoned({weekday: 'short', hour: '2-digit', minute: '2-digit'}));
+    if (range === 'hour' || range === 'day') return d.toLocaleTimeString(loc, zoned({hour: '2-digit', minute: '2-digit'}));
     if (range === 'week') return d.toLocaleDateString(loc, zoned({weekday: 'short', day: '2-digit', month: '2-digit'}));
     if (range === 'month') return d.toLocaleDateString(loc, zoned({day: '2-digit', month: '2-digit'}));
     if (range === 'decade') return d.toLocaleDateString(loc, zoned({year: 'numeric'}));

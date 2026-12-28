@@ -10,7 +10,6 @@
   - Follow the date selection of Home Assistant on the same dashboard
   - Or step with arrows in the card
   - For charts, tables, entities and elements with a period; the period shown is named below the title
-- **Lovelace card**: Charts with the new periods “12 h” and “3 days” (also needs the next version of the app)
 
 ### Changed
 
