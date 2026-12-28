@@ -115,28 +115,46 @@ window.TooltipHold = (() => {
   // Ohne eigene Farben nähme ECharts Weiß, auch im Dunkelmodus. Als Variablen folgen sie einem Wechsel des Themes sofort.
   const THEME = {backgroundColor: 'var(--surface)', borderColor: 'var(--border)', textStyle: {color: 'var(--ink-muted)'}};
 
-  // Hält die Tooltips einer Diagramm-Instanz im Fenster und gibt ihnen die Farben des Themes. ECharts klappt sie nach links um, sobald sie rechts über das
-  // Diagramm ragen, prüft aber nicht, ob sie dann links aus dem Fenster laufen: Auf dem Handy fehlten so die Namen.
-  // `confine` genügt nicht, denn mit langen Namen ist der Tooltip breiter als das Diagramm. Deshalb dürfen Namen
-  // umbrechen, sobald das Fenster zu schmal ist. Mit genug Platz bleibt die Stelle dieselbe wie bei ECharts.
+  // Sichtbare Fläche eines Popups um das Diagramm, sonst null: Ein <dialog> schneidet ab, was über seinen Rand oder den
+  // seines Rollbereichs ragt.
+  function popupArea(dom) {
+    const dialog = dom && dom.closest && dom.closest('dialog');
+    if (!dialog) return null;
+    const view = dom.ownerDocument.defaultView;
+    let el = dom.parentElement;
+    while (el !== dialog && view.getComputedStyle(el).overflowY === 'visible') el = el.parentElement;
+    const rect = el.getBoundingClientRect();
+    return rect.width ? rect : null;
+  }
+
+  // Hält die Tooltips einer Diagramm-Instanz im Fenster (oder im Popup darum) und gibt ihnen die Farben des Themes.
+  // ECharts klappt sie nach links um, sobald sie rechts über das Diagramm ragen, prüft aber nicht, ob sie dann links aus
+  // dem Fenster laufen: Auf dem Handy fehlten so die Namen. `confine` genügt nicht, denn mit langen Namen ist der Tooltip
+  // breiter als das Diagramm. Deshalb dürfen Namen umbrechen, sobald der Platz zu schmal ist. Mit genug Platz bleibt die
+  // Stelle dieselbe wie bei ECharts.
   function attach(chart) {
     const place = ([x, y], params, el, rect, size) => {
       const [width, height] = size.contentSize;
       const [viewWidth, viewHeight] = size.viewSize;
       const dom = chart.getDom();
-      const offset = dom.getBoundingClientRect().left;
-      const wanted = x + width + GAP > viewWidth ? x - width - GAP : x + GAP;
-      const max = dom.ownerDocument.documentElement.clientWidth - EDGE - width - offset;
+      const own = dom.getBoundingClientRect();
+      const area = popupArea(dom);
+      const minLeft = (area ? area.left : 0) + EDGE - own.left;
+      const maxLeft = (area ? area.right : dom.ownerDocument.documentElement.clientWidth) - EDGE - width - own.left;
+      const left = x + width + GAP > viewWidth ? x - width - GAP : x + GAP;
+      const top = y + height + GAP > viewHeight ? y - height - GAP : y + GAP;
       return [
-        Math.max(EDGE - offset, Math.min(wanted, max)),
-        y + height + GAP > viewHeight ? y - height - GAP : y + GAP,
+        Math.max(minLeft, Math.min(left, maxLeft)),
+        area ? Math.max(area.top + EDGE - own.top, Math.min(top, area.bottom - EDGE - height - own.top)) : top,
       ];
     };
     const original = chart.setOption.bind(chart);
     chart.setOption = (option, ...rest) => {
       const tip = option && option.tooltip;
       if (!tip || tip.show === false || tip.confine || tip.position) return original(option, ...rest);
-      const extraCssText = `width:max-content;max-width:calc(100vw - ${2 * EDGE}px);box-sizing:border-box;white-space:normal;${tip.extraCssText || ''}`;
+      const area = popupArea(chart.getDom());
+      const maxWidth = area ? `${Math.floor(area.width) - 2 * EDGE}px` : `calc(100vw - ${2 * EDGE}px)`;
+      const extraCssText = `width:max-content;max-width:${maxWidth};box-sizing:border-box;white-space:normal;${tip.extraCssText || ''}`;
       return original({...option, tooltip: {...THEME, ...tip, textStyle: {...THEME.textStyle, ...tip.textStyle}, position: place, extraCssText}}, ...rest);
     };
   }

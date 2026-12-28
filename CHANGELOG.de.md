@@ -35,6 +35,7 @@
   - Bausteine folgen der Datumsauswahl von Home Assistant auch ab Version 2026.4
   - Der Tooltip in Diagrammen wird am Handy nicht mehr am linken Rand abgeschnitten
   - Der Tooltip der Energie-Elemente „Anteile“ und „Tageslastprofil“ ist im Dunkelmodus dunkel statt weiß
+  - Beim gleitenden Durchschnitt hat der Punkt im Tooltip die Farbe der Linie
   - Diagramme mit fester Auflösung von „1 Tag“ bis „2 Jahre“ folgen dem Kalender, Februar und März oder zwei Tage bei der Zeitumstellung landen nicht mehr in einem Balken
   - Beim Vergleich mit einem Schaltjahr fehlt der Vorjahreswert ab März nicht mehr im Tooltip; ebenso bei Tageswerten nach einer Zeitumstellung
   - Mehr als 10 Entitäten und falsche Angaben in der YAML werden erklärt

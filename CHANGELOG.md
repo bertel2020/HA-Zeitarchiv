@@ -35,6 +35,7 @@
   - Elements follow the date selection of Home Assistant from version 2026.4 on as well
   - The tooltip in charts is no longer cut off at the left edge on phones
   - The tooltip of the energy elements “Shares” and “Daily load profile” is dark instead of white in dark mode
+  - For the rolling average, the dot in the tooltip has the color of the line
   - Charts with a fixed resolution from “1 day” to “2 years” follow the calendar, so February and March, or two days around a clock change, no longer end up in one bar
   - Compared with a leap year, the previous year's value is no longer missing from the tooltip from March on; the same goes for daily values after a clock change
   - More than 10 entities and wrong settings in the YAML are explained

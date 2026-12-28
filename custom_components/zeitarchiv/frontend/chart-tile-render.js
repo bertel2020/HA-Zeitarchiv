@@ -1443,6 +1443,7 @@
           smooth: true,
           symbol: 'none',
           lineStyle: {width: 2.5, color},
+          itemStyle: {color},
           z: 3,
         });
       }
