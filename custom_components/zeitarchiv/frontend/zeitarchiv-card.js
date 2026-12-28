@@ -1427,10 +1427,13 @@ const MAX_OFFSET = 5000;
 // Bausteine mit wählbarem Zeitraum; die übrigen haben feste Spalten oder Jahre.
 const RANGED_ELEMENTS = ['energie.anteile', 'energie.kennzahlen', 'energie.speicher', 'energie.heatmap'];
 // Länge der fortlaufenden Zeiträume wie in der App (query._window): feste Tage, Jahr und Jahrzehnt nach dem Kalender.
-const ROLLING_DAYS = {day: 1, week: 7, month: 30, quarter: 91};
+const ROLLING_DAYS = {day: 1, '3d': 3, week: 7, month: 30, quarter: 91};
 const ROLLING_YEARS = {year: 1, decade: 10};
 const ELEMENT_RANGES = ['day', 'week', 'month', 'year'];
-const RANGE_ORDER = ['day', 'week', 'month', 'quarter', 'year', 'decade'];
+// Zeiträume eines Charts, die immer fortlaufend sind, ganz gleich, was das Chart dazu gespeichert hat.
+const ALWAYS_ROLLING = ['12h', '3d'];
+const specContinuous = (spec) => ALWAYS_ROLLING.includes(spec.range) || spec.continuous === 'true' || spec.continuous === true;
+const RANGE_ORDER = ['day', '3d', 'week', 'month', 'quarter', 'year', 'decade'];
 
 const dayNumber = (y, m, d) => Date.UTC(y, m, d) / DAY_MS;
 const dayDate = (day) => new Date(day * DAY_MS);
@@ -2120,9 +2123,10 @@ class ZeitarchivCard extends HTMLElement {
       const shown = (result?.table?.columns || []).filter((column) => !column.hidden).map((column) => column.range_key);
       return {range: shown.includes('hour') ? 'day' : RANGE_ORDER.find((range) => shown.includes(range)) || 'day', continuous: false};
     }
-    // Ohne Antwort ist der Zeitraum des Charts unbekannt; eine einzelne Stunde kann ein Tag als Stichtag nicht wählen.
+    // Ohne Antwort ist der Zeitraum des Charts unbekannt; eine einzelne Stunde oder Tageshälfte
+    // kann ein Tag als Stichtag nicht wählen.
     if (!RANGE_ORDER.includes(result?.spec?.range) || this._isFixed(result)) return null;
-    return {range: result.spec.range, continuous: result.spec.continuous === 'true' || result.spec.continuous === true};
+    return {range: result.spec.range, continuous: specContinuous(result.spec)};
   }
 
   // Ältere Versionen der App nennen „fixed“ nicht; dort verrät es der Ankertag des Charts.
@@ -2176,9 +2180,9 @@ class ZeitarchivCard extends HTMLElement {
       const start = result?.data?.window_start;
       const end = result?.data?.period_end ?? result?.data?.window_end;
       const spec = result?.spec || this._drawn?.result?.spec;
-      if (!RANGE_ORDER.includes(spec?.range) && spec?.range !== 'hour') return '';
+      if (!RANGE_ORDER.includes(spec?.range) && !['hour', '12h'].includes(spec?.range)) return '';
       range = spec.range;
-      continuous = spec.continuous === 'true' || spec.continuous === true;
+      continuous = specContinuous(spec);
       if (Number.isFinite(start) && Number.isFinite(end)) {
         return formatPeriod(locale, range, continuous, dayOf(new Date(start * 1000), zone), dayOf(new Date(end * 1000 - 1000), zone));
       }

@@ -55,7 +55,7 @@
   // bekommen einen eigenen Vergleichsstapel), "Langzeit" nur bei Jahr/kalendarisch/genau
   // einer Entität, sonst wie im Editor "Vorjahr" (load()); "Vorjahr" mit
   // Laufsumme oder Soll zeichnet Monats-Balkenpaare (yearsCompareActive).
-  const COMPARE_YEAR_RANGES = ['hour', 'day', 'week', 'month'];
+  const COMPARE_YEAR_RANGES = ['hour', '12h', 'day', '3d', 'week', 'month'];
   function tileCompare({compareSettings, range, continuous, entityIds, chartType, resolutionPreset, stacked}) {
     let settings = {};
     try { settings = JSON.parse(compareSettings || '{}') || {}; } catch (e) { settings = {}; }
@@ -94,7 +94,9 @@
   });
   const RESOLUTION_SECONDS = {
     hour: {medium: 5 * 60, coarse: 15 * 60},
+    '12h': {medium: 15 * 60, coarse: 60 * 60},
     day: {medium: 30 * 60, coarse: 60 * 60},
+    '3d': {medium: 3 * 60 * 60, coarse: 6 * 60 * 60},
     week: {medium: 6 * 60 * 60, coarse: 24 * 60 * 60},
     month: {medium: 24 * 60 * 60, coarse: 7 * 24 * 60 * 60},
     year: {medium: 30 * 24 * 60 * 60, coarse: 90 * 24 * 60 * 60},
@@ -144,8 +146,9 @@
   // (lokale Mitternacht). Deshalb auf die lokale Mitternacht abrunden, sofern
   // die Bucket-Breite den Tag teilt; "full" bleibt am Fensteranfang, damit alle
   // Punkte in Bucket 0 fallen. Gleiche Funktion in chart_editor.js.
-  function bucketAnchor(windowStart, seconds, preset) {
-    if (preset === 'full' || seconds < 3600 || 86400 % seconds !== 0) return windowStart;
+  // „12 h“ ist immer rollierend: Auch die Viertelstunden liegen dort auf der Uhr, sonst rutschten Stundenwerte daneben.
+  function bucketAnchor(windowStart, seconds, preset, range) {
+    if (preset === 'full' || (seconds < 3600 && range !== '12h') || 86400 % seconds !== 0) return windowStart;
     const midnight = new Date(windowStart * 1000);
     midnight.setHours(0, 0, 0, 0);
     return midnight.getTime() / 1000;
@@ -173,7 +176,7 @@
     const seconds = RESOLUTION_SECONDS[range] && RESOLUTION_SECONDS[range][preset];
     if (!seconds || !points.length || windowStart == null) return points;
     const step = CALENDAR_STEPS[range] && CALENDAR_STEPS[range][preset];
-    const anchor = step ? 0 : bucketAnchor(windowStart, seconds, preset);
+    const anchor = step ? 0 : bucketAnchor(windowStart, seconds, preset, range);
     let span = [0, 0];  // letzter Kalenderabschnitt: die Punkte sind sortiert, das spart je Punkt eine Datumsrechnung
     const bucketStart = ts => {
       if (!step) return anchor + Math.floor((ts - anchor) / seconds) * seconds;
@@ -201,8 +204,10 @@
 
   function fmtAxis(range, ts) {
     const d = new Date(ts * 1000);
-    if (range === 'hour' || range === 'day') return d.toLocaleTimeString(LOCALE, window.ServerTime.withZone({hour: '2-digit', minute: '2-digit'}));
-    if (range === 'week' || range === 'month') return d.toLocaleDateString(LOCALE, window.ServerTime.withZone({day: '2-digit', month: '2-digit'}));
+    // „3 Tage“: an den Tageswechseln das Datum, dazwischen die Uhrzeit.
+    const p = range === '3d' ? window.ServerTime.parts(ts) : null;
+    if (['hour', '12h', 'day'].includes(range) || (p && (p.hour || p.minute))) return d.toLocaleTimeString(LOCALE, window.ServerTime.withZone({hour: '2-digit', minute: '2-digit'}));
+    if (['3d', 'week', 'month'].includes(range)) return d.toLocaleDateString(LOCALE, window.ServerTime.withZone({day: '2-digit', month: '2-digit'}));
     if (range === 'decade') return d.toLocaleDateString(LOCALE, window.ServerTime.withZone({year: 'numeric'}));
     return d.toLocaleDateString(LOCALE, window.ServerTime.withZone({month: 'short', year: 'numeric'}));
   }
