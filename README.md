@@ -92,49 +92,66 @@ Coming from InfluxDB, VictoriaMetrics or Grafana? See
 
 ## Screenshots
 
-<p align="center">
-  <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/en/overview.png"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/overview-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/overview.png">
-    <img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/overview.png" alt="Home page with key figures and default dashboard" width="270">
-  </picture></a>
-  <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/en/energy-dashboard.png"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/energy-dashboard-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/energy-dashboard.png">
-    <img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/energy-dashboard.png" alt="Energy dashboard: Sankey energy flow over one day" width="270">
-  </picture></a>
-  <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/en/entities.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/entities.png" alt="Entity overview with search and filters" width="270"></a>
-  <br><sub>Home page &nbsp;·&nbsp; Energy dashboard &nbsp;·&nbsp; Entity overview</sub>
-</p>
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/en/overview.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/overview-dark.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/overview.png" alt="Home page with key figures and default dashboard" width="270"></picture></a>
+      <br><sub><strong>Home page</strong></sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/en/energy-dashboard.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/energy-dashboard-dark.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/energy-dashboard.png" alt="Energy dashboard: Sankey energy flow over one month" width="270"></picture></a>
+      <br><sub><strong>Energy dashboard</strong></sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/en/weather-dashboard.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/weather-dashboard-dark.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/weather-dashboard.png" alt="Weather dashboard: current values and periods compared with last year" width="270"></picture></a>
+      <br><sub><strong>Weather dashboard</strong></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/en/energy-long-term.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/energy-long-term-dark.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/energy-long-term.png" alt="Energy dashboard, Long-term tab: periods compared with last year" width="270"></picture></a>
+      <br><sub><strong>Energy: long-term</strong></sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/en/weather-long-term.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/weather-long-term.png" alt="Weather dashboard, Long-term tab: characteristic days per year" width="270"></a>
+      <br><sub><strong>Weather: characteristic days</strong></sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/en/long-term-comparison.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/long-term-comparison-dark.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/long-term-comparison.png" alt="Long-term comparison: one line per year with average line and year × month table" width="270"></picture></a>
+      <br><sub><strong>Long-term comparison</strong></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/en/entities.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/entities.png" alt="Entity overview with search and filters" width="270"></a>
+      <br><sub><strong>Entity overview</strong></sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/en/table-2.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/table-2.png" alt="Comparison table across several periods" width="270"></a>
+      <br><sub><strong>Comparison table</strong></sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/en/notices.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/notices-dark.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/notices.png" alt="Notice center in the header" width="270"></picture></a>
+      <br><sub><strong>Notices</strong></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/en/housekeeping.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/housekeeping.png" alt="Housekeeping: inactive entities and duplicates" width="270"></a>
+      <br><sub><strong>Housekeeping</strong></sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/en/statistics.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/statistics.png" alt="Statistics: inventory, growth and storage usage" width="270"></a>
+      <br><sub><strong>Statistics</strong></sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/en/energy-dashboard-scheme-ha.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/energy-dashboard-scheme-ha.png" alt="Energy dashboard in the Home Assistant color scheme" width="270"></a>
+      <br><sub><strong>"Home Assistant" color scheme</strong></sub>
+    </td>
+  </tr>
+</table>
 
-<p align="center">
-  <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/en/table-2.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/table-2.png" alt="Comparison table across several periods" width="270"></a>
-  <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/en/notices.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/notices.png" alt="Notice center in the header" width="270"></a>
-  <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/en/energy-dashboard-scheme-ha.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/energy-dashboard-scheme-ha.png" alt="Home Assistant color scheme" width="270"></a>
-  <br><sub>Comparison table &nbsp;·&nbsp; Notice center &nbsp;·&nbsp; "Home Assistant" color scheme</sub>
-</p>
-
-<p align="center">
-  <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/en/long-term-comparison-dark.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/long-term-comparison-dark.png" alt="Long-term comparison: one line per year with average line and year × month table" width="270"></a>
-  <br><sub>Long-term comparison</sub>
-</p>
-
-<p align="center">
-  <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/en/weather-dashboard.png"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/weather-dashboard-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/weather-dashboard.png">
-    <img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/weather-dashboard.png" alt="Weather dashboard: current values and periods compared with last year" width="270">
-  </picture></a>
-  <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/en/weather-long-term.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/weather-long-term.png" alt="Weather dashboard, Long-term tab: characteristic days per year" width="270"></a>
-  <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/en/energy-long-term.png"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/energy-long-term-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/energy-long-term.png">
-    <img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/en/energy-long-term.png" alt="Energy dashboard, Long-term tab: periods compared with last year" width="270">
-  </picture></a>
-  <br><sub>Weather dashboard &nbsp;·&nbsp; Weather: characteristic days &nbsp;·&nbsp; Energy: long-term</sub>
-</p>
-
-<p align="center"><sub>Adapts automatically to light/dark (see home page/energy dashboard above); besides "Zeitarchiv" (default) and "Home Assistant" also selectable as "Modern". More views: <a href="https://github.com/bertel2020/HA-Apps/tree/main/zeitarchiv/docs/img/en">docs/img/en</a>.</sub></p>
+<sub>Click an image to open it in full size. The interface follows light or dark automatically and has three color schemes: "Zeitarchiv", "Home Assistant" and "Modern". <a href="https://github.com/bertel2020/HA-Apps/tree/main/zeitarchiv/docs/img/en">More views</a></sub>
 
 ## How the pieces fit together
 

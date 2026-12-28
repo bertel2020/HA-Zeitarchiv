@@ -92,55 +92,66 @@ Du kommst von InfluxDB, VictoriaMetrics oder Grafana? Siehe
 
 ## Screenshots
 
-<p align="center">
-  <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/startseite-light.png"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/startseite-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/startseite-light.png">
-    <img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/startseite-light.png" alt="Startseite mit Kennzahlen und Standard-Dashboard" width="270">
-  </picture></a>
-  <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/energiedashboard-light.png"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/energiedashboard-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/energiedashboard-light.png">
-    <img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/energiedashboard-light.png" alt="Energiedashboard: Sankey-Energiefluss über einen Monat" width="270">
-  </picture></a>
-  <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/entitaeten.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/entitaeten.png" alt="Entitätenübersicht mit Suche und Filtern" width="270"></a>
-  <br><sub>Startseite &nbsp;·&nbsp; Energiedashboard &nbsp;·&nbsp; Entitätenübersicht</sub>
-</p>
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/startseite-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/startseite-dark.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/startseite-light.png" alt="Startseite mit Kennzahlen und Standard-Dashboard" width="270"></picture></a>
+      <br><sub><strong>Startseite</strong></sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/energiedashboard-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/energiedashboard-dark.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/energiedashboard-light.png" alt="Energiedashboard: Sankey-Energiefluss über einen Monat" width="270"></picture></a>
+      <br><sub><strong>Energiedashboard</strong></sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/wetterdashboard-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/wetterdashboard-dark.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/wetterdashboard-light.png" alt="Wetterdashboard: aktuelle Werte und Zeiträume im Vergleich zum Vorjahr" width="270"></picture></a>
+      <br><sub><strong>Wetterdashboard</strong></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/energie-langzeit-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/energie-langzeit-dark.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/energie-langzeit-light.png" alt="Energiedashboard, Reiter Langzeit: Zeiträume im Vergleich zum Vorjahr" width="270"></picture></a>
+      <br><sub><strong>Energie: Langzeit</strong></sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/wetter-langzeit-light.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/wetter-langzeit-light.png" alt="Wetterdashboard, Reiter Langzeit: Kenntage je Jahr" width="270"></a>
+      <br><sub><strong>Wetter: Kenntage</strong></sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/langzeit-vergleich-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/langzeit-vergleich-dark.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/langzeit-vergleich-light.png" alt="Langzeit-Vergleich: ein Jahr je Linie mit Ø-Linie und Tabelle Jahr × Monat" width="270"></picture></a>
+      <br><sub><strong>Langzeit-Vergleich</strong></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/entitaeten.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/entitaeten.png" alt="Entitätenübersicht mit Suche und Filtern" width="270"></a>
+      <br><sub><strong>Entitätenübersicht</strong></sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/tabelle.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/tabelle.png" alt="Vergleichstabelle über mehrere Zeiträume" width="270"></a>
+      <br><sub><strong>Vergleichstabelle</strong></sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/meldungen.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/meldungen.png" alt="Meldungs-Center in der Kopfzeile" width="270"></a>
+      <br><sub><strong>Meldungen</strong></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/datenqualitaet-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/datenqualitaet-dark.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/datenqualitaet-light.png" alt="Datenqualität: Ausreißer, Lücken, Duplikate und Zählerrückgänge je Entität" width="270"></picture></a>
+      <br><sub><strong>Datenqualität</strong></sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/wiederherstellen-assistent-light.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/wiederherstellen-assistent-light.png" alt="Wiederherstellen mit Auswahl: alles, einzelne Entitäten oder nur Einstellungen" width="270"></a>
+      <br><sub><strong>Wiederherstellen mit Auswahl</strong></sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/energiedashboard-scheme-ha.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/energiedashboard-scheme-ha.png" alt="Energiedashboard im Farbschema Home Assistant" width="270"></a>
+      <br><sub><strong>Farbschema „Home Assistant“</strong></sub>
+    </td>
+  </tr>
+</table>
 
-<p align="center">
-  <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/tabelle.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/tabelle.png" alt="Vergleichstabelle über mehrere Zeiträume" width="270"></a>
-  <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/meldungen.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/meldungen.png" alt="Meldungs-Center in der Kopfzeile" width="270"></a>
-  <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/energiedashboard-scheme-ha.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/energiedashboard-scheme-ha.png" alt="Farbschema Home Assistant" width="270"></a>
-  <br><sub>Vergleichstabelle &nbsp;·&nbsp; Meldungs-Center &nbsp;·&nbsp; Farbschema „Home Assistant"</sub>
-</p>
-
-<p align="center">
-  <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/datenqualitaet-light.png"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/datenqualitaet-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/datenqualitaet-light.png">
-    <img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/datenqualitaet-light.png" alt="Datenqualität: Ausreißer, Lücken, Duplikate und Zählerrückgänge je Entität" width="270">
-  </picture></a>
-  <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/wiederherstellen-assistent-light.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/wiederherstellen-assistent-light.png" alt="Wiederherstellen mit Auswahl: alles, einzelne Entitäten oder nur Einstellungen" width="270"></a>
-  <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/langzeit-vergleich-dark.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/langzeit-vergleich-dark.png" alt="Langzeit-Vergleich: ein Jahr je Linie mit Ø-Linie und Tabelle Jahr × Monat" width="270"></a>
-  <br><sub>Datenqualität &nbsp;·&nbsp; Wiederherstellen mit Auswahl &nbsp;·&nbsp; Langzeit-Vergleich</sub>
-</p>
-
-<p align="center">
-  <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/wetterdashboard-light.png"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/wetterdashboard-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/wetterdashboard-light.png">
-    <img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/wetterdashboard-light.png" alt="Wetterdashboard: aktuelle Werte und Zeiträume im Vergleich zum Vorjahr" width="270">
-  </picture></a>
-  <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/wetter-langzeit-light.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/wetter-langzeit-light.png" alt="Wetterdashboard, Reiter Langzeit: Kenntage je Jahr" width="270"></a>
-  <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/energie-langzeit-light.png"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/energie-langzeit-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/energie-langzeit-light.png">
-    <img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/energie-langzeit-light.png" alt="Energiedashboard, Reiter Langzeit: Zeiträume im Vergleich zum Vorjahr" width="270">
-  </picture></a>
-  <br><sub>Wetterdashboard &nbsp;·&nbsp; Wetter: Kenntage &nbsp;·&nbsp; Energie: Langzeit</sub>
-</p>
-
-<p align="center"><sub>Passt sich automatisch Hell/Dunkel an (siehe Startseite/Energiedashboard oben); neben „Zeitarchiv" (Standard) und „Home Assistant" auch als „Modern" wählbar. Weitere Ansichten: <a href="https://github.com/bertel2020/HA-Apps/tree/main/zeitarchiv/docs/img">docs/img</a>.</sub></p>
+<sub>Ein Klick öffnet das Bild in voller Größe. Die Oberfläche folgt automatisch Hell oder Dunkel und hat drei Farbschemata: „Zeitarchiv“, „Home Assistant“ und „Modern“. <a href="https://github.com/bertel2020/HA-Apps/tree/main/zeitarchiv/docs/img">Weitere Ansichten</a></sub>
 
 ## Zusammenspiel
 
