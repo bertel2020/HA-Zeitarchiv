@@ -6,7 +6,7 @@ from __future__ import annotations
 import time
 from datetime import timedelta
 from typing import Any
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP
@@ -18,6 +18,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry, async_
 
 from custom_components.zeitarchiv.api import ZeitarchivApiError
 from custom_components.zeitarchiv.const import CONF_ENTITY_PATTERNS, CONF_LABELS, DOMAIN
+from custom_components.zeitarchiv.pending_buffer import CHECK_SECONDS
 
 from .conftest import NOTICES, wait_for_events
 
@@ -229,3 +230,36 @@ async def test_removing_a_label_is_an_outage_without_a_reload(
     await wait_for_events(hass, written, count + 3)
     assert _short(written, entity_id)[count:] == ["unavailable", 5.0, 5.0]
     assert written[-1]["reported"] and written[-1]["ts"] >= written[count]["ts"]
+
+
+async def test_a_crash_while_the_app_is_away_keeps_the_values(
+    hass: HomeAssistant, hass_storage: dict[str, Any], app_with_outages: MagicMock, unload_after_test: MockConfigEntry,
+) -> None:
+    """Der Puffer liegt auf der Platte, und „mitgehört bis“ mit ihm: Der Ausfall beginnt nach den geretteten Werten."""
+    app_with_outages.write_batch.side_effect = RuntimeError("App nicht erreichbar")
+    _store(hass_storage, unload_after_test, "watermark", {POWER: time.time() - 40_000})
+    hass.states.async_set(POWER, "5", W)
+    await _setup(hass, unload_after_test)
+    with patch("custom_components.zeitarchiv.pending_buffer.WAIT_SECONDS", 0):
+        for step in (1, 2):
+            async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=step * (CHECK_SECONDS + 1)))
+            await hass.async_block_till_done()
+    # Der Stand auf der Platte, wie ihn ein Absturz hinterließe: ohne Stopp, eine Stunde später neu gestartet.
+    crashed = {
+        name: hass_storage[f"{DOMAIN}_{unload_after_test.entry_id}_{name}"]["data"] for name in ("pending", "recording")
+    }
+    assert _short(crashed["pending"])[-1] == 5.0
+    assert await hass.config_entries.async_unload(unload_after_test.entry_id)
+    until = crashed["recording"]["until"] - 3600
+    assert crashed["pending"][-1]["ts"] - 3600 <= until
+    _store(hass_storage, unload_after_test, "pending", [{**e, "ts": e["ts"] - 3600} for e in crashed["pending"]])
+    _store(hass_storage, unload_after_test, "recording", {**crashed["recording"], "until": until})
+    _store(hass_storage, unload_after_test, "watermark", {POWER: until - 40_000})
+
+    written: list[dict] = []
+    app_with_outages.write_batch.side_effect = written.extend
+    hass.states.async_set(POWER, "7", W)
+    assert await hass.config_entries.async_setup(unload_after_test.entry_id)
+    await wait_for_events(hass, written, len(crashed["pending"]) + 2)
+    assert _short(written)[-3:] == [5.0, "unavailable", 7.0]
+    assert [event["ts"] for event in written if event.get("state") == "unavailable"][-1] == until

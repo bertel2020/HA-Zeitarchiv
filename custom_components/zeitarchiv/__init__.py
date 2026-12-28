@@ -25,6 +25,7 @@ import inspect
 import logging
 import time
 from collections.abc import Callable, Iterable, Mapping
+from datetime import timedelta
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -48,6 +49,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.importlib import async_import_module
 from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.storage import Store
@@ -70,6 +72,7 @@ from .coordinator import ZeitarchivNoticesCoordinator
 from .data import ZeitarchivConfigEntry, ZeitarchivRuntimeData
 from .events import build_event, is_outage, is_text_state, text_allowed
 from .filtering import is_state_already_sent, is_state_value_change
+from .pending_buffer import CHECK_SECONDS, PendingBuffer
 from .queue_writer import ZeitarchivQueueWriter
 from .registry_filter import ArchiveFilterMatcher, migrate_legacy_domains
 from . import repairs as repairs_mod
@@ -96,8 +99,8 @@ _WATERMARK_SAVE_DELAY = 30
 #: Mindestabstand zwischen zwei weitergereichten state_reported-Meldungen derselben Entität (Sekunden). Das kürzeste
 #: Lebenszeichen der App ist eine Stunde, 30 Minuten genügen also.
 REPORTED_MIN_INTERVAL = 1800
-# Was beim Beenden noch nicht an die App gesendet war (Queue und offener Batch) — wird beim nächsten Start
-# nachgesendet. Die App dedupliziert über die event_id, ein doppelt gesendetes Event schadet nicht.
+# Was noch nicht an die App gesendet war (Queue und offener Batch), beim Beenden und bei längeren Aussetzern der App
+# gesichert (pending_buffer.py) — wird beim nächsten Start nachgesendet. Die App dedupliziert über die event_id, ein doppelt gesendetes Event schadet nicht.
 _PENDING_STORAGE_VERSION = 1
 # Bis wann die Integration zuletzt mitgehört hat und ob die App Ausfälle annimmt (Ausfälle von Messwerten). Die
 # Fähigkeit steht mit darin, weil die App nach einem Neustart des Rechners oft erst nach Home Assistant antwortet.
@@ -278,19 +281,27 @@ async def _async_setup_entry(
         ),
         on_batch_sent=lambda batch: hass.add_job(_persist_watermark, batch),
     )
-    pending_store = _pending_store(hass, entry)
     recording_saved = False
     hass_started = False
 
-    async def _save_recording_end() -> None:
-        """Hält beim Beenden einmal fest, bis wann mitgehört wurde (zweiter Aufruf: Entladen nach dem Stopp)."""
-        nonlocal recording_saved
+    async def _save_recorded_until() -> None:
+        """Hält fest, bis wann mitgehört wurde. Auch mit jedem gesicherten Puffer: Nach einem Absturz beginnt der
+        Ausfall sonst beim letzten gesendeten Wert, obwohl die gesicherten Events danach liegen."""
         if recording_saved or not hass_started:
             return
-        recording_saved = True
         await recording_store.async_save({
             "until": time.time(), "outages": app_capabilities["outages"], "state": app_capabilities["state"],
         })
+
+    async def _save_recording_end() -> None:
+        """Beim Beenden einmal (zweiter Aufruf: Entladen nach dem Stopp)."""
+        nonlocal recording_saved
+        await _save_recorded_until()
+        recording_saved = recording_saved or hass_started
+
+    pending_buffer = PendingBuffer(
+        _pending_store(hass, entry), queue_writer, entry.title, on_saved=_save_recorded_until,
+    )
 
     async def _stop_writer(timeout: float = 15.0) -> bool:
         """Beendet den Worker und sichert, was noch nicht gesendet ist. Mehrfach aufrufbar.
@@ -299,19 +310,26 @@ async def _async_setup_entry(
         das Zeitbudget beim Herunterfahren, und mit dem Prozess ginge sonst der ganze Puffer verloren."""
         await _save_recording_end()
         stopped = await hass.async_add_executor_job(queue_writer.stop, timeout)
-        pending = queue_writer.drain_pending()
+        pending = await pending_buffer.close()
         if pending:
-            await pending_store.async_save(pending)
             _LOGGER.info(
                 "Zeitarchiv sichert %d noch nicht gesendete Events für den nächsten Start · Ziel=%s",
-                len(pending),
+                pending,
                 entry.title,
             )
         return stopped
 
     queue_writer.start()
     cleanups.append(_stop_writer)
-    await _async_restore_pending(entry, pending_store, queue_writer)
+    # Vor dem Initial-Snapshot und dem Listener, damit sie vor den neueren Zuständen kommen.
+    await pending_buffer.restore()
+
+    async def _check_pending(_now) -> None:
+        await pending_buffer.check()
+
+    entry.async_on_unload(async_track_time_interval(
+        hass, _check_pending, timedelta(seconds=CHECK_SECONDS), cancel_on_shutdown=True,
+    ))
 
     async def _async_ha_stopping(_event: Event) -> None:
         # Beim Herunterfahren entlädt Home Assistant die Einträge nicht: async_unload_entry läuft nie, und der
@@ -807,32 +825,6 @@ def _pending_store(hass: HomeAssistant, entry: ConfigEntry) -> Store[list[dict[s
 
 def _recording_store(hass: HomeAssistant, entry: ConfigEntry) -> Store[dict[str, Any]]:
     return Store(hass, _RECORDING_STORAGE_VERSION, f"{DOMAIN}_{entry.entry_id}_recording")
-
-
-async def _async_restore_pending(
-    entry: ConfigEntry, store: Store[list[dict[str, Any]]], queue_writer: ZeitarchivQueueWriter
-) -> None:
-    """Reiht die beim letzten Beenden gesicherten, noch nicht gesendeten Events wieder ein.
-
-    Vor dem Initial-Snapshot und dem Listener, damit sie vor den neueren Zuständen kommen. Die Datei wird
-    sofort gelöscht: Bleibt sie liegen, würde ein späterer Start dieselben Events noch einmal senden."""
-    pending = await store.async_load()
-    if not pending:
-        return
-    await store.async_remove()
-    # Ohne Messwert lehnt die App den ganzen Batch ab. So sieht ein bis 1.10.0 gesichertes NaN aus: .storage
-    # schreibt dafür null.
-    events = [
-        event for event in pending
-        if isinstance(event, dict) and (event.get("value") is not None or event.get("state") is not None)
-    ]
-    for event in events:
-        queue_writer.enqueue(event)
-    _LOGGER.info(
-        "Zeitarchiv sendet %d beim letzten Beenden noch nicht übertragene Events nach · Ziel=%s",
-        len(events),
-        entry.title,
-    )
 
 
 def _prune_watermark(hass: HomeAssistant, watermark: dict[str, float]) -> bool:

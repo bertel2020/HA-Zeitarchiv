@@ -93,6 +93,10 @@ class ZeitarchivQueueWriter:
         self._abort_event = threading.Event()
         self._accepting = False
         self._dropped_count = 0
+        # Je Event genau einmal: angenommen (in der Queue) und erledigt (bestätigt oder endgültig abgelehnt). Die
+        # Reihenfolge bleibt erhalten, also ist ein Event erledigt, sobald done_count seinen Stand erreicht.
+        self._accepted_count = 0
+        self._done_count = 0
         # Für diagnostics.py — reine Beobachtungswerte, keine Steuerlogik
         # (deshalb einfache Attribute statt z. B. einer Lock-geschützten
         # Struktur; ein gelegentlich leicht veraltet gelesener Wert ist für
@@ -179,6 +183,7 @@ class ZeitarchivQueueWriter:
             return
         try:
             self._queue.put_nowait(event)
+            self._accepted_count += 1
         except queue.Full:
             self._dropped_count += 1
             if self._dropped_count == 1 or self._dropped_count % 100 == 0:
@@ -189,6 +194,25 @@ class ZeitarchivQueueWriter:
                     event.get("entity_id", "?"),
                     self._dropped_count,
                 )
+
+    def unsent_events(self) -> list[dict[str, Any]]:
+        """Kopie aller noch nicht bestätigten Events, während der Worker weiterläuft (für pending_buffer.py)."""
+        with self._queue.mutex:
+            waiting = [item for item in self._queue.queue if item is not _STOP]
+        # Die Queue zuerst: Wandert dazwischen ein Event in den offenen Batch, steht es doppelt statt gar nicht darin.
+        batch = list(self._batch)
+        taken = {id(event) for event in batch}
+        return [*batch, *(event for event in waiting if id(event) not in taken)]
+
+    @property
+    def accepted_count(self) -> int:
+        """In die Queue aufgenommene Events seit Start dieses Writers."""
+        return self._accepted_count
+
+    @property
+    def done_count(self) -> int:
+        """Davon erledigt: von der App bestätigt oder endgültig abgelehnt."""
+        return self._done_count
 
     @property
     def dropped_count(self) -> int:
@@ -238,6 +262,7 @@ class ZeitarchivQueueWriter:
             if self._batch and (batch_full or time_up or shutting_down):
                 if not self._flush(self._batch):
                     break
+                self._done_count += len(self._batch)
                 # Neue Liste statt clear(): on_batch_sent() hat die alte weitergereicht und liest sie später.
                 self._batch = []
 

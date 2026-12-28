@@ -200,9 +200,11 @@ loop. A failed batch is kept and retried without a fixed retry limit. On
 unload, the integration tries to drain the queue and any partial batch in a
 controlled way.
 
-If the queue is full, newly arriving events are dropped and counted. The queue
-is not persistent; a restart discards values that have not yet been
-transmitted.
+If the queue is full, newly arriving events are dropped and counted. When Home
+Assistant shuts down, values that have not yet been transmitted are saved and
+sent after the next start. If the app does not respond for more than about a
+minute, they are also saved at most every 5 minutes; after a crash, only the
+values since the last save are missing.
 
 ## Diagnostics in Home Assistant
 

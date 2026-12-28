@@ -22,6 +22,7 @@
 ### Behoben
 
 - **Datenübertragung**
+  - Stürzt Home Assistant ab, während die App nicht antwortet, gehen höchstens die Werte der letzten Minuten verloren statt aller wartenden
   - Text-Zustände, etwa von Klimageräten, gehen nicht mehr verloren, wenn die App beim Start noch nicht erreichbar ist; auch der falsche Reparaturhinweis entfällt
   - Wird eine Entität über Label, Bereich oder Gerät abgewählt, gilt ihr letzter Wert nicht mehr bis zum nächsten Neuladen weiter
   - Unveränderte Werte zählen auch dann als gemeldet, wenn der Sensor sie als Änderung schickt

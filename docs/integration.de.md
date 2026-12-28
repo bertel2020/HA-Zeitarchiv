@@ -206,9 +206,11 @@ Event-Loop nicht. Ein fehlgeschlagener Batch bleibt erhalten und wird ohne
 festes Retry-Limit erneut versucht. Beim Entladen versucht die Integration,
 Queue und Teilbatch kontrolliert zu leeren.
 
-Ist die Queue voll, werden neu eintreffende Events verworfen und gezählt. Die
-Queue ist nicht persistent; ein Neustart verwirft noch nicht übertragene
-Werte.
+Ist die Queue voll, werden neu eintreffende Events verworfen und gezählt.
+Beim Beenden von Home Assistant werden noch nicht übertragene Werte
+gespeichert und nach dem Start nachgesendet. Antwortet die App länger als etwa
+eine Minute nicht, geschieht das zusätzlich höchstens alle 5 Minuten; nach
+einem Absturz fehlen dann nur die Werte seit der letzten Sicherung.
 
 ## Diagnose in Home Assistant
 

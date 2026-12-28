@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import threading
+from datetime import timedelta
 from typing import Any
 from unittest.mock import MagicMock, patch
 
@@ -16,7 +17,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.storage import Store
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
 from custom_components.zeitarchiv.api import ZeitarchivAuthError
 from custom_components.zeitarchiv.const import (
@@ -25,6 +27,7 @@ from custom_components.zeitarchiv.const import (
     CONF_ENTITIES,
     DOMAIN,
 )
+from custom_components.zeitarchiv.pending_buffer import CHECK_SECONDS
 from custom_components.zeitarchiv.queue_writer import ZeitarchivQueueWriter
 
 from .conftest import wait_for_events
@@ -122,14 +125,19 @@ async def test_a_reload_resends_what_the_app_never_confirmed(
 
     assert await hass.config_entries.async_reload(unload_after_test.entry_id)
     await hass.async_block_till_done()
-    # Der Rückstau wurde gelesen und die Datei gelöscht (sonst ginge er bei jedem Start erneut hinaus).
-    assert _pending_key(unload_after_test) not in hass_storage
+    # Die App hat ihn noch nicht: Die Datei bleibt, falls Home Assistant jetzt abstürzt.
+    assert _pending_key(unload_after_test) in hass_storage
 
     sent: list[dict] = []
     mock_client.write_batch.side_effect = sent.extend
     async with asyncio.timeout(3):
         while first_event_id not in {event["event_id"] for event in sent}:
             await asyncio.sleep(0.01)
+    # Angekommen: Die Datei geht, sonst ginge der Rückstau beim nächsten Start erneut hinaus.
+    await asyncio.sleep(0.05)
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=CHECK_SECONDS + 1))
+    await hass.async_block_till_done()
+    assert _pending_key(unload_after_test) not in hass_storage
 
 
 async def test_saved_events_without_a_measurement_are_not_sent_again(
