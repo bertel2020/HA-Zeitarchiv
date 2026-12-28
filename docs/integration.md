@@ -335,14 +335,15 @@ change is applied.
 ## Filter logic in detail
 
 An entity is archived if it is not explicitly excluded and satisfies at least
-one inclusion rule:
+one inclusion rule.
 
-```text
-not excluded
-        AND
-(entity ID selected OR covered by label/area/device
- OR include pattern matches)
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="img/filter-logic-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="img/filter-logic-light.svg">
+    <img src="img/filter-logic-light.svg" alt="Exclusions are checked first: if the entity ID is excluded individually or an exclude pattern matches, the entity is not archived. Otherwise one match in the selection is enough: entity ID, include pattern, label on the entity, device or area, selected area or selected device. Without a match it is not archived. Patterns without a dot check only the part after the domain, patterns with a dot the full entity ID." width="720">
+  </picture>
+</p>
 
 Patterns without a dot are applied to the object ID after the domain: `*_id`,
 for example, matches `sensor.device_id` and `input_number.user_id`. Patterns

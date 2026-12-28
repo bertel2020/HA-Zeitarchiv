@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 634" width="800" height="634" role="img" aria-labelledby="t d" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<title id="t">Filterlogik: Wann eine Entität archiviert wird</title>
+<desc id="d">Zuerst werden die Ausschlüsse geprüft, sie gewinnen immer. Danach genügt eine zutreffende Auswahl über Entity-ID, Muster, Label, Bereich oder Gerät.</desc>
+<rect width="800" height="634" rx="24" fill="#FFFFFF"/>
+<rect x="12" y="12" width="528" height="146" rx="18" fill="#F5F6F1" stroke="#CDD5C4" stroke-width="1.5"/>
+<text x="36" y="46" font-size="19" font-weight="600" fill="#16211B" text-anchor="start">1. Ausgeschlossen?</text>
+<text x="516" y="46" font-size="16" font-weight="400" fill="#55645B" text-anchor="end">Ausschluss gewinnt immer</text>
+<rect x="36" y="64" width="232" height="76" rx="12" fill="#FFFFFF" stroke="#CDD5C4" stroke-width="1.5"/>
+<text x="152" y="97" font-size="18" font-weight="600" fill="#16211B" text-anchor="middle">Entity-ID</text>
+<text x="152" y="122" font-size="16" font-weight="400" fill="#55645B" text-anchor="middle">einzeln ausgeschlossen</text>
+<rect x="284" y="64" width="232" height="76" rx="12" fill="#FFFFFF" stroke="#CDD5C4" stroke-width="1.5"/>
+<text x="400" y="97" font-size="18" font-weight="600" fill="#16211B" text-anchor="middle">Muster</text>
+<text x="400" y="122" font-size="16" font-weight="400" fill="#55645B" text-anchor="middle">Ausschlussmuster trifft</text>
+<text x="580" y="90" font-size="16" font-weight="600" fill="#16211B" text-anchor="middle">ja</text>
+<path d="M548 102L612 102M604 96L612 102L604 108" fill="none" stroke="#B15E1B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="620" y="64" width="168" height="76" rx="12" fill="#FFFFFF" stroke="#B15E1B" stroke-width="2"/>
+<text x="704" y="97" font-size="18" font-weight="600" fill="#16211B" text-anchor="middle">Nicht</text>
+<text x="704" y="121" font-size="18" font-weight="600" fill="#16211B" text-anchor="middle">archiviert</text>
+<path d="M276 166L276 206M270 198L276 206L282 198" fill="none" stroke="#0C6B5D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="292" y="191" font-size="16" font-weight="600" fill="#16211B" text-anchor="start">nein</text>
+<rect x="12" y="214" width="528" height="234" rx="18" fill="#E1F1EC" stroke="#0C6B5D" stroke-width="2"/>
+<text x="36" y="248" font-size="19" font-weight="600" fill="#16211B" text-anchor="start">2. Ausgewählt?</text>
+<text x="516" y="248" font-size="16" font-weight="400" fill="#55645B" text-anchor="end">ein Treffer genügt</text>
+<rect x="36" y="266" width="232" height="76" rx="12" fill="#FFFFFF" stroke="#CDD5C4" stroke-width="1.5"/>
+<text x="152" y="299" font-size="18" font-weight="600" fill="#16211B" text-anchor="middle">Entity-ID</text>
+<text x="152" y="324" font-size="16" font-weight="400" fill="#55645B" text-anchor="middle">einzeln gewählt</text>
+<rect x="284" y="266" width="232" height="76" rx="12" fill="#FFFFFF" stroke="#CDD5C4" stroke-width="1.5"/>
+<text x="400" y="299" font-size="18" font-weight="600" fill="#16211B" text-anchor="middle">Muster</text>
+<text x="400" y="324" font-size="16" font-weight="400" fill="#55645B" text-anchor="middle">Einschlussmuster trifft</text>
+<rect x="36" y="354" width="232" height="76" rx="12" fill="#FFFFFF" stroke="#CDD5C4" stroke-width="1.5"/>
+<text x="152" y="387" font-size="18" font-weight="600" fill="#16211B" text-anchor="middle">Label</text>
+<text x="152" y="412" font-size="16" font-weight="400" fill="#55645B" text-anchor="middle">an Entität, Gerät, Bereich</text>
+<rect x="284" y="354" width="232" height="76" rx="12" fill="#FFFFFF" stroke="#CDD5C4" stroke-width="1.5"/>
+<text x="400" y="387" font-size="18" font-weight="600" fill="#16211B" text-anchor="middle">Bereich oder Gerät</text>
+<text x="400" y="412" font-size="16" font-weight="400" fill="#55645B" text-anchor="middle">gewählt</text>
+<text x="580" y="292" font-size="16" font-weight="600" fill="#16211B" text-anchor="middle">ja</text>
+<path d="M548 304L612 304M604 298L612 304L604 310" fill="none" stroke="#0C6B5D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="620" y="266" width="168" height="76" rx="12" fill="#E1F1EC" stroke="#0C6B5D" stroke-width="2"/>
+<text x="704" y="299" font-size="18" font-weight="600" fill="#16211B" text-anchor="middle">Wird</text>
+<text x="704" y="323" font-size="18" font-weight="600" fill="#16211B" text-anchor="middle">archiviert</text>
+<text x="580" y="380" font-size="16" font-weight="600" fill="#16211B" text-anchor="middle">nein</text>
+<path d="M548 392L612 392M604 386L612 392L604 398" fill="none" stroke="#B15E1B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="620" y="354" width="168" height="76" rx="12" fill="#FFFFFF" stroke="#B15E1B" stroke-width="2"/>
+<text x="704" y="387" font-size="18" font-weight="600" fill="#16211B" text-anchor="middle">Nicht</text>
+<text x="704" y="411" font-size="18" font-weight="600" fill="#16211B" text-anchor="middle">archiviert</text>
+<rect x="12" y="464" width="776" height="158" rx="18" fill="#F5F6F1" stroke="#CDD5C4" stroke-width="1.5"/>
+<text x="36" y="498" font-size="19" font-weight="600" fill="#16211B" text-anchor="start">So wirken Muster</text>
+<text x="764" y="498" font-size="16" font-weight="400" fill="#55645B" text-anchor="end">nur * und ?</text>
+<rect x="36" y="514" width="356" height="92" rx="12" fill="#FFFFFF" stroke="#CDD5C4" stroke-width="1.5"/>
+<text x="214" y="542" font-size="18" font-weight="600" fill="#16211B" text-anchor="middle">*_id</text>
+<text x="214" y="566" font-size="16" font-weight="400" fill="#55645B" text-anchor="middle">ohne Punkt: nur der Teil nach der Domain</text>
+<text x="214" y="589" font-size="16" font-weight="400" fill="#16211B" text-anchor="middle">sensor.device_id, input_number.user_id</text>
+<rect x="408" y="514" width="356" height="92" rx="12" fill="#FFFFFF" stroke="#CDD5C4" stroke-width="1.5"/>
+<text x="586" y="542" font-size="18" font-weight="600" fill="#16211B" text-anchor="middle">sensor.*_id</text>
+<text x="586" y="566" font-size="16" font-weight="400" fill="#55645B" text-anchor="middle">mit Punkt: die ganze Entity-ID</text>
+<text x="586" y="589" font-size="16" font-weight="400" fill="#16211B" text-anchor="middle">sensor.device_id</text>
+</svg>

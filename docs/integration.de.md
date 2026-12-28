@@ -352,14 +352,15 @@ vor der Übernahme erneut getestet.
 ## Filterlogik im Detail
 
 Eine Entität wird archiviert, wenn sie nicht ausdrücklich ausgeschlossen ist
-und mindestens eine Einschlussregel erfüllt:
+und mindestens eine Einschlussregel erfüllt.
 
-```text
-nicht ausgeschlossen
-        UND
-(Entity-ID gewählt ODER über Label/Bereich/Gerät erfasst
- ODER Einschlussmuster trifft)
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="img/filterlogik-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="img/filterlogik-light.svg">
+    <img src="img/filterlogik-light.svg" alt="Zuerst werden die Ausschlüsse geprüft: Ist die Entity-ID einzeln ausgeschlossen oder trifft ein Ausschlussmuster, wird die Entität nicht archiviert. Sonst genügt ein Treffer bei der Auswahl: Entity-ID, Einschlussmuster, Label an Entität, Gerät oder Bereich, gewählter Bereich oder gewähltes Gerät. Ohne Treffer wird sie nicht archiviert. Muster ohne Punkt prüfen nur den Teil nach der Domain, Muster mit Punkt die ganze Entity-ID." width="720">
+  </picture>
+</p>
 
 Muster ohne Punkt werden auf die Objekt-ID hinter der Domain angewendet:
 `*_id` trifft beispielsweise `sensor.device_id` und `input_number.user_id`.
