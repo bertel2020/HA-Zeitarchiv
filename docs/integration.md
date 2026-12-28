@@ -399,7 +399,7 @@ style: stacked       # auto (per entity), stacked, percent (shares in percent)
 `30d` a rolling one up to now. The next point describes how the card gets to earlier periods.
 
 **Changing the period:** With `navigation` the card also shows earlier periods. This works for charts, tables, entities and
-elements with a period; without it the period stays fixed.
+elements with a period; without it the period stays fixed. This needs a version of the app after 1.71.0.
 
 ```yaml
 type: custom:zeitarchiv-card
@@ -409,6 +409,7 @@ navigation: energy   # energy (date selection of Home Assistant) or arrows (arro
 
 - `energy` follows the "Energy date selection" card (`energy-date-selection`) on the same dashboard.
   - Day, week, month and year are taken over, also for charts saved with a different period
+  - Weeks always start on Monday in the archive. If yours start on another day in Home Assistant, the card names the difference
   - For a quarter, "Last 7 days" or free ranges the card shows its own period with the last selected day and says so
   - Tables keep their columns and show the state of the last selected day
   - If the date selection has its own `collection_key`, enter the same one in the card

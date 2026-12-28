@@ -32,7 +32,7 @@
   - An open filter form no longer overwrites a selection made in the app in the meantime
 - **YAML import**: Malformed files report the problem clearly instead of “Unknown error”
 - **Lovelace card**
-  - Elements follow the date selection of Home Assistant from version 2026.4 on as well
+  - Elements follow the date selection of Home Assistant from version 2026.4 on as well, also if the browser is in another time zone
   - The tooltip in charts is no longer cut off at the left edge on phones
   - The tooltip of the energy elements “Shares” and “Daily load profile” is dark instead of white in dark mode
   - For the rolling average, the dot in the tooltip has the color of the line

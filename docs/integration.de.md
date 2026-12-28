@@ -418,7 +418,7 @@ style: stacked       # auto (je Entität), stacked (gestapelt), percent (Anteile
 `30d` einen fortlaufenden bis jetzt. Wie die Karte zu früheren Zeiträumen kommt, steht im nächsten Punkt.
 
 **Zeitraum wechseln:** Mit `navigation` zeigt die Karte auch frühere Zeiträume. Das gilt für Charts, Tabellen, Entitäten und
-Bausteine mit Zeitraum; ohne die Angabe bleibt der Zeitraum fest.
+Bausteine mit Zeitraum; ohne die Angabe bleibt der Zeitraum fest. Dafür braucht die App eine Version nach 1.71.0.
 
 ```yaml
 type: custom:zeitarchiv-card
@@ -428,6 +428,7 @@ navigation: energy   # energy (Datumsauswahl von Home Assistant) oder arrows (Pf
 
 - `energy` folgt der Karte „Energie-Datumsauswahl“ (`energy-date-selection`) auf demselben Dashboard.
   - Tag, Woche, Monat und Jahr werden übernommen, auch bei Charts mit anderem gespeicherten Zeitraum
+  - Wochen beginnen im Archiv immer am Montag. Beginnt sie in Home Assistant an einem anderen Tag, nennt die Karte die Abweichung
   - Bei Quartal, „Letzte 7 Tage“ oder freien Bereichen zeigt die Karte ihren eigenen Zeitraum mit dem letzten gewählten Tag und sagt das dazu
   - Tabellen behalten ihre Spalten und zeigen den Stand des letzten gewählten Tages
   - Hat die Datumsauswahl einen eigenen `collection_key`, denselben auch in der Karte eintragen

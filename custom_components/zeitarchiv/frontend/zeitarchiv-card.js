@@ -1429,6 +1429,7 @@ const RANGED_ELEMENTS = ['energie.anteile', 'energie.kennzahlen', 'energie.speic
 // Länge der fortlaufenden Zeiträume wie in der App (query._window): feste Tage, Jahr und Jahrzehnt nach dem Kalender.
 const ROLLING_DAYS = {day: 1, week: 7, month: 30, quarter: 91};
 const ROLLING_YEARS = {year: 1, decade: 10};
+const ELEMENT_RANGES = ['day', 'week', 'month', 'year'];
 const RANGE_ORDER = ['day', 'week', 'month', 'quarter', 'year', 'decade'];
 
 const dayNumber = (y, m, d) => Date.UTC(y, m, d) / DAY_MS;
@@ -1491,7 +1492,8 @@ const dayAtOffset = (range, offset, today) => {
 
 // Was die Datumsauswahl von Home Assistant meint: ganze Tage, Wochen, Monate und Jahre haben hier denselben Zeitraum, alles
 // andere (Quartal, letzte 7 Tage, freie Bereiche) nicht (range: null). Beginnt die Woche in Home Assistant am Samstag oder
-// Sonntag, liegt ihr letzter Tag in der Kalenderwoche mit den meisten gemeinsamen Tagen.
+// Sonntag, liegt ihr letzter Tag in der Kalenderwoche mit den meisten gemeinsamen Tagen (exact: false).
+// zone ist die Zeitzone, in der Home Assistant die Auswahl gebildet hat, today der heutige Tag im Archiv.
 const readSelection = (collection, zone, today) => {
   if (!(collection?.start instanceof Date)) return null;
   const first = dayOf(collection.start, zone);
@@ -1500,7 +1502,9 @@ const readSelection = (collection, zone, today) => {
   if (first === last) range = 'day';
   else if (last - first === 6 && [6, 0, 1].includes(dayDate(first).getUTCDay())) range = 'week';
   else range = ['month', 'year'].find((key) => { const [start, next] = calendarPeriod(key, first); return start === first && next === last + 1; }) || null;
-  return {first, last, range, day: Math.min(last, today), future: first > today};
+  // Der Browser kann dem Archiv einen Tag voraus sein: Sein „Heute“ liegt nicht in der Zukunft.
+  const future = first > Math.max(today, dayOf(new Date(), zone));
+  return {first, last, range, exact: Boolean(range) && !(range === 'week' && dayDate(first).getUTCDay() !== 1), day: Math.min(last, today), future};
 };
 
 const formatDays = (locale, first, last, options) => {
@@ -1682,7 +1686,8 @@ class ZeitarchivCard extends HTMLElement {
   // Der gewählte Zeitraum gilt nur, solange die Karte offen ist (bewusst nicht gespeichert).
   _resetNav() {
     this._navDay = null;
-    this._navOffset = null;
+    // Ein Baustein mit eigenem Versatz, der über die Pfeile beim laufenden Zeitraum steht.
+    this._navCurrent = false;
     this._navFailed = null;
     this._drawn = null;
     this._fixedChart = false;
@@ -1967,7 +1972,7 @@ class ZeitarchivCard extends HTMLElement {
       if (config.side) request.side = config.side;
       if (Array.isArray(config.values) && config.values.length) request.values = config.values;
       if (config.sparkline === false) request.sparkline = false;
-      if (config.period && ['day', 'week', 'month', 'year'].includes(config.period)) request.range = config.period;
+      if (config.period && ELEMENT_RANGES.includes(config.period)) request.range = config.period;
       if (Number(config.offset) < 0) request.offset = this._elementOffset();
       if (config.years != null) request.years = Number(config.years);
       if (config.mode === 'komplett') request.mode = 'komplett';
@@ -2014,7 +2019,9 @@ class ZeitarchivCard extends HTMLElement {
 
   _selection() {
     try {
-      return readSelection(this._energyCollection(), this._hass?.config?.time_zone, this._today());
+      // Home Assistant bildet die Auswahl in der Zeitzone des Browsers, außer das Profil steht auf „Zeitzone des Servers“.
+      const zone = this._hass?.locale?.time_zone === 'server' ? this._hass.config?.time_zone : undefined;
+      return readSelection(this._energyCollection(), zone, this._today());
     } catch (err) {
       return null;
     }
@@ -2029,10 +2036,11 @@ class ZeitarchivCard extends HTMLElement {
   // danach sagt die Zeile, dass sie fehlt, und jede Aktualisierung sucht noch einmal.
   _followEnergy(tries = 0) {
     this._stopFollowing();
-    if (this._navMode() !== 'energy' || !this._hass) return;
+    // Eine entfernte Karte meldet sich erst beim Wiedereinhängen an (connectedCallback), sonst bliebe das Abo für immer.
+    if (this._navMode() !== 'energy' || !this._hass || !this.isConnected) return;
     const collection = this._energyCollection();
     if (typeof collection?.subscribe !== 'function') {
-      if (tries < 10) this._findTimer = setTimeout(() => { if (this.isConnected) this._followEnergy(tries + 1); }, 500);
+      if (tries < 10) this._findTimer = setTimeout(() => this._followEnergy(tries + 1), 500);
       else { this._selectionMissing = true; this._updateNav(); }
       return;
     }
@@ -2067,9 +2075,16 @@ class ZeitarchivCard extends HTMLElement {
   }
 
   // Bereich eines Bausteins ohne eigene Angabe: der Monat, wie in der App.
-  _elementRange() { return RANGE_ORDER.slice(0, 5).includes(this._config.period) ? this._config.period : 'month'; }
+  _elementRange() { return ELEMENT_RANGES.includes(this._config.period) ? this._config.period : 'month'; }
 
   _elementOffset() { return Math.max(-MAX_OFFSET, Math.min(0, Math.round(Number(this._config.offset) || 0))); }
+
+  // Versatz des gezeigten Zeitraums. Mit den Pfeilen gewählt ist ein Tag, kein Versatz: Der verschöbe sich über Mitternacht.
+  _shownOffset() {
+    if (this._navCurrent) return 0;
+    if (this._navDay == null) return this._elementOffset();
+    return Math.max(-MAX_OFFSET, Math.min(0, periodsBack(this._elementRange(), this._navDay, this._today())));
+  }
 
   // Trägt den gewählten Zeitraum in die Anfrage ein.
   _applyNavigation(request) {
@@ -2078,7 +2093,7 @@ class ZeitarchivCard extends HTMLElement {
     const today = this._today();
     const kind = this._sourceKind();
     if (mode === 'arrows') {
-      if (kind === 'element') return {...request, range: this._elementRange(), offset: this._navOffset ?? this._elementOffset()};
+      if (kind === 'element') return {...request, range: this._elementRange(), offset: this._shownOffset()};
       return this._navDay == null || this._navDay >= today ? request : {...request, at: isoDay(this._navDay)};
     }
     const selection = this._selection();
@@ -2110,20 +2125,26 @@ class ZeitarchivCard extends HTMLElement {
     return {range: result.spec.range, continuous: result.spec.continuous === 'true' || result.spec.continuous === true};
   }
 
-  _isFixed(result) { return Boolean(result?.fixed) && !this._config.period; }
+  // Ältere Versionen der App nennen „fixed“ nicht; dort verrät es der Ankertag des Charts.
+  _isFixed(result) { return Boolean(result?.fixed ?? result?.spec?.periodAnchor) && !this._config.period; }
 
   _step(direction) {
     const step = this._navStep();
     if (!step) return;
     const today = this._today();
     if (this._sourceKind() === 'element') {
-      const offset = this._navOffset ?? this._elementOffset();
+      const offset = this._shownOffset();
       if (direction > 0 && offset >= 0) return;
-      this._navOffset = Math.max(-MAX_OFFSET, Math.min(0, offset + direction));
+      const next = Math.max(-MAX_OFFSET, offset + direction);
+      this._navCurrent = next >= 0;
+      this._navDay = this._navCurrent ? null : dayAtOffset(step.range, next, today);
     } else {
       if (direction > 0 && this._navDay == null) return;
       const day = stepDay(step.range, step.continuous, this._navDay ?? today, direction);
-      const running = !step.continuous && calendarPeriod(step.range, today)[0] <= day;
+      // Fortlaufend: Vom Schritt vor „jetzt“ geht es wieder zu „jetzt“, auch wenn der 29. Februar den Rückweg um einen Tag kürzt.
+      const running = step.continuous
+        ? direction > 0 && this._navDay >= stepDay(step.range, true, today, -1)
+        : calendarPeriod(step.range, today)[0] <= day;
       this._navDay = day >= today || running ? null : day;
     }
     this._navigate();
@@ -2132,7 +2153,7 @@ class ZeitarchivCard extends HTMLElement {
 
   _stepToday() {
     this._navDay = null;
-    this._navOffset = this._sourceKind() === 'element' ? 0 : null;
+    this._navCurrent = true;
     this._navigate();
     this._updateNav(true);
     // „Heute“ verschwindet damit; der Fokus bleibt in der Zeile.
@@ -2140,9 +2161,8 @@ class ZeitarchivCard extends HTMLElement {
   }
 
   // Der Name des Zeitraums einer Anfrage; mit Antwort aus deren Fenster, sonst gerechnet (solange sie noch lädt).
-  _periodName(request, result) {
+  _periodName(request, result, today = this._today()) {
     const locale = dateTimeLocale(this._hass);
-    const today = this._today();
     const kind = this._sourceKind();
     if (kind === 'table') return text(this._hass, 'navAsOf', {day: formatDay(locale, request.at ? parseDay(request.at) : today)});
     let range;
@@ -2179,10 +2199,12 @@ class ZeitarchivCard extends HTMLElement {
     const kind = this._sourceKind();
     const drawn = this._drawn;
     const fixed = this._isFixed(drawn?.result);
-    const name = pending || !drawn ? this._periodName(this._request(), null) : this._periodName(drawn.request, drawn.result);
-    navLabel.textContent = fixed && name ? text(this._hass, 'navFixed', {period: name}) : name;
+    const name = pending || !drawn ? this._periodName(this._request(), null) : this._periodName(drawn.request, drawn.result, drawn.today);
+    // Nur bei einer Änderung schreiben: Ein Screenreader läse die Zeile sonst bei jeder Aktualisierung vor.
+    const write = (el, value) => { if (el.textContent !== value) el.textContent = value; };
+    write(navLabel, fixed && name ? text(this._hass, 'navFixed', {period: name}) : name);
     const arrows = mode === 'arrows' && Boolean(this._navStep());
-    const back = kind === 'element' ? (this._navOffset ?? this._elementOffset()) < 0 : this._navDay != null;
+    const back = kind === 'element' ? this._shownOffset() < 0 : this._navDay != null;
     navIcon.hidden = arrows;
     navPrev.hidden = navNext.hidden = !arrows;
     navToday.hidden = !arrows || !back;
@@ -2192,7 +2214,7 @@ class ZeitarchivCard extends HTMLElement {
     navNext.setAttribute('aria-disabled', String(!back));
     navToday.textContent = text(this._hass, 'navToday');
     const hint = this._navHintText(mode, kind, fixed);
-    navHint.textContent = hint;
+    write(navHint, hint);
     navHint.hidden = !hint;
   }
 
@@ -2206,7 +2228,7 @@ class ZeitarchivCard extends HTMLElement {
     // Tabellen zeigen immer den Stand eines Tages; dort weicht nichts ab.
     if (kind === 'table') return '';
     const other = kind === 'element' && selection.range === 'day' && this._config.element === 'energie.heatmap';
-    return !selection.range || other ? text(this._hass, 'navInexact', {range}) : '';
+    return !selection.exact || other ? text(this._hass, 'navInexact', {range}) : '';
   }
 
   _sameNavigation(a, b) { return ['at', 'period', 'range', 'offset'].every((key) => a[key] === b[key]); }
@@ -2220,15 +2242,16 @@ class ZeitarchivCard extends HTMLElement {
   }
 
   // Ein abgeschlossener Zeitraum ändert sich nicht mehr: keine regelmäßige Aktualisierung. Nur, wenn die Karte ihn über die
-  // Navigation zeigt; ohne sie bleibt alles beim eingestellten Takt.
+  // Navigation zeigt; ohne sie bleibt alles beim eingestellten Takt. Es zählt der Zeitpunkt des Abrufs: Ein Zeitraum, der
+  // damals noch lief, ist auch nach seinem Ende unvollständig.
   _finished() {
-    const {request, result} = this._drawn || {};
+    const {request, result, at, today} = this._drawn || {};
     if (!result || !this._navMode() || this._failures) return false;
-    if (request.type === 'zeitarchiv/card/element') return request.offset < 0;
+    if (request.type === 'zeitarchiv/card/element') return request.offset < 0 && today === this._today();
     if (!request.at) return false;
     if (result.table) return (result.query?.columns || []).every((column) => column.is_current === false);
     const end = result.data?.period_end ?? result.data?.window_end;
-    return Number.isFinite(end) && end * 1000 <= Date.now();
+    return Number.isFinite(end) && end * 1000 <= at;
   }
 
   _stale() {
@@ -2277,6 +2300,7 @@ class ZeitarchivCard extends HTMLElement {
     const navSeq = this._navSeq;
     const current = () => generation === this._generation && navSeq === this._navSeq;
     const request = this._request();
+    const asked = {at: Date.now(), today: this._today(), navDay: this._navDay, navCurrent: this._navCurrent};
     this._askedSelection = this._selectionKey();
     if (!this._drawn) this._updateNav(true);
     try {
@@ -2289,7 +2313,7 @@ class ZeitarchivCard extends HTMLElement {
         } else {
           this._pastPeriod = false;
           const before = this._drawn;
-          this._drawn = {request, result};
+          this._drawn = {request, result, ...asked};
           this._failures = 0;
           this._pastPeriod = this._finished();
           try {
@@ -2331,13 +2355,17 @@ class ZeitarchivCard extends HTMLElement {
     else console.warn('Zeitarchiv-Karte:', err);
     // Ein Ausfall nach einem guten Stand lässt das Bild stehen und sagt nur, wie alt es ist.
     // Auch Fehler ohne bekannten Code (Verbindungsabbruch, HA-Neustart) gehören dazu; Skriptfehler (key 'script') nicht.
-    if (this._shown && this._lastGood && ['unreachable', 'busy', 'auth_failed', 'too_large', 'app_error', 'unknown'].includes(key)) {
+    const outage = ['unreachable', 'busy', 'auth_failed', 'too_large', 'app_error', 'unknown'].includes(key);
+    const navigated = Boolean(request && this._navMode() && this._drawn && !this._sameNavigation(request, this._drawn.request));
+    // Lehnt die App nur den gewählten Zeitraum ab (ältere Versionen kennen weit zurückliegende nicht), bleibt das Bild auch stehen.
+    if (this._shown && this._lastGood && (outage || (navigated && ['not_found', 'invalid'].includes(key)))) {
       // Der gewählte Zeitraum kam nicht an: Das alte Bild bleibt, die Zeile nennt dessen Zeitraum und was fehlt.
-      if (request && this._navMode() && this._drawn && !this._sameNavigation(request, this._drawn.request)) {
+      if (navigated) {
         this._navFailed = this._periodName(request, null);
         if (this._navMode() === 'arrows') {
-          this._navDay = this._drawn.request.at ? parseDay(this._drawn.request.at) : null;
-          this._navOffset = this._drawn.request.offset ?? null;
+          this._navDay = this._drawn.navDay;
+          this._navCurrent = this._drawn.navCurrent;
+          this._failures = 1;  // die nächste Anfrage gilt wieder dem alten Zeitraum, der lange Abstand nach „invalid“ entfällt
         }
         this._updateNav();
         return;

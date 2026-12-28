@@ -32,7 +32,7 @@
   - Ein offenes Filterformular überschreibt keine Auswahl mehr, die inzwischen in der App getroffen wurde
 - **YAML-Import**: Falsch aufgebaute Dateien melden den Fehler verständlich statt „Unbekannter Fehler“
 - **Lovelace-Karte**
-  - Bausteine folgen der Datumsauswahl von Home Assistant auch ab Version 2026.4
+  - Bausteine folgen der Datumsauswahl von Home Assistant auch ab Version 2026.4, auch wenn der Browser in einer anderen Zeitzone ist
   - Der Tooltip in Diagrammen wird am Handy nicht mehr am linken Rand abgeschnitten
   - Der Tooltip der Energie-Elemente „Anteile“ und „Tageslastprofil“ ist im Dunkelmodus dunkel statt weiß
   - Beim gleitenden Durchschnitt hat der Punkt im Tooltip die Farbe der Linie
