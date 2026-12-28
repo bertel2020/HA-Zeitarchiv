@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 706" width="800" height="706" role="img" aria-labelledby="t d" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<title id="t">How Home Assistant, the integration and the app work together</title>
+<desc id="d">The integration selects entities and sends their values to the app. The app stores them permanently and shows them in its interface. Charts and notices go back to Home Assistant through the integration.</desc>
+<rect width="800" height="706" rx="24" fill="#171F1B"/>
+<rect x="12" y="12" width="776" height="206" rx="18" fill="#0E1512" stroke="#3A483E" stroke-width="1.5"/>
+<text x="36" y="46" font-size="19" font-weight="600" fill="#E8EFEA" text-anchor="start">Home Assistant</text>
+<rect x="36" y="64" width="200" height="134" rx="12" fill="#1E2822" stroke="#3A483E" stroke-width="1.5"/>
+<g transform="translate(122.0 76.0) scale(1.167)" fill="none" stroke="#4FC3AE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14V5a2 2 0 0 0-4 0v9a4 4 0 1 0 4 0"/><path d="M16 6h4M16 10h3M16 14h4"/></g>
+<text x="136" y="130" font-size="18" font-weight="600" fill="#E8EFEA" text-anchor="middle">Entities</text>
+<text x="136" y="154" font-size="16" font-weight="400" fill="#A5B5AB" text-anchor="middle">sensors, meters,</text>
+<text x="136" y="175" font-size="16" font-weight="400" fill="#A5B5AB" text-anchor="middle">switches</text>
+<rect x="300" y="64" width="200" height="134" rx="12" fill="#173430" stroke="#4FC3AE" stroke-width="2"/>
+<g transform="translate(386.0 76.0) scale(1.167)" fill="none" stroke="#4FC3AE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h11M4 12h7M4 18h11"/><path d="M15 8l5 4-5 4"/></g>
+<text x="400" y="130" font-size="18" font-weight="600" fill="#E8EFEA" text-anchor="middle">Integration</text>
+<text x="400" y="154" font-size="16" font-weight="400" fill="#A5B5AB" text-anchor="middle">selects, queues</text>
+<text x="400" y="175" font-size="16" font-weight="400" fill="#A5B5AB" text-anchor="middle">and transmits</text>
+<rect x="564" y="64" width="200" height="134" rx="12" fill="#1E2822" stroke="#3A483E" stroke-width="1.5"/>
+<g transform="translate(650.0 76.0) scale(1.167)" fill="none" stroke="#4FC3AE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 15l3.5-4 3 2.5L17 9"/></g>
+<text x="664" y="130" font-size="18" font-weight="600" fill="#E8EFEA" text-anchor="middle">Dashboard</text>
+<text x="664" y="154" font-size="16" font-weight="400" fill="#A5B5AB" text-anchor="middle">card, sensors,</text>
+<text x="664" y="175" font-size="16" font-weight="400" fill="#A5B5AB" text-anchor="middle">repairs</text>
+<path d="M244 131L292 131M284 125L292 131L284 137" fill="none" stroke="#4FC3AE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M508 131L556 131M548 125L556 131L548 137" fill="none" stroke="#E2A15E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M370 206L370 284M364 276L370 284L376 276" fill="none" stroke="#4FC3AE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M430 284L430 206M436 214L430 206L424 214" fill="none" stroke="#E2A15E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="354" y="258" font-size="16" font-weight="500" fill="#E8EFEA" text-anchor="end">Values in batches</text>
+<text x="446" y="258" font-size="16" font-weight="500" fill="#E8EFEA" text-anchor="start">Charts and notices</text>
+<rect x="12" y="292" width="776" height="402" rx="18" fill="#173430" stroke="#4FC3AE" stroke-width="2"/>
+<text x="36" y="326" font-size="19" font-weight="600" fill="#E8EFEA" text-anchor="start">Zeitarchiv app</text>
+<rect x="36" y="344" width="728" height="144" rx="14" fill="#0E1512" stroke="#3A483E" stroke-width="1.5"/>
+<text x="56" y="372" font-size="16" font-weight="500" fill="#A5B5AB" text-anchor="start">Storage</text>
+<rect x="56" y="388" width="200" height="80" rx="12" fill="#1E2822" stroke="#3A483E" stroke-width="1.5"/>
+<text x="156" y="422" font-size="18" font-weight="600" fill="#E8EFEA" text-anchor="middle">Current month</text>
+<text x="156" y="447" font-size="16" font-weight="400" fill="#A5B5AB" text-anchor="middle">raw values as CSV</text>
+<rect x="300" y="388" width="200" height="80" rx="12" fill="#1E2822" stroke="#3A483E" stroke-width="1.5"/>
+<text x="400" y="422" font-size="18" font-weight="600" fill="#E8EFEA" text-anchor="middle">Monthly archive</text>
+<text x="400" y="447" font-size="16" font-weight="400" fill="#A5B5AB" text-anchor="middle">Parquet, lossless</text>
+<rect x="544" y="388" width="200" height="80" rx="12" fill="#1E2822" stroke="#3A483E" stroke-width="1.5"/>
+<text x="644" y="422" font-size="18" font-weight="600" fill="#E8EFEA" text-anchor="middle">Rollups</text>
+<text x="644" y="447" font-size="16" font-weight="400" fill="#A5B5AB" text-anchor="middle">hour to year</text>
+<path d="M262 428L293 428M285 422L293 428L285 434" fill="none" stroke="#4FC3AE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M506 428L537 428M529 422L537 428L529 434" fill="none" stroke="#4FC3AE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M400 494L400 526M394 518L400 526L406 518" fill="none" stroke="#4FC3AE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="36" y="532" width="728" height="142" rx="14" fill="#0E1512" stroke="#3A483E" stroke-width="1.5"/>
+<text x="56" y="560" font-size="16" font-weight="500" fill="#A5B5AB" text-anchor="start">Interface in the sidebar</text>
+<g transform="translate(93.0 589.0) scale(1.417)" fill="none" stroke="#4FC3AE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="13" y="3" width="8" height="6" rx="1.5"/><rect x="3" y="15" width="8" height="6" rx="1.5"/><rect x="13" y="11" width="8" height="10" rx="1.5"/></g>
+<text x="110" y="650" font-size="16" font-weight="500" fill="#E8EFEA" text-anchor="middle">Dashboards</text>
+<g transform="translate(238.0 589.0) scale(1.417)" fill="none" stroke="#4FC3AE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M8 15l3.5-5 3 2.5L20 6"/></g>
+<text x="255" y="650" font-size="16" font-weight="500" fill="#E8EFEA" text-anchor="middle">Charts</text>
+<g transform="translate(383.0 589.0) scale(1.417)" fill="none" stroke="#4FC3AE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 4v16"/></g>
+<text x="400" y="650" font-size="16" font-weight="500" fill="#E8EFEA" text-anchor="middle">Tables</text>
+<g transform="translate(528.0 589.0) scale(1.417)" fill="none" stroke="#4FC3AE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M13.500 7.500l3 3"/></g>
+<text x="545" y="650" font-size="16" font-weight="500" fill="#E8EFEA" text-anchor="middle">Maintenance</text>
+<g transform="translate(673.0 589.0) scale(1.417)" fill="none" stroke="#4FC3AE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 11l4 4 4-4"/><path d="M4 17v3h16v-3"/></g>
+<text x="690" y="650" font-size="16" font-weight="500" fill="#E8EFEA" text-anchor="middle">Export</text>
+</svg>
