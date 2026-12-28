@@ -10,6 +10,7 @@
   - Der Datumsauswahl von Home Assistant auf demselben Dashboard folgen
   - Oder mit eigenen Pfeilen in der Karte blättern
   - Für Charts, Tabellen, Entitäten und Bausteine mit Zeitraum; unter dem Titel steht der gezeigte Zeitraum
+- **Lovelace-Karte**: Charts mit den neuen Zeiträumen „12 h“ und „3 Tage“ (braucht auch die nächste Version der App)
 
 ### Geändert
 
