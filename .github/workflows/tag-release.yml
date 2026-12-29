@@ -33,19 +33,6 @@ jobs:
           VERSION=$(jq -r '.version' custom_components/zeitarchiv/manifest.json)
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Create and push tag if new
-        id: tag
-        env:
-          TAG: v${{ steps.version.outputs.version }}
-        run: |
-          if git rev-parse "$TAG" >/dev/null 2>&1; then
-            echo "Tag $TAG existiert bereits."
-          else
-            git tag "$TAG"
-            git push origin "$TAG"
-          fi
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-
       - name: Extract CHANGELOG.md section for this version
         id: notes
         env:
@@ -63,6 +50,24 @@ jobs:
           fi
           cat .github/release-footer.md >> "$NOTES_FILE"
           echo "notes_file=$NOTES_FILE" >> "$GITHUB_OUTPUT"
+
+      - name: Verify bilingual release notes
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          NOTES: ${{ steps.notes.outputs.notes_file }}
+        run: python3 .github/check_release.py "$VERSION" --notes "$NOTES"
+      - name: Create and push tag if new
+        id: tag
+        env:
+          TAG: v${{ steps.version.outputs.version }}
+        run: |
+          if git rev-parse "$TAG" >/dev/null 2>&1; then
+            echo "Tag $TAG existiert bereits."
+          else
+            git tag "$TAG"
+            git push origin "$TAG"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub Release if new
         env:
