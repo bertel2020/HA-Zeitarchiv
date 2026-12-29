@@ -581,7 +581,7 @@
             if (rawPeriodEndMs != null && v >= rawPeriodEndMs) return '';
             return fmtAxis(range, v / 1000);
           },
-          fontSize: scaledFont(10), color: inkFaint, hideOverlap: true,
+          fontSize: scaledFont(10), color: inkFaint, hideOverlap: true, ...labelGap(chart.getWidth()),
         },
         axisLine: {lineStyle: {color: borderColor}},
         axisTick: {show: false},
@@ -1048,9 +1048,13 @@
   const NARROW_AXES_PX = 640;
   const narrowScreen = () => typeof window === 'undefined' || !window.matchMedia
     || window.matchMedia(`(max-width: ${NARROW_AXES_PX}px)`).matches;
+  const isNarrow = width => width > 0 && width <= NARROW_AXES_PX && narrowScreen();
   function surplusAxes(count, width) {
-    return width > 0 && width <= NARROW_AXES_PX && narrowScreen() ? Math.max(0, count - 2) : 0;
+    return isNarrow(width) ? Math.max(0, count - 2) : 0;
   }
+  // Zusatz zu axisLabel einer Zeitachse: hideOverlap blendet erst aus, was sich berührt. Auf schmalen Charts stünden die
+  // Datumsangaben einer Woche sonst ohne sichtbaren Abstand nebeneinander.
+  const labelGap = width => (isNarrow(width) ? {minMargin: 8} : {});
   // Achsen und Ränder für diese Breite, zum Einmischen in die Option (auch zurück, wenn das Chart breiter wird). Ab der
   // dritten Achse nur ausgeblendet: ECharts skaliert die Serien weiter mit ihr. containLabel rechnet Name und
   // Beschriftung trotz show: false mit, deshalb sind beide einzeln aus.
@@ -1822,7 +1826,7 @@
             if (rawPeriodEndMs != null && v >= rawPeriodEndMs) return '';
             return fmtAxis(range, v / 1000);
           },
-          fontSize: scaledFont(10), color: inkFaint, hideOverlap: true,
+          fontSize: scaledFont(10), color: inkFaint, hideOverlap: true, ...labelGap(chart.getWidth()),
         },
         axisLine: {lineStyle: {color: borderColor}},
         axisTick: {show: false},
@@ -2121,6 +2125,7 @@
     thresholdLegendColor,
     applyThresholds,
     surplusAxes,
+    labelGap,
     axisFrame,
     fitAxes,
     stackLabels,
