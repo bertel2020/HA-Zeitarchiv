@@ -261,17 +261,33 @@
   //   Zeitumstellung hat 23 oder 25 Stunden, der Februar ist schmaler als der März.
   // stackKeys: je Serie der Stapel oder null (steht für sich). Jeder Stapel und jede einzelne Serie bekommt einen Platz
   //   im Zeitabschnitt. Plätze und Stapel zählen je Bereich, auch wenn der Schlüssel in zweien derselbe ist.
+  // share an einer gestapelten Serie: Anteile (%). 'axis' = unten und oben stehen in Prozent, 'label' = die Höhe bleibt.
+  //   Beides hängt zwei Felder an die Zeile: [7] Anteil in %, [8] Summe des Stapels an seinem äußersten Segment, sonst null.
+  //   Bei negativen Werten zählt der Betrag: Beide Seiten zusammen ergeben 100 %.
   function barLayout(series, stackKeys = [], {calendarSpan} = {}) {
     const slotsByArea = new Map();
     const slotOf = series.map((item, i) => {
       if (!slotsByArea.has(item.areaId)) slotsByArea.set(item.areaId, new Map());
       const slots = slotsByArea.get(item.areaId);
       const key = stackKeys[i] == null ? i : `s${stackKeys[i]}`;  // Zahl = einzelne Serie, nie gleich einem Stapel
-      if (!slots.has(key)) slots.set(key, {index: slots.size, sums: new Map()});
+      if (!slots.has(key)) slots.set(key, {index: slots.size, sums: new Map(), totals: new Map()});
       return slots.get(key);
     });
-    return series.map((item, i) => {
-      const {index, sums} = slotOf[i];
+    series.forEach((item, i) => {
+      if (!item.share) return;
+      const spanAt = pointSpanner(item, calendarSpan);
+      for (const point of item.points) {
+        if (!Number.isFinite(point.value)) continue;
+        const [begin] = spanAt(point);
+        const {totals} = slotOf[i];
+        if (!totals.has(begin)) totals.set(begin, {size: 0, sum: 0, top: null});
+        const total = totals.get(begin);
+        total.size += Math.abs(point.value);
+        total.sum += point.value;
+      }
+    });
+    const layout = series.map((item, i) => {
+      const {index, sums, totals} = slotOf[i];
       const slots = slotsByArea.get(item.areaId).size;
       const spanAt = pointSpanner(item, calendarSpan);
       const out = [];
@@ -282,12 +298,32 @@
         // Positive und negative Werte stapeln getrennt, jede Seite von der Null weg.
         const key = `${begin}|${value < 0 ? '-' : '+'}`;
         const base = sums.get(key) || 0;
-        sums.set(key, base + value);
-        out.push([begin * 1000, end * 1000, base, base + value, value, index, slots]);
+        const total = item.share ? totals.get(begin) : null;
+        const share = total && total.size ? value / total.size * 100 : 0;
+        const height = item.share === 'axis' ? share : value;
+        sums.set(key, base + height);
+        const row = [begin * 1000, end * 1000, base, base + height, value, index, slots];
+        if (total) {
+          row.push(share, null);
+          if (value > 0 || (value < 0 && !(total.top && total.top[4] > 0))) total.top = row;
+        }
+        out.push(row);
       }
       return out;
     });
+    slotOf.forEach(({totals}) => totals.forEach(({top, sum}) => { if (top) top[8] = sum; }));
+    return layout;
   }
+
+  // Teilstriche einer Y-Achse nach ihrer Höhe. In Prozent nur 5 (Schritte von 20) oder 2 (50): Dazwischen rundet ECharts
+  // auf Schritte von 30, dann stünden 90 % und 100 % fast aufeinander.
+  function tickCount(height, percent) {
+    const count = Math.max(2, Math.min(5, Math.round(height / 32)));
+    return percent && count < 5 ? 2 : count;
+  }
+
+  // Grenzen einer Prozentachse. Nach unten reicht sie nur, wenn es negative Anteile gibt.
+  const PERCENT_AXIS = {min: ({min}) => (min < 0 ? -100 : 0), max: ({min, max}) => (min < 0 && !(max > 0) ? 0 : 100)};
 
   // Abschnitt eines Balkens: Zeitstempel -> [Beginn, Ende], alles in Sekunden.
   function spanner({step, origin}, calendarSpan) {
@@ -368,30 +404,129 @@
     };
   }
 
+  // --- Zahlen an Balken ---------------------------------------------------------------------------------------------
+  // label je Balkenserie: {text(row), sum(Summe) oder ohne, measure(Text), fontSize, fontFamily, color, stacked, pale, outline, fit}.
+  //   row wie aus barLayout(). pale = blasser Vergleichsbalken, outline = Rand in der Farbe des Segments.
+  // fit setzt fitLabels(), gemeinsam für alle Balken eines Bereichs: {span: schmalster Platz (ms), text, sum: breiteste Zahl und
+  //   breiteste Summe (px)}. Es stehen alle Zahlen eines Bereichs da oder keine, sonst fehlten gerade die der großen Werte.
+  const LABEL_ROOM = 1.1;  // so viel breiter als ihr Balken darf eine Zahl sein (wie NumberFormat.fitCompareLabels())
+
+  // bars: [{item: {areaId}, label}], rowsOf(bar): Zeilen aus barLayout().
+  function fitLabels(bars, rowsOf) {
+    const areas = new Map();
+    for (const bar of bars) {
+      const {label} = bar;
+      if (!label) continue;
+      const {areaId} = bar.item;
+      if (!areas.has(areaId)) areas.set(areaId, {span: Infinity, text: 0, sum: 0});
+      const fit = label.fit = areas.get(areaId);
+      // Nur die längsten Zeichenfolgen messen: ein Monat in Minuten hat Zehntausende Balken.
+      let text = '';
+      let sum = '';
+      for (const row of rowsOf(bar)) {
+        fit.span = Math.min(fit.span, (row[1] - row[0]) / row[6]);
+        const own = row[4] ? label.text(row) : '';
+        if (own.length > text.length) text = own;
+        const total = label.sum && Number.isFinite(row[8]) ? label.sum(row[8]) : '';
+        if (total.length > sum.length) sum = total;
+      }
+      fit.text = Math.max(fit.text, text ? label.measure(text) : 0);
+      fit.sum = Math.max(fit.sum, sum ? label.measure(sum) : 0);
+    }
+  }
+
+  // Luft über dem höchsten Balken für Zahl oder Summe, als boundaryGap der Y-Achse; undefined, wenn dort nichts steht.
+  //   labels: die der Achse, height: Zeichenfläche (px), pxPerMs: Maßstab der Zeitachse.
+  function labelGap(labels, height, pxPerMs) {
+    const above = labels.filter(({fit, stacked}) => {
+      const width = stacked ? fit.sum : fit.text;
+      return width > 0 && width <= fit.span * pxPerMs * LABEL_ROOM;
+    });
+    if (!above.length) return undefined;
+    const need = Math.max(...above.map(label => label.fontSize)) + 6;
+    return [0, need / Math.max(need, height - need)];
+  }
+
+  // renderItem für Balken mit Zahlen. Ohne Platz darüber rückt die Zahl in den Balken, 0 bleibt ohne.
+  function barRenderer(label) {
+    return (params, api) => {
+      const bar = renderBar(params, api);
+      if (!bar) return undefined;
+      const row = Array.from({length: 9}, (_, i) => api.value(i));
+      const {x, y, width, height} = bar.shape;
+      const {fit, fontSize, fontFamily, color, stacked, pale} = label;
+      const room = Math.abs(api.coord([row[0] + fit.span, 0])[0] - api.coord([row[0], 0])[0]) * LABEL_ROOM;
+      const line = fontSize + 4;
+      const text = row[4] && fit.text <= room ? label.text(row) : '';
+      const up = row[3] >= row[2];
+      const above = up ? y - params.coordSys.y >= line : params.coordSys.y + params.coordSys.height - y - height >= line;
+      const write = (content, inside, middle) => ({
+        type: 'text', silent: true, x: x + width / 2,
+        y: middle ? y + height / 2 : up ? y + (inside ? 3 : -3) : y + height + (inside ? -3 : 3),
+        style: {
+          text: content, fontSize, fontFamily, align: 'center', verticalAlign: middle ? 'middle' : up === inside ? 'top' : 'bottom',
+          opacity: pale ? 0.75 : 1, fill: inside && !pale ? '#fff' : color,
+          ...(label.outline && inside ? {stroke: api.visual('color'), lineWidth: 2} : {}),
+        },
+      });
+      const texts = [];
+      const outside = !stacked && above;
+      // Am Rand abgeschnittene Balken sind schmaler als die anderen, Segmente oft niedriger als die Schrift.
+      if (text && label.measure(text) <= width * LABEL_ROOM && (outside || height >= line)) texts.push(write(text, !outside, stacked));
+      if (label.sum && Number.isFinite(row[8]) && above && fit.sum <= room) texts.push(write(label.sum(row[8]), false, false));
+      // Eigene Texte statt textContent: das räumt ECharts 5.5 nicht wieder weg, wenn eine Zahl beim Zoomen entfällt.
+      return texts.length ? {type: 'group', children: [bar, ...texts]} : bar;
+    };
+  }
+
+  // Zeilen des Tooltips über alle Bereiche, in der Reihenfolge der Serien. hold: Serien wie in tooltip-hold.js, dazu
+  // compareOf = Name der eigenen Serie an einer Vergleichsserie. bars(Index): Rechtecke, withShare(param, Rechteck): Tupel mit
+  // Anteil. Ein Balken gilt bis zum Ende seines Abschnitts, auch wenn der (Monat, Zeitumstellung) länger ist als die anderen.
+  // Vergleichswerte zählen nur, wo sie gezeichnet sind. Hinter „jetzt“ gibt es nur sie.
+  function tooltipRows({pointer, now, hold, visible, bars, withShare}) {
+    const rowsAt = (at, list) => window.TooltipHold.complete([{seriesIndex: -1, axisValue: at}], list, () => true)
+      .filter(p => p.seriesIndex >= 0).map(p => {
+        if (!p.holdBucket) return p;
+        const inside = bars(p.seriesIndex).find(bar => bar[0] <= at && at < bar[1]);
+        return {...p, data: inside ? withShare(p, inside) : p.data, holdAgeMs: inside ? 0 : at - p.holdX};
+      });
+    const drawn = h => (h.bucket ? bars(h.seriesIndex).some(bar => bar[0] <= pointer && pointer < bar[1])
+      : h.data.length && pointer <= h.data[h.data.length - 1][0]);
+    const compare = rowsAt(pointer, hold.filter(h => h.compareOf && visible(h.compareOf) && drawn(h))).map(p => ({...p, compare: true}));
+    const own = compare.length && pointer >= now ? [] : rowsAt(Math.min(pointer, now - 1), hold.filter(h => !h.compareOf && visible(h.name)));
+    // Der Vergleich steht gleich unter seiner Serie, auch wo die Serien am Ende liegen (Kachel).
+    const order = new Map(hold.map(h => [h.seriesIndex, h.compareOf ? hold.find(o => o.name === h.compareOf).seriesIndex + 0.5 : h.seriesIndex]));
+    return [...own, ...compare].sort((a, b) => order.get(a.seriesIndex) - order.get(b.seriesIndex));
+  }
+
+  // Zeitpunkt in der Kopfzeile: der jüngste eigene Wert (timeOf), ohne eigenen die Stelle auf der Zeitachse.
+  function tooltipTime(params, timeOf) {
+    const own = params.filter(p => !p.compare);
+    if (!own.length) return Math.max(...params.map(p => p.data[0]));
+    const current = own.filter(p => !p.holdAgeMs);
+    return Math.max(...(current.length ? current : own).map(timeOf));
+  }
+
   // Optionen, die sich mit mehreren Bereichen nicht vertragen. Nur Kennungen, die Texte stehen in der Oberfläche.
   //
   // Dieselbe Regel prüft der Server beim Speichern (chart_area_conflicts() in chart_types.py).
   //
-  // state: {areas: value, compare, stacked, normalize, horizontal, resolutionPreset, chartType, hasState, showValues,
-  //   barIds, thresholdIds}. Es zählt, was wirkt: „Anteile (%)“ ohne „Gestapelt“ und „horizontal“ ohne „Voll“ stören nicht.
-  //   stacked deshalb nur melden, wenn mindestens zwei Balken da sind.
-  // locked: {Option: Grund} im Bereichsmodus, sonst leer. Grund 'areas' = geht nicht mit mehreren Bereichen, 'bars' =
-  //   geht dort nicht an Balken ('thresholds' sperrt nur die Schwellen der Balken, Linien behalten ihre).
+  // state: {areas: value, longterm, yearsCompare, horizontal, resolutionPreset, chartType, hasState}.
+  //   Es zählt, was wirkt: „horizontal“ ohne „Voll“ stört nicht. longterm = „Langzeit“, yearsCompare = Vorjahr mit Laufsumme
+  //   oder Soll: Beide zeichnen zwölf Monate statt einer Zeitachse. Der einfache Vergleich geht.
+  // locked: {Option: 'areas'} im Bereichsmodus, sonst leer.
   // blocking: eingeschaltete Optionen, die einem weiteren Bereich im Weg stehen.
   // add: null = „+ Bereich“ ist frei, sonst {reason: 'options', options} oder {reason: 'max'}.
   const VIEWS = ['timeline', 'donut', 'shares', 'changes', 'heatmap'];
   function conflicts(state) {
-    const bars = state.barIds || [];
     const full = state.resolutionPreset === 'full';
     const locked = {};
     if (active(state.areas)) {
-      for (const option of ['compare', 'normalize', 'horizontal', 'full', ...VIEWS, 'states']) locked[option] = 'areas';
-      if (bars.length) { locked.showValues = 'bars'; locked.thresholds = 'bars'; }
+      for (const option of ['longterm', 'yearsCompare', 'horizontal', 'full', ...VIEWS, 'states']) locked[option] = 'areas';
     }
     const on = {
-      compare: state.compare, normalize: state.normalize && state.stacked, horizontal: state.horizontal && full, full,
-      states: state.hasState, showValues: state.showValues && bars.length,
-      thresholds: (state.thresholdIds || []).some(id => bars.includes(id)),
+      longterm: state.longterm, yearsCompare: state.yearsCompare, horizontal: state.horizontal && full, full,
+      states: state.hasState,
     };
     if (VIEWS.includes(state.chartType)) on[state.chartType] = true;
     const blocking = Object.keys(on).filter(option => on[option]);
@@ -479,7 +614,7 @@
   }
 
   const api = {
-    MAX_AREAS, AXIS_PX, resolve, active, layout, chartHeight, visibleExtent, barLayout, spanner, renderBar, fit, legendRows,
+    MAX_AREAS, AXIS_PX, resolve, active, layout, chartHeight, visibleExtent, barLayout, PERCENT_AXIS, tickCount, fitLabels, labelGap, barRenderer, tooltipRows, tooltipTime, spanner, renderBar, fit, legendRows,
     BUCKETS, MAX_POINTS, MAX_CHART_POINTS, grouping, withGrouping, groupingLock, stepOf, stepSeconds, barStep, wholeBars, replaceBars, pointSpanner, titles,
     conflicts, dashed, add, assign, dissolve, move, forSave,
   };
