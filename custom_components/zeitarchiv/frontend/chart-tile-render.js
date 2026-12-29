@@ -1778,7 +1778,7 @@
         if (areas.length) {
           // Zeile und Balken gleich hinter den eigenen, die Serie selbst steht am Ende.
           holdSeries.splice(holdSeries.findIndex(h => h.seriesIndex === i) + 1, 0, {
-            seriesIndex: echartsSeries.length, name: cmp.name, color: cmp.itemStyle.color, data: compareData, bucket: s.chart_type === 'bar', compareOf: displayName,
+            seriesIndex: echartsSeries.length, name: cmp.name, color: cmp.itemStyle.color, data: compareData, bucket: s.chart_type === 'bar', compareOf: displayName, ownIndex: i,
           });
           if (s.chart_type === 'bar') {
             const {step} = areaBarStep(s);

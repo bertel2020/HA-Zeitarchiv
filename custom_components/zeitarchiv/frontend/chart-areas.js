@@ -480,7 +480,8 @@
   }
 
   // Zeilen des Tooltips über alle Bereiche, in der Reihenfolge der Serien. hold: Serien wie in tooltip-hold.js, dazu
-  // compareOf = Name der eigenen Serie an einer Vergleichsserie. bars(Index): Rechtecke, withShare(param, Rechteck): Tupel mit
+  // compareOf = Name und ownIndex = seriesIndex der eigenen Serie an einer Vergleichsserie (Namen können doppelt sein).
+  // bars(Index): Rechtecke, withShare(param, Rechteck): Tupel mit
   // Anteil. Ein Balken gilt bis zum Ende seines Abschnitts, auch wenn der (Monat, Zeitumstellung) länger ist als die anderen.
   // Vergleichswerte zählen nur, wo sie gezeichnet sind. Hinter „jetzt“ gibt es nur sie.
   function tooltipRows({pointer, now, hold, visible, bars, withShare}) {
@@ -495,7 +496,7 @@
     const compare = rowsAt(pointer, hold.filter(h => h.compareOf && visible(h.compareOf) && drawn(h))).map(p => ({...p, compare: true}));
     const own = compare.length && pointer >= now ? [] : rowsAt(Math.min(pointer, now - 1), hold.filter(h => !h.compareOf && visible(h.name)));
     // Der Vergleich steht gleich unter seiner Serie, auch wo die Serien am Ende liegen (Kachel).
-    const order = new Map(hold.map(h => [h.seriesIndex, h.compareOf ? hold.find(o => o.name === h.compareOf).seriesIndex + 0.5 : h.seriesIndex]));
+    const order = new Map(hold.map(h => [h.seriesIndex, h.compareOf ? h.ownIndex + 0.5 : h.seriesIndex]));
     return [...own, ...compare].sort((a, b) => order.get(a.seriesIndex) - order.get(b.seriesIndex));
   }
 
