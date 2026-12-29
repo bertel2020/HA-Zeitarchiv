@@ -908,6 +908,8 @@
         entity_ids: ids.join(','), range, offset: String(offset), continuous: String(continuous),
         raw: String(timeline),
       });
+      const grouping = groupingOf(spec);
+      if (grouping !== 'auto') params.set('bucket', String(grouping));
       // Linie oder Balken je Serie; ohne Eintrag gilt die Entitätsart (Zähler Balken, Messwert Linie).
       const kinds = ids.filter(id => styleOf(id).kind).map(id => `${id}:${styleOf(id).kind}`);
       if (kinds.length) params.set('kinds', kinds.join(','));
@@ -972,6 +974,40 @@
     const heatmapTooShort = chartType === 'heatmap' && !StateEntities.SERVER_SHARE_RANGES.includes(range);
     return (chartType === 'auto' || heatmapTooShort) && series.every(s => s.aggregation_type === 'state')
       ? StateEntities.defaultMode(range) : chartType;
+  }
+
+  // --- Gruppierung und Balkenstufen der Bereiche ------------------------------------------------------------------
+  // Wirksame feste Gruppierung eines Charts: 'auto', 'raw' oder Sekunden. Dieselbe Regel wie chart_grouping() in
+  // chart_types.py, das der Karte die Daten liefert.
+  function groupingOf(spec) {
+    const {ChartAreas} = window;
+    if (!ChartAreas || !ChartAreas.grouping || spec.compare || spec.resolutionPreset === 'full') return 'auto';
+    if (['timeline', 'donut', 'shares', 'changes', 'heatmap'].includes(spec.chartType)) return 'auto';
+    const step = ChartAreas.grouping(spec.chartAreas);
+    return ChartAreas.groupingLock(step, {range: spec.range, series: spec.entityIds.length}) ? 'auto' : step;
+  }
+
+  // Name einer Stufe ('auto', 'raw', Sekunden) oder Schrittweite ({seconds} | {days} | {months}), kurz für Menü und Titel.
+  function stepLabel(step) {
+    if (step === 'auto') return t('Automatisch');
+    if (step === 'raw') return t('Roh');
+    const {seconds = 0, days = 0, months = 0} = typeof step === 'number' ? window.ChartAreas.stepOf(step) : step;
+    if (days) return days === 7 ? t('1 Woche') : t('1 Tag');
+    if (months) return {1: t('1 Monat'), 3: t('3 Monate'), 12: t('1 Jahr'), 24: t('2 Jahre')}[months];
+    return seconds < 3600 ? t('{n} min', {n: seconds / 60}) : t('{n} Std', {n: seconds / 3600});
+  }
+
+  // Je Bereich, wofür ein Balken steht: Summe, bei Messwerten Durchschnitt. '' ohne Balken oder mit verschiedenen Stufen.
+  // bars: [{step, mean, item: {areaId}}].
+  function barNotes(areas, bars) {
+    return areas.map(area => {
+      const own = bars.filter(bar => bar.item.areaId === area.id);
+      const labels = [...new Set(own.map(bar => stepLabel(bar.step)))];
+      if (labels.length !== 1) return '';
+      const step = labels[0];
+      if (own.every(bar => bar.mean)) return t('Ø je {step}', {step});
+      return own.some(bar => bar.mean) ? t('je {step}', {step}) : t('Σ je {step}', {step});
+    });
   }
 
   // --- Mehrere Bereiche (Roadmap 1.100) ---------------------------------------------------------------------------
@@ -1359,7 +1395,10 @@
     // bisher) — VOR dem eigentlichen Kachel-Aufbau, damit die 100%-
     // Normierung unten die Werte ALLER Serien einer Achse zum selben Bucket
     // kennt, bevor die erste Serie fertig gebaut wird.
-    const areaBarStep = s => (areas.length && s.chart_type === 'bar' ? barResolution(range, resolutionPreset, s.aggregation_type) : null);
+    const grouping = groupingOf(spec);
+    // Eine Anzahl kommt je Abschnitt des Schalters, auch wenn sie sonst ein Zähler ist.
+    const areaBarStep = s => (!areas.length || s.chart_type !== 'bar' ? null : grouping === 'auto'
+      ? barResolution(range, resolutionPreset, s.source_type || s.aggregation_type) : {step: ChartAreas.stepOf(grouping), preset: 'auto'});
     const prepared = series.map((s, i) => {
       // Die Punkte, über die der Durchschnitt geht: das GEZEICHNETE, aber
       // ohne den Halte-Punkt, den der Linien-Zweig unten bis window_end
@@ -1622,7 +1661,7 @@
       }
       if (areas.length && s.chart_type === 'bar') {
         areaBars.push({
-          index: i, name: displayName, stackKey: stackKeys[i],
+          index: i, name: displayName, stackKey: stackKeys[i], step: areaBarStep(s).step, mean: s.aggregation_type === 'standard',
           item: {areaId: areaOf(s), points: prepared[i].rawPoints, step: areaBarStep(s).step, origin: data.window_start},
         });
         // Eigene Rechtecke statt type 'bar' und ohne Namen, Begründung in chart_editor.js (render()).
@@ -1947,13 +1986,11 @@
       axes: axisAreas.map((areaId, i) => ({areaId, labels: [widths[i]]})),
     });
     const areaTitles = plan => [
-      ...areas.map((area, i) => ({
-        text: area.title, padding: 0, left: plan.left + 8, top: plan.grids[i].top - 20,
-        textStyle: {
-          fontFamily: style.getPropertyValue('--font-display'), fontWeight: 600, color: style.getPropertyValue('--ink').trim(),
-          fontSize: scaledFont(11), overflow: 'truncate', width: Math.max(40, chart.getWidth() - plan.left - plan.right - 16),
-        },
-      })),
+      ...ChartAreas.titles({
+        areas, plan, notes: barNotes(areas, areaBars), width: chart.getWidth(), fontSize: scaledFont(11), fontFamily: style.getPropertyValue('--font-display'),
+        ink: style.getPropertyValue('--ink').trim(), muted: inkMuted,
+        measure: text => echarts.format.getTextRect(text, `600 ${scaledFont(11)}px ${style.getPropertyValue('--font-display')}`).width,
+      }),
       ...(fitted.hidden ? [{
         text: t.n('+{count} Bereich', '+{count} Bereiche', fitted.hidden), padding: 0, left: 'center', bottom: 2,
         textStyle: {fontFamily: style.getPropertyValue('--font-display'), fontWeight: 'normal', color: inkMuted, fontSize: scaledFont(10)},
@@ -1962,7 +1999,9 @@
     if (areas.length) {
       const plan = areaPlan(axisAreas.map(() => 50));
       const starts = areaBars.map(bar => echartsSeries[bar.index].data).filter(rows => rows.length).map(rows => rows[0][0]);
-      const time = {...option.xAxis, min: option.xAxis.min == null ? undefined : Math.min(option.xAxis.min, ...starts)};
+      // Bei fester Gruppierung wird der erste Balken abgeschnitten, Begründung in applyAreas() (chart_editor.js).
+      const {min} = option.xAxis;
+      const time = {...option.xAxis, min: min == null ? undefined : (grouping === 'auto' ? Math.min(min, ...starts) : min)};
       option.grid = plan.grids.map(({left, right, top, height, containLabel}) => ({left, right, top, height, containLabel}));
       option.title = areaTitles(plan);
       option.xAxis = areas.map((_area, i) => ({
@@ -2128,6 +2167,9 @@
     labelGap,
     axisFrame,
     fitAxes,
+    stepLabel,
+    barNotes,
+    groupingOf,
     stackLabels,
     stackAxis,
     durationSeries,

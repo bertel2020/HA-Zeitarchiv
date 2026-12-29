@@ -3,6 +3,7 @@
 //
 // `value` ist die gespeicherte Form (saved_charts.chart_areas):
 //   {areas: [{id: 'a1', title: 'Heizkreis', height: 's'|'m'|'l'}], members: {entity_id: 'a1'}}
+// Dazu bei fester Gruppierung `bucket`: 'raw' oder Sekunden; ohne den Schlüssel gilt „Automatisch“.
 // `areas` ist das Ergebnis von resolve(). Zeiten sind Unix-Millisekunden, wo nichts anderes steht.
 (function (root) {
   'use strict';
@@ -21,6 +22,15 @@
   const MIN_RIGHT = 10;
   // Breiter als dieser Anteil darf kein Rand werden, sonst bleibt vom Chart nichts übrig.
   const MAX_SHARE = 0.4;
+
+  // Feste Gruppierung. Stufen und Grenzen wie auf dem Server (limits.py: BUCKET_SECONDS, MAX_BUCKET_POINTS,
+  // MAX_CHART_BUCKET_POINTS). Je Zeitraum zählt der längste Fall: 31 Tage, Schaltjahr, drei Schalttage.
+  const BUCKETS = [60, 300, 900, 3600, 86400];
+  const MAX_POINTS = 50000;
+  const MAX_CHART_POINTS = 500000;
+  const DAY = 86400;
+  const RANGE_SECONDS = {hour: 3600, day: DAY, week: 7 * DAY, month: 31 * DAY, year: 366 * DAY, decade: 3653 * DAY};
+  const RAW_RANGES = ['hour', 'day', 'week'];
 
   const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
   const weight = area => WEIGHT[area.height] || WEIGHT.m;
@@ -63,6 +73,66 @@
   // einer Serie.
   function active(value) {
     return listOf(value).length > 1;
+  }
+
+  // --- Feste Gruppierung --------------------------------------------------------------------------------------------
+
+  // 'auto', 'raw' oder Sekunden. Ohne mehrere Bereiche gibt es keine feste Gruppierung.
+  function grouping(value) {
+    const bucket = active(value) ? value.bucket : null;
+    return bucket === 'raw' || BUCKETS.includes(bucket) ? bucket : 'auto';
+  }
+
+  function withGrouping(value, step) {
+    const {bucket, ...rest} = value || {};
+    return step === 'auto' ? rest : {...rest, bucket: step};
+  }
+
+  // Warum eine Stufe für diesen Zeitraum nicht geht: null (geht), {reason: 'raw'}, {reason: 'series', points} oder
+  // {reason: 'chart', points, count}. series: Zahl der Serien, die geladen werden.
+  function groupingLock(step, {range, series = 1}) {
+    if (step === 'auto') return null;
+    if (step === 'raw') return RAW_RANGES.includes(range) ? null : {reason: 'raw'};
+    const points = Math.floor(RANGE_SECONDS[range] / step);
+    if (points > MAX_POINTS) return {reason: 'series', points};
+    return points * series > MAX_CHART_POINTS ? {reason: 'chart', points: points * series, count: series} : null;
+  }
+
+  // Schrittweite eines Balkens (step in barLayout()) zu einer Stufe. „Roh“ gibt es nur für Linien, Balken brauchen einen
+  // Abschnitt und stehen dann auf der feinsten Stufe. Tage rechnet der Kalender (23 oder 25 Stunden).
+  function stepOf(bucket) {
+    return bucket === DAY ? {days: 1} : {seconds: bucket === 'raw' ? BUCKETS[0] : bucket};
+  }
+
+  const stepSeconds = step => step.seconds || (step.days ? step.days * DAY : step.months * 30 * DAY);
+
+  // Stufe der Balken im gezeigten Ausschnitt bei „Automatisch“: Sekunden oder null, wenn die geladene (base) schon so fein
+  // ist. Die Grenzen ergeben etwa 12 bis 120 Balken; auf schmalen Flächen kommen Stunden erst ab zwei Tagen.
+  function barStep(spanMs, base, small) {
+    const hours = spanMs / 3600000;
+    const step = hours <= 1 ? 60 : hours <= 3 ? 300 : hours < 6 ? 900 : hours <= (small ? 48 : 96) ? 3600 : hours <= 2880 ? DAY : null;
+    return step && step < stepSeconds(base) ? step : null;
+  }
+
+  // Fenster [from, to) in Sekunden, das an keiner Stelle einen groben Balken anschneidet: Es wächst, bis alle Abschnitte
+  // der Balken (items wie in barLayout()), die es berührt, ganz darin liegen. limit: [Beginn, Ende] der geladenen Daten,
+  // bei fortlaufenden Zeiträumen beginnt der erste Abschnitt davor.
+  function wholeBars(items, win, limit, {calendarSpan} = {}) {
+    let {from, to} = win;
+    for (let changed = true; changed;) {
+      changed = false;
+      for (const item of items) {
+        const spanAt = pointSpanner(item, calendarSpan);
+        for (const point of item.points) {
+          const [begin, end] = spanAt(point);
+          if (end <= from || begin >= to) continue;
+          if (begin < from || end > to) changed = true;
+          from = Math.min(from, begin);
+          to = Math.max(to, end);
+        }
+      }
+    }
+    return {from: Math.max(from, limit[0]), to: Math.min(to, limit[1])};
   }
 
   function chartHeight(areas, {mobile = false} = {}) {
@@ -185,7 +255,8 @@
   // Balken als Rechtecke in Datenwerten, je Serie eine Liste [Beginn, Ende, unten, oben, Wert, Platz, Plätze]:
   // „unten“ ist die Kante zur Null hin, „oben“ das Ende des Balkens (bei negativen Werten also darunter).
   //
-  // series: [{areaId, points: [{ts, value}], step, origin}]; ts und origin (Beginn des Fensters) in Sekunden wie vom
+  // series: [{areaId, points: [{ts, value, step}], step, origin}]; step am Punkt gilt nur für ihn (beim Zoom nachgeladene,
+  //   feinere Abschnitte zwischen den groben). ts und origin (Beginn des Fensters) in Sekunden wie vom
   //   Server, step = {seconds} | {days} | {months}. Tage und Monate rechnet der Kalender des Servers: der Tag der
   //   Zeitumstellung hat 23 oder 25 Stunden, der Februar ist schmaler als der März.
   // stackKeys: je Serie der Stapel oder null (steht für sich). Jeder Stapel und jede einzelne Serie bekommt einen Platz
@@ -202,11 +273,12 @@
     return series.map((item, i) => {
       const {index, sums} = slotOf[i];
       const slots = slotsByArea.get(item.areaId).size;
-      const spanAt = spanner(item, calendarSpan);
+      const spanAt = pointSpanner(item, calendarSpan);
       const out = [];
-      for (const {ts, value} of item.points) {
+      for (const point of item.points) {
+        const {value} = point;
         if (!Number.isFinite(value)) continue;
-        const [begin, end] = spanAt(ts);
+        const [begin, end] = spanAt(point);
         // Positive und negative Werte stapeln getrennt, jede Seite von der Null weg.
         const key = `${begin}|${value < 0 ? '-' : '+'}`;
         const base = sums.get(key) || 0;
@@ -227,6 +299,51 @@
       if (ts < span[0] || ts >= span[1]) span = calendar(ts, step, origin);
       return span;
     };
+  }
+
+  // Wie spanner(), aber für Punkte, die ihre eigene Schrittweite tragen können: Punkt -> [Beginn, Ende].
+  function pointSpanner({step, origin}, calendarSpan) {
+    const byStep = new Map();
+    return point => {
+      const own = point.step || step;
+      if (!byStep.has(own)) byStep.set(own, spanner({step: own, origin}, calendarSpan));
+      return byStep.get(own)(point.ts);
+    };
+  }
+
+  // Punkte einer Balkenserie (item wie in barLayout()) mit feineren im Fenster: Jeder Balken, der es berührt, weicht den
+  // feinen. Deshalb gehört ein Fenster aus wholeBars() dazu, sonst fehlte der Teil außerhalb.
+  function replaceBars(item, fine, win, {calendarSpan} = {}) {
+    const spanAt = pointSpanner(item, calendarSpan);
+    const rest = item.points.filter(point => {
+      const [begin, end] = spanAt(point);
+      return end <= win.from || begin >= win.to;
+    });
+    return [...rest, ...fine].sort((a, b) => a.ts - b.ts);
+  }
+
+  // Titelzeilen der Bereiche für ECharts: der Name und dahinter, wofür ein Balken steht (notes je Bereich, '' = nichts).
+  // Zwei Texte statt eines, damit nur der Name gekürzt wird. measure(text) -> Breite in Pixeln.
+  function titles({areas, plan, notes = [], width, fontSize, fontFamily, ink, muted, measure}) {
+    const room = Math.max(40, width - plan.left - plan.right - 16);
+    const names = [];
+    const steps = [];
+    areas.forEach((area, i) => {
+      const note = notes[i] || '';
+      const noteWidth = note ? Math.ceil(measure(note)) + 10 : 0;
+      const nameRoom = Math.max(40, room - noteWidth);
+      const top = plan.grids[i].top - 20;
+      const nameWidth = area.title ? Math.min(nameRoom, Math.ceil(measure(area.title)) + 10) : 0;
+      names.push({
+        text: area.title, padding: 0, left: plan.left + 8, top,
+        textStyle: {fontFamily, fontWeight: 600, color: ink, fontSize, overflow: 'truncate', width: nameRoom},
+      });
+      steps.push({
+        text: note, padding: 0, left: plan.left + 8 + nameWidth, top,
+        textStyle: {fontFamily, fontWeight: 400, color: muted, fontSize},
+      });
+    });
+    return [...names, ...steps];
   }
 
   // renderItem einer custom-Serie mit den Zeilen aus barLayout(). ECharts-eigene Balken (type 'bar') verschieben die
@@ -363,6 +480,7 @@
 
   const api = {
     MAX_AREAS, AXIS_PX, resolve, active, layout, chartHeight, visibleExtent, barLayout, spanner, renderBar, fit, legendRows,
+    BUCKETS, MAX_POINTS, MAX_CHART_POINTS, grouping, withGrouping, groupingLock, stepOf, stepSeconds, barStep, wholeBars, replaceBars, pointSpanner, titles,
     conflicts, dashed, add, assign, dissolve, move, forSave,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
