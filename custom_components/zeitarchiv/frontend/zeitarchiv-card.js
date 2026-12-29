@@ -39,6 +39,8 @@ const TEXTS = {
     unreachable: 'Zeitarchiv ist nicht erreichbar.',
     app_error: 'Zeitarchiv hat einen Fehler gemeldet. Details stehen im Protokoll der App.',
     staleError: 'Fehler in Zeitarchiv · Stand vor {min} Min',
+    missingSeries: '{count} von {total} Serien nicht geladen',
+    limitedSeries: '{count} von {total} Serien: zu viele Rohwerte',
     notShared: 'Nicht freigegeben: Andere Benutzer sehen diese Karte nicht. Freigabe in den Einstellungen der Integration unter „Karte freigeben“.',
     entitiesAdminOnly: 'Entitäten direkt sehen nur Administratoren. Für andere Benutzer ein gespeichertes Chart freigeben.',
     unauthorized: 'Für dich nicht freigegeben. Ein Administrator kann Charts und Tabellen in den Einstellungen der Integration unter „Karte freigeben“ freigeben.',
@@ -160,6 +162,8 @@ const TEXTS = {
     unreachable: 'Zeitarchiv is not reachable.',
     app_error: 'Zeitarchiv reported an error. Details are in the app log.',
     staleError: 'Error in Zeitarchiv · as of {min} min ago',
+    missingSeries: '{count} of {total} series not loaded',
+    limitedSeries: '{count} of {total} series: too many raw values',
     notShared: 'Not shared: other users will not see this card. Share it in the integration settings under “Share card”.',
     entitiesAdminOnly: 'Entities directly are visible to administrators only. Share a saved chart for other users.',
     unauthorized: 'Not shared with you. An administrator can share charts and tables in the integration settings under “Share card”.',
@@ -284,6 +288,8 @@ const TEXTS = {
     unreachable: 'Zeitarchiv est injoignable.',
     app_error: 'Zeitarchiv a signalé une erreur. Les détails figurent dans le journal de l\'application.',
     staleError: 'Erreur dans Zeitarchiv · état il y a {min} min',
+    missingSeries: '{count} séries sur {total} non chargées',
+    limitedSeries: '{count} séries sur {total} : trop de valeurs brutes',
     notShared: 'Non partagée : les autres utilisateurs ne voient pas cette carte. Partage dans les paramètres de l\'intégration, sous « Partager la carte ».',
     entitiesAdminOnly: 'Seuls les administrateurs voient directement les entités. Pour les autres utilisateurs, partagez un graphique enregistré.',
     unauthorized: 'Non partagé avec vous. Un administrateur peut partager des graphiques et des tableaux dans les paramètres de l\'intégration, sous « Partager la carte ».',
@@ -444,6 +450,8 @@ const TEXTS = {
     unreachable: 'Zeitarchiv no está accesible.',
     app_error: 'Zeitarchiv ha notificado un error. Los detalles están en el registro de la aplicación.',
     staleError: 'Error en Zeitarchiv · datos de hace {min} min',
+    missingSeries: '{count} de {total} series no cargadas',
+    limitedSeries: '{count} de {total} series: demasiados valores brutos',
     notShared: 'No compartida: los demás usuarios no ven esta tarjeta. Compártela en los ajustes de la integración, en «Compartir tarjeta».',
     entitiesAdminOnly: 'Solo los administradores ven las entidades directamente. Para otros usuarios, comparte un gráfico guardado.',
     unauthorized: 'No compartido contigo. Un administrador puede compartir gráficos y tablas en los ajustes de la integración, en «Compartir tarjeta».',
@@ -604,6 +612,8 @@ const TEXTS = {
     unreachable: 'O Zeitarchiv está inacessível.',
     app_error: 'O Zeitarchiv comunicou um erro. Os detalhes estão no registo da aplicação.',
     staleError: 'Erro no Zeitarchiv · dados de há {min} min',
+    missingSeries: '{count} de {total} séries não carregadas',
+    limitedSeries: '{count} de {total} séries: demasiados valores brutos',
     notShared: 'Não partilhado: os outros utilizadores não veem este cartão. A partilha faz-se nas definições da integração, em «Partilhar cartão».',
     entitiesAdminOnly: 'Apenas os administradores veem as entidades diretamente. Para outros utilizadores, partilhe um gráfico guardado.',
     unauthorized: 'Não partilhado com este utilizador. Um administrador pode partilhar gráficos e tabelas nas definições da integração, em «Partilhar cartão».',
@@ -764,6 +774,8 @@ const TEXTS = {
     unreachable: 'Zeitarchiv jest niedostępny.',
     app_error: 'Zeitarchiv zgłosił błąd. Szczegóły znajdziesz w dzienniku aplikacji.',
     staleError: 'Błąd w Zeitarchiv · stan sprzed {min} min',
+    missingSeries: 'Nie wczytano serii: {count} z {total}',
+    limitedSeries: 'Serie: {count} z {total} – zbyt wiele wartości surowych',
     notShared: 'Nieudostępniona: inni użytkownicy nie zobaczą tej karty. Udostępnij ją w ustawieniach integracji w sekcji „Udostępnij kartę”.',
     entitiesAdminOnly: 'Encje bezpośrednio widzą tylko administratorzy. Dla innych użytkowników udostępnij zapisany wykres.',
     unauthorized: 'Nieudostępnione dla ciebie. Administrator może udostępnić wykresy i tabele w ustawieniach integracji w sekcji „Udostępnij kartę”.',
@@ -924,6 +936,8 @@ const TEXTS = {
     unreachable: 'Zeitarchiv is niet bereikbaar.',
     app_error: 'Zeitarchiv heeft een fout gemeld. Details staan in het logboek van de app.',
     staleError: 'Fout in Zeitarchiv · stand van {min} min geleden',
+    missingSeries: '{count} van {total} reeksen niet geladen',
+    limitedSeries: '{count} van {total} reeksen: te veel ruwe waarden',
     notShared: 'Niet gedeeld: andere gebruikers zien deze kaart niet. Delen kan in de instellingen van de integratie onder “Kaart delen”.',
     entitiesAdminOnly: 'Entiteiten direct zijn alleen zichtbaar voor beheerders. Deel voor andere gebruikers een opgeslagen grafiek.',
     unauthorized: 'Niet met jou gedeeld. Een beheerder kan grafieken en tabellen delen in de instellingen van de integratie onder “Kaart delen”.',
@@ -1084,6 +1098,8 @@ const TEXTS = {
     unreachable: 'Zeitarchiv non è raggiungibile.',
     app_error: 'Zeitarchiv ha segnalato un errore. I dettagli sono nel registro dell\'app.',
     staleError: 'Errore in Zeitarchiv · dati di {min} min fa',
+    missingSeries: '{count} serie su {total} non caricate',
+    limitedSeries: '{count} serie su {total}: troppi valori grezzi',
     notShared: 'Non condivisa: gli altri utenti non vedono questa scheda. Puoi condividerla nelle impostazioni dell\'integrazione alla voce «Condividi scheda».',
     entitiesAdminOnly: 'Le entità dirette sono visibili solo agli amministratori. Per gli altri utenti condividi un grafico salvato.',
     unauthorized: 'Non condiviso con te. Un amministratore può condividere grafici e tabelle nelle impostazioni dell\'integrazione alla voce «Condividi scheda».',
@@ -2339,7 +2355,7 @@ class ZeitarchivCard extends HTMLElement {
           }
           this._lastGood = Date.now();
           this._navFailed = null;
-          this._els.badge.hidden = true;
+          this._showMissing(result);
           if (current()) this._updateNav();
         }
       }
@@ -2357,6 +2373,18 @@ class ZeitarchivCard extends HTMLElement {
         this._schedule();
       }
     }
+  }
+
+  // Bei vielen Serien lädt die App in Blöcken: Fällt einer aus, steht das Chart ohne ihn, und die Zeile darunter sagt es.
+  // Der nächste Takt fragt ohnehin alles neu.
+  _showMissing(result) {
+    const failed = result?.data?.failed?.length || 0;
+    const count = failed || result?.data?.limited?.length || 0;
+    this._els.badge.hidden = !count;
+    if (!count) return;
+    const total = JSON.parse(result.spec?.entityIds || '[]').length - JSON.parse(result.spec?.hiddenEntityIds || '[]').length;
+    this._els.badge.textContent = text(this._hass, failed ? 'missingSeries' : 'limitedSeries', {count, total});
+    this._els.badge.title = '';
   }
 
   _fail(err, request = null) {

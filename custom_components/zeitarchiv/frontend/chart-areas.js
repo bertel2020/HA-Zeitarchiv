@@ -337,6 +337,21 @@
   }
 
   // Form zum Speichern: ohne leere Bereiche; mit weniger als zwei übrigen ist es ein Chart ohne Bereiche.
+  // Serien, deren Palettenfarbe in ihrem Bereich schon vergeben ist: Ihre Linie wird gestrichelt. Die Palette hat `size`
+  // Farben, ab der nächsten Serie wiederholt sie sich. ids: volle Auswahl, damit Ausblenden nichts umfärbt; ohne Bereiche
+  // zählt das ganze Chart. colorOf(id), isOwn(id): selbst gewählte Farben bleiben durchgezogen.
+  function dashed(value, ids, size, colorOf, isOwn) {
+    const list = listOf(value);
+    const areaOf = list.length > 1 ? membership(value, list, ids) : new Map();
+    const taken = new Set();
+    return new Set(ids.filter((id, i) => {
+      const key = `${areaOf.get(id) || ''}|${colorOf(id)}`;
+      const again = i >= size && taken.has(key) && !isOwn(id);
+      taken.add(key);
+      return again;
+    }));
+  }
+
   function forSave(value, ids) {
     const list = listOf(value);
     if (list.length < 2) return {};
@@ -348,7 +363,7 @@
 
   const api = {
     MAX_AREAS, AXIS_PX, resolve, active, layout, chartHeight, visibleExtent, barLayout, spanner, renderBar, fit, legendRows,
-    conflicts, add, assign, dissolve, move, forSave,
+    conflicts, dashed, add, assign, dissolve, move, forSave,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.ChartAreas = api;

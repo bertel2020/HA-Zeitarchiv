@@ -866,6 +866,9 @@
     // Bereiche (saved_charts.chart_areas, siehe chart-areas.js). Eine ältere App schickt sie nicht: eine Zeichenfläche.
     let chartAreas = {};
     try { chartAreas = JSON.parse(ds.chartAreas || '{}') || {}; } catch (e) { chartAreas = {}; }
+    // Ab der neunten Serie wiederholt sich die Palette: gestrichelt, wie render() in pages/chart_editor.js.
+    const dashed = window.ChartAreas && window.ChartAreas.dashed
+      ? window.ChartAreas.dashed(chartAreas, allEntityIds, PALETTE.length, colorFor, id => !!seriesColors[id]) : new Set();
     // "Ausrichtung" (Optionen-Menü, nur bei Auflösung "Voll") — siehe
     // horizontalActive in draw() (chart_editor.js-Parität).
     const horizontal = ds.horizontal === 'true';
@@ -873,7 +876,7 @@
     let heatmapStates = {};
     try { heatmapStates = JSON.parse(ds.heatmapStates || '{}') || {}; } catch (e) { heatmapStates = {}; }
     const spec = {
-      entityIds, entityNames, colorFor, range, continuous, resolutionPreset, dynamicYAxis, animation,
+      entityIds, entityNames, colorFor, dashed, range, continuous, resolutionPreset, dynamicYAxis, animation,
       chartType, timeline, donut, donutAggregation, effectiveDecimals, showValues, averageLine,
       averageStyle, areaFill, showPoints, stacked, normalize, stackGroups, seriesStyle, thresholds, chartAreas, horizontal, heatmapStates,
       periodAnchor: ds.periodAnchor || '',
@@ -885,8 +888,9 @@
 
   // Lädt die Reihen eines Charts. base: Präfix der App (Ingress), stichtag:
   // Stichtag der Zeitraum-Navigation oder null, widthPx: Breite der Zeichenfläche
-  // (für die Spalten des Zeitstrahls in Jahr/Dekade). Wirft bei Netzwerkfehlern.
-  async function fetchChartData(spec, {base = '', stichtag = null, widthPx = 0} = {}) {
+  // (für die Spalten des Zeitstrahls in Jahr/Dekade). Viele Serien kommen in Blöcken (series-loader.js); wirft, wenn
+  // keiner ankommt, sonst nennt data.failed die fehlenden Entitäten.
+  async function fetchChartData(spec, {base = '', stichtag = null, widthPx = 0, have = null} = {}) {
     const {range, continuous, entityIds, chartType, timeline, compare} = spec;
     // Fester Zeitraum des Charts (saved_charts.period_anchor, JJJJ-MM-TT):
     // dieselbe Umrechnung in einen Versatz wie im Chart-Editor, damit Kachel
@@ -896,61 +900,54 @@
       const [y, m, d] = spec.periodAnchor.split('-').map(Number);
       offset = PeriodNavigation.offsetForRange(range, PeriodNavigation.dayAnchor(y, m, d));
     }
-    const params = new URLSearchParams({
-      entity_ids: entityIds.join(','), range, offset: String(offset), continuous: String(continuous),
-      raw: String(timeline),
-    });
-    // Linie oder Balken je Serie; ohne Eintrag gilt die Entitätsart (Zähler Balken, Messwert Linie).
-    const kinds = entityIds.filter(id => spec.seriesStyle && spec.seriesStyle[id] && spec.seriesStyle[id].kind)
-      .map(id => `${id}:${spec.seriesStyle[id].kind}`);
-    if (kinds.length) params.set('kinds', kinds.join(','));
-    // Schalter als Dauer, Anzahl oder beides; ohne Eintrag gilt der Anzeigemodus der Entität (ROADMAP 1.74).
-    const metrics = entityIds.filter(id => spec.seriesStyle && spec.seriesStyle[id] && spec.seriesStyle[id].metric)
-      .map(id => `${id}:${spec.seriesStyle[id].metric}`);
-    if (metrics.length) params.set('metrics', metrics.join(','));
-    // Ein fester Zeitraum bleibt fest, der Stichtag gilt nur für die übrigen.
-    if (!spec.periodAnchor && stichtag) params.set('at', stichtag);
-    if (compare) {
-      params.set('compare', 'true');
-      params.set('compare_mode', compare.mode);
-      if (compare.longterm) params.set('previous_years', String(compare.years));
-    }
+    const wantHeatmap = chartType === 'heatmap' && StateEntities.SERVER_SHARE_RANGES.includes(range);
+    const wantColumns = timeline && StateEntities.COLUMN_RANGES.includes(range);
+    const styleOf = id => (spec.seriesStyle && spec.seriesStyle[id]) || {};
+    const url = (ids, {extra = {}, withCompare = true} = {}) => {
+      const params = new URLSearchParams({
+        entity_ids: ids.join(','), range, offset: String(offset), continuous: String(continuous),
+        raw: String(timeline),
+      });
+      // Linie oder Balken je Serie; ohne Eintrag gilt die Entitätsart (Zähler Balken, Messwert Linie).
+      const kinds = ids.filter(id => styleOf(id).kind).map(id => `${id}:${styleOf(id).kind}`);
+      if (kinds.length) params.set('kinds', kinds.join(','));
+      // Schalter als Dauer, Anzahl oder beides; ohne Eintrag gilt der Anzeigemodus der Entität (ROADMAP 1.74).
+      const metrics = ids.filter(id => spec.seriesStyle && spec.seriesStyle[id] && spec.seriesStyle[id].metric)
+        .map(id => `${id}:${spec.seriesStyle[id].metric}`);
+      if (metrics.length) params.set('metrics', metrics.join(','));
+      // Ein fester Zeitraum bleibt fest, der Stichtag gilt nur für die übrigen.
+      if (!spec.periodAnchor && stichtag) params.set('at', stichtag);
+      if (compare && withCompare) {
+        params.set('compare', 'true');
+        params.set('compare_mode', compare.mode);
+        if (compare.longterm) params.set('previous_years', String(compare.years));
+      }
+      for (const [key, value] of Object.entries(extra)) params.set(key, value);
+      return `${base}/api/query-multi?${params}`;
+    };
+    const urls = {main: ids => url(ids)};
     // Heatmap: zusätzlich die Zellen (Wochentag x Stunde), wie im Chart-Editor.
     // Zu kurze Zeiträume fallen in viewTypeFor() auf den Standard zurück.
-    const wantHeatmap = chartType === 'heatmap' && StateEntities.SERVER_SHARE_RANGES.includes(range);
-    const heatmapParams = new URLSearchParams(params);
-    heatmapParams.set('heatmap', 'true');
-    heatmapParams.delete('compare');
+    if (wantHeatmap) urls.heatmap = ids => url(ids, {extra: {heatmap: 'true'}, withCompare: false});
     // Zeitstrahl in Jahr/Dekade: zusätzlich Spalten vom Server, so breit wie die Kachel,
     // wie im Chart-Editor. Sie ersetzen die Rohabschnitte, wenn deren Abfrage abbricht.
-    const wantColumns = timeline && StateEntities.COLUMN_RANGES.includes(range);
-    const columnsParams = new URLSearchParams(params);
-    columnsParams.set('columns', 'true');
-    columnsParams.delete('compare');
-    columnsParams.set('px', String(Math.max(60, Math.round(widthPx - 10))));
-    const [res, heatmapRes, columnsRes] = await Promise.all([
-      fetch(`${base}/api/query-multi?${params}`),
-      wantHeatmap ? fetch(`${base}/api/query-multi?${heatmapParams}`) : Promise.resolve(null),
-      wantColumns ? fetch(`${base}/api/query-multi?${columnsParams}`) : Promise.resolve(null),
-    ]);
-    const columnsData = columnsRes && columnsRes.ok ? await columnsRes.json() : null;
-    // Schlägt die Hauptabfrage fehl und gibt es auch keine Spaltenantwort als Ersatz, ist das ein Fehler und nicht
-    // "keine Daten": sonst zeigte die Kachel bei einem 413/422/500 "Keine Daten".
-    if (!res.ok && !columnsData) throw new Error(`HTTP ${res.status}`);
-    const data = res.ok ? await res.json() : columnsData;
-    // Die Heatmap ist eine Zugabe: ihr Fehlschlag darf die gelungene Hauptabfrage nicht als Fehler erscheinen lassen.
-    const heatmapData = heatmapRes && heatmapRes.ok ? await heatmapRes.json() : null;
-    if (heatmapData) {
-      const cellsById = new Map((heatmapData.series || []).map(x => [x.entity_id, x.cells]));
-      for (const entry of data.series || []) if (cellsById.get(entry.entity_id)) entry.cells = cellsById.get(entry.entity_id);
+    if (wantColumns) {
+      const px = String(Math.max(60, Math.round(widthPx - 10)));
+      urls.columns = ids => url(ids, {extra: {columns: 'true', px}, withCompare: false});
     }
-    if (columnsData && data !== columnsData) {
-      const colsById = new Map((columnsData.series || []).filter(x => x.columns).map(x => [x.entity_id, x]));
-      for (const entry of data.series || []) {
-        const cols = colsById.get(entry.entity_id);
-        if (cols) { entry.columns = cols.columns; entry.dt = cols.dt; }
-      }
+    // have: bisherige Daten mit ausgefallenen Serien, dann werden nur diese geholt. Hat inzwischen ein neuer Tag
+    // begonnen, passen alt und neu nicht auf eine Achse: alles neu.
+    let result = await window.SeriesLoader.load({ids: have ? have.failed : entityIds, urls, rolling: continuous});
+    if (have && result.data && !continuous && result.data.window_start !== have.window_start) {
+      have = null;
+      result = await window.SeriesLoader.load({ids: entityIds, urls, rolling: continuous});
     }
+    // Gar nichts geladen ist ein Fehler und nicht "keine Daten": sonst zeigte die Kachel bei einem 413/422/500 "Keine Daten".
+    if (!result.data && !have) throw new Error(`HTTP ${result.status}`);
+    const data = have ? window.SeriesLoader.join(entityIds, [...(result.data ? [result.data] : []), have]) : result.data;
+    // Teilausfall: failed lohnt einen neuen Versuch, limited sind zu viele Rohwerte. Die Karte bekommt beides vom Server.
+    data.failed = result.failed;
+    data.limited = [...((have && have.limited) || []), ...result.limited];
     // Name der Anzahl-Linie neben der Dauer folgt dem (umbenennbaren) Namen der Dauer-Serie.
     for (const entry of data.series || []) {
       if (entry.base_entity_id) entry.friendly_name = `${(spec.entityNames && spec.entityNames[entry.base_entity_id]) || entry.base_name} · ${t('Anzahl')}`;
@@ -1447,7 +1444,7 @@
         stack: stackKeys[i] || undefined,
         // Bei aktiver Trendlinie tritt die rohe Kurve zurück, bleibt aber
         // sichtbar — dieselbe Ergänzung-statt-Ersatz-Logik wie im Editor.
-        lineStyle: {width: 2, color, opacity: rollingOnly ? 0 : (showRollingAverage ? 0.45 : 1)},
+        lineStyle: {width: 2, color, opacity: rollingOnly ? 0 : (showRollingAverage ? 0.45 : 1), ...(spec.dashed && spec.dashed.has(s.entity_id) ? {type: 'dashed'} : {})},
         itemStyle: {color},
         // "Werte anzeigen" (Optionen-Menü) — Zahl direkt über jedem Balken/
         // Punkt, dieselbe Konvention wie entity_detail.html (ohne Einheit,
@@ -1856,15 +1853,19 @@
             return out.join('');
           };
           if (areas.length) {
+            const areaOfParam = p => echartsSeries[p.seriesIndex].xAxisIndex;
+            // Viele Serien: nur der Bereich unter dem Zeiger, alle nennt die Chart-Seite.
+            const short = TooltipHold.short(chart, params, areaOfParam);
+            const more = short.more ? `<div style="margin-top:6px;color:${inkFaint};">${t('+{count} in anderen Bereichen', {count: short.more})}</div>` : '';
             const current = params.filter(p => !p.holdAgeMs);
             const stamp = Math.max(...(current.length ? current : params).map(p => p.data[0]));
             return `<div style="color:${inkFaint};">${fmtTooltipTimestamp(stamp, tooltipBucketSeconds)}</div>`
                  + areas.map((area, i) => {
-                   const list = params.filter(p => echartsSeries[p.seriesIndex].xAxisIndex === i);
+                   const list = short.params.filter(p => areaOfParam(p) === i);
                    if (!list.length) return '';
                    return `<div style="margin:6px 0 4px;font-weight:600;${area.title ? '' : `border-top:1px solid ${borderColor};`}">${escapeHtml(area.title)}</div>`
                         + stackedRows(rowOf, list);
-                 }).join('');
+                 }).join('') + more;
           }
           const body = stackedRows(rowOf);
           return header ? `<div style="margin-bottom:4px;color:${inkFaint};">${header}</div>${body}` : body;

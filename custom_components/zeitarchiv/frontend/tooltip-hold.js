@@ -133,6 +133,7 @@ window.TooltipHold = (() => {
   // breiter als das Diagramm. Deshalb dürfen Namen umbrechen, sobald der Platz zu schmal ist. Mit genug Platz bleibt die
   // Stelle dieselbe wie bei ECharts.
   function attach(chart) {
+    if (chart.getZr) chart.getZr().on('mousemove', e => { pointers.set(chart, [e.offsetX, e.offsetY]); });
     const place = ([x, y], params, el, rect, size) => {
       const [width, height] = size.contentSize;
       const [viewWidth, viewHeight] = size.viewSize;
@@ -159,5 +160,21 @@ window.TooltipHold = (() => {
     };
   }
 
-  return {complete, headingRows, note, attach};
+  // Ab so vielen Zeilen nennt der Tooltip mehrerer Bereiche nur noch den unter dem Zeiger.
+  const SHORT_ABOVE = 8;
+  // Letzte Stelle des Zeigers je Diagramm. ECharts nennt sie dem Formatter nicht; der Handler aus attach() läuft vor seinem.
+  const pointers = new WeakMap();
+
+  // Kurzer Tooltip bei mehreren Bereichen: {params, more} mit den Zeilen des Bereichs unter dem Zeiger und der Zahl der
+  // übrigen. Bis SHORT_ABOVE Zeilen, oder ohne bekannten Zeiger, bleiben es alle. areaOf(param): Nummer der Zeichenfläche.
+  function short(chart, params, areaOf) {
+    const at = pointers.get(chart);
+    if (params.length <= SHORT_ABOVE || !at) return {params, more: 0};
+    const area = [...new Set(params.map(areaOf))].find(i => chart.containPixel({gridIndex: i}, at));
+    if (area === undefined) return {params, more: 0};
+    const own = params.filter(p => areaOf(p) === area);
+    return {params: own, more: params.length - own.length};
+  }
+
+  return {complete, headingRows, note, attach, short};
 })();

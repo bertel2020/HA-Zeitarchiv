@@ -6,6 +6,7 @@
       "one": "+{count} panel",
       "other": "+{count} panels"
     },
+    "+{count} in anderen Bereichen": "+{count} in other panels",
     "+{n} Jahre": "+{n} years",
     "1 Beobachtung": "1 observation",
     "Abweichung": "Deviation",
@@ -196,6 +197,7 @@
       "one": "+{count} subgráfico",
       "other": "+{count} subgráficos"
     },
+    "+{count} in anderen Bereichen": "+{count} en otros subgráficos",
     "+{n} Jahre": "+{n} años",
     "1 Beobachtung": "1 observación",
     "Abweichung": "Desviación",
@@ -386,6 +388,7 @@
       "one": "+{count} panneau",
       "other": "+{count} panneaux"
     },
+    "+{count} in anderen Bereichen": "+{count} dans d’autres panneaux",
     "+{n} Jahre": "+{n} ans",
     "1 Beobachtung": "1 observation",
     "Abweichung": "Écart",
@@ -576,6 +579,7 @@
       "one": "+{count} sezione",
       "other": "+{count} sezioni"
     },
+    "+{count} in anderen Bereichen": "+{count} in altre sezioni",
     "+{n} Jahre": "+{n} anni",
     "1 Beobachtung": "1 osservazione",
     "Abweichung": "Scostamento",
@@ -766,6 +770,7 @@
       "one": "+{count} paneel",
       "other": "+{count} panelen"
     },
+    "+{count} in anderen Bereichen": "+{count} in andere panelen",
     "+{n} Jahre": "+{n} jaar",
     "1 Beobachtung": "1 waarneming",
     "Abweichung": "Afwijking",
@@ -958,6 +963,7 @@
       "many": "+{count} paneli",
       "other": "+{count} panelu"
     },
+    "+{count} in anderen Bereichen": "+{count} w innych panelach",
     "+{n} Jahre": "+{n} lat",
     "1 Beobachtung": "1 obserwacja",
     "Abweichung": "Odchylenie",
@@ -1154,6 +1160,7 @@
       "one": "+{count} subgráfico",
       "other": "+{count} subgráficos"
     },
+    "+{count} in anderen Bereichen": "+{count} noutros subgráficos",
     "+{n} Jahre": "+{n} anos",
     "1 Beobachtung": "1 observação",
     "Abweichung": "Desvio",
