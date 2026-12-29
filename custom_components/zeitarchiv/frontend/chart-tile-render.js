@@ -1043,6 +1043,59 @@
     if (document.fonts && document.fonts.status === 'loading') document.fonts.ready.then(() => redrawAreas(chart));
   }
 
+  // Schmale Charts zeigen je Seite nur eine Y-Achse, sonst bleibt zwischen den Achsen kein Platz für die Kurven.
+  // Nur am Handy: Auf einem breiten Bildschirm dürfen schmale Kacheln alle Achsen behalten.
+  const NARROW_AXES_PX = 640;
+  const narrowScreen = () => typeof window === 'undefined' || !window.matchMedia
+    || window.matchMedia(`(max-width: ${NARROW_AXES_PX}px)`).matches;
+  function surplusAxes(count, width) {
+    return width > 0 && width <= NARROW_AXES_PX && narrowScreen() ? Math.max(0, count - 2) : 0;
+  }
+  // Achsen und Ränder für diese Breite, zum Einmischen in die Option (auch zurück, wenn das Chart breiter wird). Ab der
+  // dritten Achse nur ausgeblendet: ECharts skaliert die Serien weiter mit ihr. containLabel rechnet Name und
+  // Beschriftung trotz show: false mit, deshalb sind beide einzeln aus.
+  // yAxis: Achsen des breiten Charts, wide/narrow: grid mit allen bzw. mit einer Achse je Seite.
+  function axisFrame({yAxis, wide, narrow}, width) {
+    const surplus = surplusAxes(yAxis.length, width);
+    return {
+      grid: surplus ? narrow : wide,
+      yAxis: yAxis.map((axis, i) => {
+        const hidden = surplus > 0 && i > 1;
+        return {show: !hidden, surplus: hidden, name: hidden ? '' : axis.name, offset: hidden ? 0 : axis.offset, axisLabel: {show: !hidden}};
+      }),
+    };
+  }
+
+  // Dasselbe für eine Option vor dem ersten Zeichnen. Gibt die Zahl der Achsen zurück, die keinen Platz haben.
+  function fitAxes(option, frame, width) {
+    const surplus = surplusAxes(frame.yAxis.length, width);
+    if (surplus) {
+      const fitted = axisFrame(frame, width);
+      option.grid = {...option.grid, ...fitted.grid};
+      option.yAxis = option.yAxis.map((axis, i) => ({...axis, ...fitted.yAxis[i], axisLabel: {...axis.axisLabel, ...fitted.yAxis[i].axisLabel}}));
+    }
+    return surplus;
+  }
+
+  // Chart -> {frame, surplus} der zuletzt gezeichneten Achsen; nur mit mehr als zwei Einheiten.
+  const axisCharts = new WeakMap();
+  const axisHooks = new WeakSet();
+  function hookAxes(chart) {
+    if (axisHooks.has(chart)) return;
+    axisHooks.add(chart);
+    const resize = chart.resize.bind(chart);
+    chart.resize = (...args) => {
+      const result = resize(...args);
+      const state = axisCharts.get(chart);
+      const surplus = state ? surplusAxes(state.frame.yAxis.length, chart.getWidth()) : 0;
+      if (state && state.surplus !== surplus) {
+        state.surplus = surplus;
+        chart.setOption(axisFrame(state.frame, chart.getWidth()));
+      }
+      return result;
+    };
+  }
+
   // Zeichnet das Chart. ctx: spec (readSpec), data (fetchChartData), series
   // (prepareSeries), viewType (viewTypeFor), multiYear (tileMultiYear oder
   // null), hiddenSet (per Legende ausgeblendete Serien oder undefined) und
@@ -1052,6 +1105,7 @@
     const {spec, data, viewType, multiYear, hiddenSet, style} = ctx;
     // Mehrere Bereiche: Ein offener Tooltip muss vor dem Ersetzen der Option zu sein (siehe render() in chart_editor.js).
     if (areaCharts.delete(chart)) chart.dispatchAction({type: 'hideTip'});
+    axisCharts.delete(chart);
     // Kompatible Einheiten (Wh/kWh, W/kW) teilen sich eine Achse; die Legende
     // oben berechnet ihre Kennzahlen weiter aus den Originalserien.
     let series = NumberFormat.harmonizeUnits(ctx.series);
@@ -1930,6 +1984,12 @@
       });
       option.axisPointer = {link: [{xAxisIndex: 'all'}]};
     }
+    if (multiAxisSide && !areas.length) {
+      const {left, right, containLabel} = option.grid;
+      const frame = {yAxis, wide: {left, right, containLabel}, narrow: {left: 6, right: 6, containLabel: true}};
+      axisCharts.set(chart, {frame, surplus: fitAxes(option, frame, chart.getWidth())});
+      hookAxes(chart);
+    }
     chart.setOption(option,
       // notMerge: ohne dies mergt ECharts neue Optionen standardmäßig nur in
       // den bestehenden State statt ihn zu ersetzen — bei jeder erneuten
@@ -2060,6 +2120,9 @@
     thresholdsAllowed,
     thresholdLegendColor,
     applyThresholds,
+    surplusAxes,
+    axisFrame,
+    fitAxes,
     stackLabels,
     stackAxis,
     durationSeries,
