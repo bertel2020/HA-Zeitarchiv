@@ -44,7 +44,7 @@ einfache Alternative zu InfluxDB und Grafana, bedienbar ohne Abfragesprache.
 
 ## Neu
 
-*Kommt mit der nächsten Version von App und Integration (nach 1.71.0 bzw. 1.14.0).*
+*Seit App 1.72.0 und Integration 1.15.0.*
 
 | | |
 | --- | --- |

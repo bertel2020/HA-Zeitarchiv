@@ -44,7 +44,7 @@ alternative to InfluxDB and Grafana that needs no query language.
 
 ## New
 
-*Coming with the next version of the app and the integration (after 1.71.0 and 1.14.0).*
+*Since app 1.72.0 and integration 1.15.0.*
 
 | | |
 | --- | --- |

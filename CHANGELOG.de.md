@@ -2,15 +2,15 @@
 
 > English version: [CHANGELOG.md](CHANGELOG.md)
 
-## Unreleased
+## 1.15.0 - 2026-12-30
 
 ### Neu
 
-- **Lovelace-Karte**: Frühere Zeiträume ansehen, einstellbar unter „Zeitraum wechseln“ (braucht auch die nächste Version der App)
+- **Lovelace-Karte**: Frühere Zeiträume ansehen, einstellbar unter „Zeitraum wechseln“ (braucht App 1.72.0)
   - Der Datumsauswahl von Home Assistant auf demselben Dashboard folgen
   - Oder mit eigenen Pfeilen in der Karte blättern
   - Für Charts, Tabellen, Entitäten und Bausteine mit Zeitraum; unter dem Titel steht der gezeigte Zeitraum
-- **Lovelace-Karte**: Charts aus der App werden auch mit den neuen Möglichkeiten gezeigt (braucht auch die nächste Version der App)
+- **Lovelace-Karte**: Charts aus der App werden auch mit den neuen Möglichkeiten gezeigt (braucht App 1.72.0)
   - Mehrere Bereiche untereinander, samt Gruppierung, Vergleichen, Anteilen (%) und Werten an Balken
   - Bis zu 50 Entitäten in einem Chart; fällt ein Teil aus, bleibt der Rest sichtbar
   - Charts mit vielen Einheiten haben am Handy nur noch zwei Y-Achsen, Datumsangaben stehen mit Abstand
@@ -34,7 +34,7 @@
   - Unveränderte Werte zählen auch dann als gemeldet, wenn der Sensor sie als Änderung schickt
   - Weniger Last im Leerlauf, und nach einem abgebrochenen Laden läuft nichts im Hintergrund weiter
 - **Auswahl-Assistent**
-  - „Rückgängig“ erfasst jetzt alle Entitäten eines Auftrags statt nur der ersten 50 (braucht auch die nächste Version der App)
+  - „Rückgängig“ erfasst jetzt alle Entitäten eines Auftrags statt nur der ersten 50 (braucht App 1.72.0)
   - Eigenes Entfernen steht nicht mehr zusätzlich als Änderung in Home Assistant im Verlauf
   - Ein offenes Filterformular überschreibt keine Auswahl mehr, die inzwischen in der App getroffen wurde
 - **YAML-Import**: Falsch aufgebaute Dateien melden den Fehler verständlich statt „Unbekannter Fehler“

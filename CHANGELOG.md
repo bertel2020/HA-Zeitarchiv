@@ -2,15 +2,15 @@
 
 > Deutsche Version: [CHANGELOG.de.md](CHANGELOG.de.md)
 
-## Unreleased
+## 1.15.0 - 2026-12-30
 
 ### New
 
-- **Lovelace card**: View earlier periods, set under “Change the period” (also needs the next version of the app)
+- **Lovelace card**: View earlier periods, set under “Change the period” (needs app 1.72.0)
   - Follow the date selection of Home Assistant on the same dashboard
   - Or step with arrows in the card
   - For charts, tables, entities and elements with a period; the period shown is named below the title
-- **Lovelace card**: Charts from the app are also shown with their new features (also needs the next version of the app)
+- **Lovelace card**: Charts from the app are also shown with their new features (needs app 1.72.0)
   - Several panels below each other, including grouping, compare, shares (%) and values on bars
   - Up to 50 entities in one chart; if a part fails, the rest stays visible
   - Charts with many units show only two Y axes on phones, and dates are spaced apart
@@ -34,7 +34,7 @@
   - Unchanged values also count as reported when the sensor sends them as a change
   - Less load when idle, and nothing keeps running in the background after an aborted setup
 - **Selection assistant**
-  - “Undo” now covers all entities of a job instead of only the first 50 (also needs the next version of the app)
+  - “Undo” now covers all entities of a job instead of only the first 50 (needs app 1.72.0)
   - Your own removals no longer appear a second time in the history as a change in Home Assistant
   - An open filter form no longer overwrites a selection made in the app in the meantime
 - **YAML import**: Malformed files report the problem clearly instead of “Unknown error”

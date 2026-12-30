@@ -401,7 +401,7 @@ style: stacked       # auto (per entity), stacked, percent (shares in percent)
 `30d` a rolling one up to now. The next point describes how the card gets to earlier periods.
 
 **Changing the period:** With `navigation` the card also shows earlier periods. This works for charts, tables, entities and
-elements with a period; without it the period stays fixed. This needs a version of the app after 1.71.0.
+elements with a period; without it the period stays fixed. This needs app version 1.72.0.
 
 ```yaml
 type: custom:zeitarchiv-card
@@ -434,7 +434,7 @@ navigation: energy   # energy (date selection of Home Assistant) or arrows (arro
   changes and heatmap. Tooltips, light and dark theme. The period saved with the chart applies. Saved comparison tables are shown with the same cells, formulas and
   styles as in the tile (source "Saved table", `table_id`).
   - Charts with panels appear with all panels, but without zoom; a chart holds up to 50 entities. Both need an app
-    version newer than 1.71.0.
+    version 1.72.0 or newer.
 - If the app is unreachable, the last image stays and the card shows its age.
 
 ### Dashboard elements

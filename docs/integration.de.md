@@ -420,7 +420,7 @@ style: stacked       # auto (je Entität), stacked (gestapelt), percent (Anteile
 `30d` einen fortlaufenden bis jetzt. Wie die Karte zu früheren Zeiträumen kommt, steht im nächsten Punkt.
 
 **Zeitraum wechseln:** Mit `navigation` zeigt die Karte auch frühere Zeiträume. Das gilt für Charts, Tabellen, Entitäten und
-Bausteine mit Zeitraum; ohne die Angabe bleibt der Zeitraum fest. Dafür braucht die App eine Version nach 1.71.0.
+Bausteine mit Zeitraum; ohne die Angabe bleibt der Zeitraum fest. Dafür braucht die App Version 1.72.0.
 
 ```yaml
 type: custom:zeitarchiv-card
@@ -454,7 +454,7 @@ navigation: energy   # energy (Datumsauswahl von Home Assistant) oder arrows (Pf
   gilt. Gespeicherte Vergleichstabellen werden mit denselben Zellen, Formeln und Stilen wie in der Kachel gezeigt
   (Quelle „Gespeicherte Tabelle“, `table_id`).
   - Charts mit Bereichen erscheinen mit allen Bereichen, aber ohne Zoom; ein Chart hat bis zu 50 Entitäten. Beides
-    braucht eine App-Version nach 1.71.0.
+    braucht App-Version 1.72.0.
 - Bei einem Ausfall der App bleibt das letzte Bild stehen und die Karte nennt sein Alter.
 
 ### Dashboard-Bausteine
