@@ -820,7 +820,8 @@ def _watermark_store(hass: HomeAssistant, entry: ConfigEntry) -> Store[dict[str,
 
 
 def _pending_store(hass: HomeAssistant, entry: ConfigEntry) -> Store[list[dict[str, Any]]]:
-    return Store(hass, _PENDING_STORAGE_VERSION, f"{DOMAIN}_{entry.entry_id}_pending")
+    # atomic_writes: mit fsync, sonst kann die Datei nach einem Stromausfall leer sein. Selten genug geschrieben.
+    return Store(hass, _PENDING_STORAGE_VERSION, f"{DOMAIN}_{entry.entry_id}_pending", atomic_writes=True)
 
 
 def _recording_store(hass: HomeAssistant, entry: ConfigEntry) -> Store[dict[str, Any]]:
@@ -875,8 +876,13 @@ async def async_unload_entry(hass: HomeAssistant, entry: ZeitarchivConfigEntry) 
     else:
         stopped = await hass.async_add_executor_job(data.queue_writer.stop)
     if not stopped:
-        _LOGGER.error("Zeitarchiv-Queue-Worker konnte nicht sauber beendet werden")
-        return False
+        # Kein Grund, das Entladen scheitern zu lassen: Home Assistant könnte den Eintrag dann bis zum Neustart nicht
+        # mehr laden, die Listener sind aber schon weg. Alles Offene ist gesichert (auch der Batch in der hängenden
+        # Anfrage), der Worker endet nach ihr selbst, und doppelt Gesendetes verwirft die App über die event_id.
+        _LOGGER.warning(
+            "Zeitarchiv-Queue-Worker wartet noch auf eine Antwort der App und wird im Hintergrund beendet · Ziel=%s",
+            entry.title,
+        )
     # Sonst blieben Repair-Karten einer entfernten/neu geladenen Verbindung
     # verwaist stehen, bis zufällig dieselbe Meldung erneut aktiv wird.
     repairs_mod.async_clear_issues(hass, entry)

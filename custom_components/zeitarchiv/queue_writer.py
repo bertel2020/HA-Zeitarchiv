@@ -82,6 +82,8 @@ class ZeitarchivQueueWriter:
         # homeassistant-Imports hier, siehe Modul-Docstring.
         self._on_batch_sent = on_batch_sent
         self._demo_mode_paused = False
+        # Nach stop() ohne Erfolg: Der Worker läuft noch aus, meldet aber nichts mehr.
+        self._detached = False
         self._queue: queue.Queue = queue.Queue(maxsize=max_queue_size)
         # Der Batch, den der Worker gerade sammelt oder sendet. Als Attribut statt als lokale Variable von _run(),
         # damit drain_pending() nach einem Abbruch sieht, was noch nicht bestätigt ist.
@@ -114,6 +116,7 @@ class ZeitarchivQueueWriter:
             return
         self._shutdown_event.clear()
         self._abort_event.clear()
+        self._detached = False
         self._accepting = True
         self._thread = threading.Thread(
             target=self._run, name="zeitarchiv-queue-writer", daemon=True
@@ -148,7 +151,14 @@ class ZeitarchivQueueWriter:
                 pass
             remaining = max(0.0, timeout - (time.monotonic() - started))
             self._thread.join(timeout=remaining)
-        return not self._thread.is_alive()
+        # Eine noch laufende Anfrage darf nach stop() nichts mehr auslösen: Der Eintrag ist dann entladen, ein
+        # Reauth, eine Demo-Modus-Karte oder ein Wasserstand kämen für ihn zu spät.
+        self._detached = self._thread.is_alive()
+        return not self._detached
+
+    def _notify(self, callback: Callable[..., None] | None, *args: Any) -> None:
+        if callback is not None and not self._detached:
+            callback(*args)
 
     def drain_pending(self) -> list[dict[str, Any]]:
         """Liefert alle Events, die weder bestätigt noch verworfen wurden (offener Batch, dann Queue).
@@ -314,10 +324,8 @@ class ZeitarchivQueueWriter:
                     _LOGGER.info("Zeitarchiv-App wieder erreichbar, Übertragung läuft weiter")
                 if self._demo_mode_paused:
                     self._demo_mode_paused = False
-                    if self._on_demo_mode_resolved is not None:
-                        self._on_demo_mode_resolved()
-                if self._on_batch_sent is not None:
-                    self._on_batch_sent(batch)
+                    self._notify(self._on_demo_mode_resolved)
+                self._notify(self._on_batch_sent, batch)
                 return True
             except ZeitarchivRejectedError as err:
                 self._last_error = str(err)
@@ -341,16 +349,14 @@ class ZeitarchivQueueWriter:
                             len(batch),
                         )
                         self._demo_mode_paused = True
-                        if self._on_demo_mode_detected is not None:
-                            self._on_demo_mode_detected()
+                        self._notify(self._on_demo_mode_detected)
                     else:
                         _LOGGER.warning(
                             "Zeitarchiv-Token abgelehnt; Batch mit %d Events bleibt bis zur Reauth ausstehend: %s",
                             len(batch),
                             err,
                         )
-                        if self._on_auth_failed is not None:
-                            self._on_auth_failed()
+                        self._notify(self._on_auth_failed)
                 auth_notified = True
             except Exception as err:  # noqa: BLE001 — jeder andere Client-Fehler ist hier retry-würdig
                 self._last_error = str(err)

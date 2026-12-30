@@ -158,3 +158,20 @@ def test_the_open_batch_belongs_to_the_buffer() -> None:
         writer.enqueue(_event(number))
     writer._batch = [writer._queue.get_nowait()]
     assert [event["event_id"] for event in writer.unsent_events()] == ["e1", "e2", "e3"]
+
+
+def test_closing_twice_keeps_the_saved_file() -> None:
+    """Die Marke einer früheren Zwischensicherung darf beim zweiten Aufruf nicht die neue Datei löschen."""
+
+    async def run() -> None:
+        setup = Setup()
+        setup.writer.enqueue(_event(1))
+        await setup.pass_time(120)
+        assert setup.ids() == ["e1"]
+        setup.confirm(1)
+        setup.writer.enqueue(_event(2))
+        assert await setup.buffer.close() == 1
+        assert await setup.buffer.close() == 0
+        assert setup.ids() == ["e2"]
+
+    asyncio.run(run())

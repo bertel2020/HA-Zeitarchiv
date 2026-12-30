@@ -614,3 +614,22 @@ def test_writing_waits_longer_than_other_requests() -> None:
         post.return_value.status_code = 200
         ZeitarchivClient("app", 8127, "token").write_batch([{"event_id": "e1"}])
     assert post.call_args.kwargs["timeout"] == (10, 30)
+
+
+def test_a_hanging_request_reports_nothing_after_stop() -> None:
+    release, entered = threading.Event(), threading.Event()
+    sent: list = []
+
+    class Client:
+        def write_batch(self, events) -> None:
+            entered.set()
+            release.wait(5)
+
+    writer = ZeitarchivQueueWriter(Client(), batch_size=1, on_batch_sent=sent.append)
+    writer.start()
+    writer.enqueue({"event_id": "e1", "entity_id": "sensor.a", "value": 1.0})
+    assert entered.wait(5)
+    assert not writer.stop(timeout=0.2, drain_timeout=0.1)
+    release.set()
+    writer._thread.join(5)
+    assert sent == []

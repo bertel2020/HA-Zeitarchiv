@@ -232,6 +232,29 @@ async def test_removing_a_label_is_an_outage_without_a_reload(
     assert written[-1]["reported"] and written[-1]["ts"] >= written[count]["ts"]
 
 
+async def test_removing_the_label_of_a_state_that_appeared_after_loading_is_an_outage(
+    hass: HomeAssistant, app_with_outages: MagicMock, written: list[dict], unload_after_test: MockConfigEntry,
+) -> None:
+    """Beim Start von Home Assistant kommen viele Zustände erst nach dem Laden des Eintrags."""
+    entry = unload_after_test
+    registry = er.async_get(hass)
+    label = lr.async_get(hass).async_create("Archiv").label_id
+    entity_id = registry.async_get_or_create("sensor", "test", "leistung", suggested_object_id="leistung").entity_id
+    registry.async_update_entity(entity_id, labels={label})
+    hass.config_entries.async_update_entry(entry, options={CONF_LABELS: [label]})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    hass.states.async_set(entity_id, "5", W)
+    await wait_for_events(hass, written, 1)
+
+    registry.async_update_entity(entity_id, labels=set())
+    await hass.async_block_till_done()
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=6))
+    await hass.async_block_till_done(wait_background_tasks=True)
+    await wait_for_events(hass, written, 2)
+    assert _short(written, entity_id) == [5.0, "unavailable"]
+
+
 async def test_a_crash_while_the_app_is_away_keeps_the_values(
     hass: HomeAssistant, hass_storage: dict[str, Any], app_with_outages: MagicMock, unload_after_test: MockConfigEntry,
 ) -> None:

@@ -24,6 +24,7 @@ from collections.abc import Callable, Iterable
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import EVENT_STATE_CHANGED
 from homeassistant.core import Event, HassJob, HomeAssistant, State, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_call_later
@@ -41,6 +42,11 @@ _LOGGER = logging.getLogger(__name__)
 
 #: Registry-Bursts (z. B. ein Label an 30 Entitäten) werden so lange gesammelt.
 FLUSH_DELAY = 5.0
+
+
+@callback
+def _is_new_state(event_data: Any) -> bool:
+    return event_data.get("old_state") is None and event_data.get("new_state") is not None
 
 
 class RegistryWatcher:
@@ -77,6 +83,11 @@ class RegistryWatcher:
             self._selected = self._selected_now()
             for event_type in EVENTS:
                 self._unsubs.append(self._hass.bus.async_listen(event_type, self._handle_event))
+            # Beim Start von Home Assistant haben viele Integrationen noch keine Zustände: Was später dazukommt,
+            # gehört auch zur Ausgangsmenge, sonst bliebe seine spätere Abwahl unbemerkt.
+            self._unsubs.append(self._hass.bus.async_listen(
+                EVENT_STATE_CHANGED, self._handle_new_state, event_filter=_is_new_state,
+            ))
         except Exception:  # noqa: BLE001 — ein Zusatz, darf das Setup nicht stören
             _LOGGER.warning("Registry-Ereignisse für Zeitarchiv nicht abonniert", exc_info=True)
 
@@ -89,6 +100,12 @@ class RegistryWatcher:
         if self._cancel_timer is not None:
             self._cancel_timer()
             self._cancel_timer = None
+
+    @callback
+    def _handle_new_state(self, event: Event[Any]) -> None:
+        entity_id = event.data["entity_id"]
+        if self._filters.matches(entity_id):
+            self._selected.add(entity_id)
 
     def _selected_now(self) -> set[str]:
         return {state.entity_id for state in self._hass.states.async_all() if self._filters.matches(state.entity_id)}

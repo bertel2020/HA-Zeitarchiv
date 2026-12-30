@@ -282,12 +282,14 @@ async def test_migration_from_future_version_fails(
     assert entry.state is ConfigEntryState.MIGRATION_ERROR
 
 
-async def test_unload_fails_when_queue_writer_does_not_stop(
+async def test_unload_succeeds_while_a_request_is_still_hanging(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:
     writer = loaded_entry.runtime_data.queue_writer
     real_stop = writer.stop
     with patch.object(writer, "stop", return_value=False):
-        assert not await hass.config_entries.async_unload(loaded_entry.entry_id)
+        # Ein FAILED_UNLOAD ließe sich bis zum Neustart von Home Assistant nicht mehr laden.
+        assert await hass.config_entries.async_unload(loaded_entry.entry_id)
+    assert loaded_entry.state is ConfigEntryState.NOT_LOADED
     # Den Thread trotzdem beenden, sonst bliebe er über den Test hinaus stehen.
     await hass.async_add_executor_job(real_stop)

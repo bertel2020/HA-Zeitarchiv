@@ -90,7 +90,9 @@ window.ServerTime = (() => {
   // Monate, dort fielen 29. Februar und 1. März zusammen.
   function compareShifter(points, windowStart, compareStart) {
     const shift = windowStart != null && compareStart != null ? windowStart - compareStart : 0;
-    const starts = points.map(({ts}) => parts(ts));
+    // Der erste Punkt kann am angeschnittenen Fensterbeginn sitzen (rollierend) statt auf einer Kalendergrenze.
+    const cut = compareStart != null && points.length > 0 && points[0].ts === compareStart;
+    const starts = (cut ? points.slice(1) : points).map(({ts}) => parts(ts));
     const daily = starts.every(p => p.hour === 0 && p.minute === 0);
     let months = Math.round(shift / (365.25 / 12 * 86400));
     let days = 0;
@@ -100,7 +102,10 @@ window.ServerTime = (() => {
       if (Math.abs(shift - days * 86400) > 3600) days = 0;  // mehr als die Zeitumstellung: keine ganzen Tage
     }
     return months || days
-      ? {toAxis: ts => addCalendar(ts, months, days) * 1000, toReal: ms => addCalendar(ms / 1000, -months, -days) * 1000}
+      ? {
+        toAxis: ts => (cut && ts === compareStart ? windowStart : addCalendar(ts, months, days)) * 1000,
+        toReal: ms => (cut && ms === windowStart * 1000 ? compareStart : addCalendar(ms / 1000, -months, -days)) * 1000,
+      }
       : {toAxis: ts => (ts + shift) * 1000, toReal: ms => ms - shift * 1000};
   }
 

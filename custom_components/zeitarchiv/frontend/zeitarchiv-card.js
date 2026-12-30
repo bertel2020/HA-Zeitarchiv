@@ -1349,7 +1349,12 @@ const dateTimeLocale = (hass) => {
 const buildRuntime = (sources, {timezone, language, dark, numberFormat, dateFormat}) => {
   const palette = dark ? PALETTES.dark : PALETTES.light;
   const format = dateFormat || language;
-  const win = {ZA_FORMAT: format, ZA_NUMBER_FORMAT: numberFormat || language};
+  // matchMedia: ohne hielten die Zeichenregeln jeden Bildschirm für ein Handy und ließen schmalen Karten nur zwei
+  // Y-Achsen.
+  const win = {
+    ZA_FORMAT: format, ZA_NUMBER_FORMAT: numberFormat || language,
+    matchMedia: (query) => globalThis.matchMedia?.(query) ?? {matches: false},
+  };
   const lang = pickLang(language, Object.keys(sources.catalog));
   // Nur das, was die Dateien der App vom Dokument brauchen: die Zeitzone, das Format und Canvas-Elemente
   // (state-entities.js zeichnet damit das Füllmuster für „nicht verfügbar“).

@@ -116,6 +116,8 @@ class PendingBuffer:
             pending = self._writer.drain_pending()
             if pending:
                 await self._store.async_save(pending)
+                # Die Datei reicht jetzt bis hier; mit der alten Marke löschte ein zweiter Aufruf sie wieder.
+                self._file_mark = self._writer.accepted_count
             elif self._file_mark is not None and self._writer.done_count >= self._file_mark:
                 await self._store.async_remove()
                 self._file_mark = None
