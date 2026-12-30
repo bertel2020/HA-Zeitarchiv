@@ -453,6 +453,8 @@ navigation: energy   # energy (Datumsauswahl von Home Assistant) oder arrows (Pf
   Zuständen Anteile, Wechsel und Heatmap. Tooltips, helles und dunkles Thema. Der im Chart gespeicherte Zeitraum
   gilt. Gespeicherte Vergleichstabellen werden mit denselben Zellen, Formeln und Stilen wie in der Kachel gezeigt
   (Quelle „Gespeicherte Tabelle“, `table_id`).
+  - Charts mit Bereichen erscheinen mit allen Bereichen, aber ohne Zoom; ein Chart hat bis zu 50 Entitäten. Beides
+    braucht eine App-Version nach 1.71.0.
 - Bei einem Ausfall der App bleibt das letzte Bild stehen und die Karte nennt sein Alter.
 
 ### Dashboard-Bausteine

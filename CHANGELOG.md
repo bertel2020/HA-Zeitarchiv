@@ -10,6 +10,10 @@
   - Follow the date selection of Home Assistant on the same dashboard
   - Or step with arrows in the card
   - For charts, tables, entities and elements with a period; the period shown is named below the title
+- **Lovelace card**: Charts from the app are also shown with their new features (also needs the next version of the app)
+  - Several panels below each other, including grouping, compare, shares (%) and values on bars
+  - Up to 50 entities in one chart; if a part fails, the rest stays visible
+  - Charts with many units show only two Y axes on phones, and dates are spaced apart
 
 ### Changed
 

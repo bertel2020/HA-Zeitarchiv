@@ -40,52 +40,45 @@ einfache Alternative zu InfluxDB und Grafana, bedienbar ohne Abfragesprache.
 | **[Zeitarchiv-App](https://github.com/bertel2020/HA-Apps/tree/main/zeitarchiv)** | Speichert die Werte und stellt die Oberfläche bereit: Dashboards, Charts, Tabellen, Datenpflege, Backup | App-Store von Home Assistant |
 | **Zeitarchiv-Integration** (dieses Repository) | Wählt die Entitäten aus, überträgt ihre Werte an die App und bringt Karte und Sensoren für Home Assistant mit | HACS bzw. Marketplace |
 
-[Installation](#installation) · [Screenshots](#screenshots) · [Karte im Dashboard](#karte-im-dashboard) · [Dokumentation](#dokumentation) · [Hilfe](#hilfe-und-rückmeldungen)
+[Neu](#neu) · [Funktionen](#auf-einen-blick) · [Screenshots](#screenshots) · [Installation](#installation) · [Karte im Dashboard](#karte-im-dashboard) · [Dokumentation](#dokumentation) · [Hilfe](#hilfe-und-rückmeldungen)
 
-## Zeitarchiv im Video
+## Neu
 
-Zwei unabhängige Kanäle zeigen Zeitarchiv von der Installation bis zu den
-Auswertungen:
-
-<table>
-  <tr>
-    <td align="center" valign="top" width="300">
-      <a href="https://www.youtube.com/watch?v=_zp80wayg1Q"><img src="https://i.ytimg.com/vi/_zp80wayg1Q/maxresdefault.jpg" alt="Video von T-Flow Smart Home: Zeitarchiv ausprobiert" width="270"></a>
-      <br><strong>Zeitarchiv ausprobiert</strong>
-      <br><sub>T-Flow Smart Home · 25 min · September 2026</sub>
-      <br><sub>Schritt für Schritt von der Installation bis zum Energiedashboard, mit Auswahl über Labels, Tabellen mit Formeln, Anwesenheit als Zeitstrahl und Backups.</sub>
-      <br><br><a href="https://www.youtube.com/watch?v=_zp80wayg1Q"><img src="https://img.shields.io/badge/Video_ansehen-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="Video auf YouTube ansehen" height="22"></a>
-    </td>
-    <td align="center" valign="top" width="300">
-      <a href="https://www.youtube.com/watch?v=BHqTi_HnoaA"><img src="https://i.ytimg.com/vi/BHqTi_HnoaA/maxresdefault.jpg" alt="Video von Alles Automatisch: Langzeitdaten ohne InfluxDB und Grafana" width="270"></a>
-      <br><strong>Langzeitdaten ohne Grafana</strong>
-      <br><sub>Alles Automatisch · 17 min · Dezember 2026</sub>
-      <br><sub>Erklärt zuerst, was Home Assistant selbst dauerhaft aufbewahrt und wo Lücken bleiben. Danach folgen Einrichtung, Charts, Vergleichstabellen und Beispiel-Dashboards.</sub>
-      <br><br><a href="https://www.youtube.com/watch?v=BHqTi_HnoaA"><img src="https://img.shields.io/badge/Video_ansehen-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="Video auf YouTube ansehen" height="22"></a>
-    </td>
-  </tr>
-</table>
-
-<sub>Die Videos zeigen den Stand ihres Erscheinens; einzelne Ansichten können heute anders aussehen.</sub>
-
-## Auf einen Blick
+*Kommt mit der nächsten Version von App und Integration (nach 1.71.0 bzw. 1.14.0).*
 
 | | |
 | --- | --- |
-| **Kompakt** | Abgeschlossene Monate liegen in einem spaltenorientierten, verlustfreien Format (Parquet mit zstd), eine lange Historie braucht dadurch wenig Platz |
-| **Änderbar** | Das Archiv ist nicht „einmal geschrieben“: Ausreißer, Lücken, Duplikate und Zählerrückgänge lassen sich nachträglich bereinigen, korrigieren oder ergänzen, direkt in der Oberfläche |
-| **Speichert dauerhaft** | Verlaufsdaten bleiben erhalten, unabhängig davon, wie lange Home Assistants eigene Aufbewahrung läuft |
-| **Bleibt schnell** | Charts über Wochen, Monate oder Jahre laden zügig, auch bei sehr langer Historie |
-| **Eigene Dashboards** | Frei kombinierbare Charts (Linie, Balken, Zeitstrahl) und Vergleichstabellen auf beliebig vielen eigenen Dashboards |
-| **Energiedashboard** | Eigene Sankey-Ansicht des Energieflusses mit Autarkie-, Kosten- und CO₂-Auswertung — auf Wunsch mit einem Klick aktiviert; der Reiter Langzeit vergleicht Zeiträume über die Jahre |
-| **Wetterdashboard** | Eigene Wetterseite mit Wetterlage, aktuellen Werten, Vorjahresvergleich, Niederschlag, Kenntagen und Schneefalltagen, Sonnenscheindauer, Tageslicht, Heizgradtagen und Heizkurve — ebenfalls mit einem Klick aktiviert |
-| **Datenpflege** | Ausreißer, Lücken, Duplikate und Zählerrückgänge erkennen, korrigieren oder bereinigen — mit einer Datenqualität-Übersicht über alle Entitäten |
-| **Datenübernahme** | Bestehende Historie direkt aus Home Assistant, aus InfluxDB, VictoriaMetrics, Symcon oder CSV-Dateien importieren |
-| **Sicherung** | Prüfbare, portable ZIP-Backups mit Zeitplan; die Wiederherstellung kann alles, einzelne Entitäten oder nur die Einstellungen zurückholen |
-| **Demo-Modus** | Eigene Instanz mit synthetischen Vorführdaten, komplett getrennt von den echten Daten — per App-Option umschaltbar |
-| **Schnittstellen** | [Export-API](https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/api-reference.md#export-api-für-skripte-und-grafana-port-8127) für eigene Skripte und Grafana sowie Zugriff für KI-Dienste über Home Assistant; beides nur lesend und ab Werk ausgeschaltet |
-| **Sprachen** | Deutsch und Englisch; Französisch, Spanisch, Portugiesisch, Polnisch, Niederländisch und Italienisch als Beta |
-| **Abgesichert** | Läuft hinter Home Assistants eigenem Login, Schreibzugriff strikt vom Rest der Oberfläche getrennt |
+| 📊 **Charts mit Bereichen** | Mehrere Bereiche untereinander mit gemeinsamer Zeitachse und gemeinsamem Zoom, bis zu 50 Entitäten je Chart |
+| 🔎 **Zoomen und weiterklicken** | Zoom-Knöpfe in Charts und Verlauf; ein Klick auf Balken, Linie oder Tabellenwert öffnet die Entität im passenden Zeitraum |
+| 🔗 **Eigener Link je Entität** | Vom Verlauf direkt zu Grafana oder zu einer Seite in Home Assistant, mit demselben Zeitraum |
+| 🩹 **Zählersprung ausgleichen** | Einen Sprung nach oben aus dem Verbrauch nehmen, ohne gespeicherte Werte zu ändern |
+| 🧭 **Verknüpfte Dashboards** | Links neben dem Titel führen zu anderen Dashboards, der gewählte Tag wandert mit |
+| 🕘 **Karte: frühere Zeiträume** | Der Datumsauswahl von Home Assistant folgen oder mit Pfeilen blättern |
+
+Alle Änderungen: [App-Changelog](https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/CHANGELOG.de.md) · [Integrations-Changelog](CHANGELOG.de.md)
+
+## Auf einen Blick
+
+### Auswerten
+
+- **Charts:** Linie, Balken, Zeitstrahl, auf Wunsch in mehrere Bereiche geteilt, mit Vergleich zu Vorperiode und Vorjahr
+- **Tabellen und Dashboards:** Vergleichstabellen mit Summen und Formeln, beliebig viele eigene Dashboards
+- **Energiedashboard:** Energiefluss als Sankey, Autarkie, Kosten und CO₂, Langzeitvergleich
+- **Wetterdashboard:** aktuelle Werte, Vorjahresvergleich, Niederschlag, Sonne, Kenntage, Heizgradtage
+
+### Daten behalten und pflegen
+
+- **Dauerhaft und kompakt:** unabhängig vom Recorder, abgeschlossene Monate verlustfrei als Parquet mit zstd
+- **Änderbar:** Ausreißer, Lücken, Duplikate und Zählerrückgänge erkennen, korrigieren oder ergänzen
+- **Schnell:** auch Charts über Jahre laden zügig
+
+### Rein, raus, abgesichert
+
+- **Import:** aus Home Assistant, InfluxDB, VictoriaMetrics, Symcon oder CSV
+- **Backup:** prüfbare ZIP-Backups mit Zeitplan; alles, einzelne Entitäten oder nur Einstellungen zurückholen
+- **Schnittstellen:** [Export-API](https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/api-reference.md#export-api-für-skripte-und-grafana-port-8127) für Skripte und Grafana, Zugriff für KI-Dienste; nur lesend, ab Werk aus
+- **Sicherheit:** hinter dem Login von Home Assistant, Schreibzugriff vom Rest getrennt
+- **Außerdem:** Demo-Modus mit Vorführdaten; Deutsch und Englisch, sechs weitere Sprachen als Beta
 
 Du kommst von InfluxDB, VictoriaMetrics oder Grafana? Siehe
 [Warum Zeitarchiv?](#warum-zeitarchiv)
@@ -121,6 +114,12 @@ Du kommst von InfluxDB, VictoriaMetrics oder Grafana? Siehe
       <br><sub><strong>Langzeit-Vergleich</strong></sub>
     </td>
   </tr>
+</table>
+
+<details>
+<summary>Weitere Ansichten anzeigen</summary>
+
+<table>
   <tr>
     <td align="center" valign="top" width="33%">
       <a href="https://github.com/bertel2020/HA-Apps/blob/main/zeitarchiv/docs/img/entitaeten.png"><img src="https://raw.githubusercontent.com/bertel2020/HA-Apps/main/zeitarchiv/docs/img/entitaeten.png" alt="Entitätenübersicht mit Suche und Filtern" width="270"></a>
@@ -151,26 +150,35 @@ Du kommst von InfluxDB, VictoriaMetrics oder Grafana? Siehe
   </tr>
 </table>
 
+</details>
+
 <sub>Ein Klick öffnet das Bild in voller Größe. Die Oberfläche folgt automatisch Hell oder Dunkel und hat drei Farbschemata: „Zeitarchiv“, „Home Assistant“ und „Modern“. <a href="https://github.com/bertel2020/HA-Apps/tree/main/zeitarchiv/docs/img">Weitere Ansichten</a></sub>
 
-## Zusammenspiel
+## Zeitarchiv im Video
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Zeitarchiv/main/docs/img/zusammenspiel-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Zeitarchiv/main/docs/img/zusammenspiel-light.svg">
-    <img src="https://raw.githubusercontent.com/bertel2020/HA-Zeitarchiv/main/docs/img/zusammenspiel-light.svg" alt="Home Assistant liefert Werte ausgewählter Entitäten an die Integration. Sie überträgt sie in Paketen an die Zeitarchiv-App, die sie speichert und in ihrer Oberfläche zeigt. Charts und Meldungen gehen über die Integration zurück an das Dashboard." width="720">
-  </picture>
-</p>
+Zwei unabhängige Kanäle zeigen Zeitarchiv von der Installation bis zu den
+Auswertungen:
 
-Die Verantwortlichkeiten bleiben bewusst getrennt:
+<table>
+  <tr>
+    <td align="center" valign="top" width="300">
+      <a href="https://www.youtube.com/watch?v=_zp80wayg1Q"><img src="https://i.ytimg.com/vi/_zp80wayg1Q/maxresdefault.jpg" alt="Video von T-Flow Smart Home: Zeitarchiv ausprobiert" width="270"></a>
+      <br><strong>Zeitarchiv ausprobiert</strong>
+      <br><sub>T-Flow Smart Home · 25 min · September 2026</sub>
+      <br><sub>Schritt für Schritt von der Installation bis zum Energiedashboard, mit Auswahl über Labels, Tabellen mit Formeln, Anwesenheit als Zeitstrahl und Backups.</sub>
+      <br><br><a href="https://www.youtube.com/watch?v=_zp80wayg1Q"><img src="https://img.shields.io/badge/Video_ansehen-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="Video auf YouTube ansehen" height="22"></a>
+    </td>
+    <td align="center" valign="top" width="300">
+      <a href="https://www.youtube.com/watch?v=BHqTi_HnoaA"><img src="https://i.ytimg.com/vi/BHqTi_HnoaA/maxresdefault.jpg" alt="Video von Alles Automatisch: Langzeitdaten ohne InfluxDB und Grafana" width="270"></a>
+      <br><strong>Langzeitdaten ohne Grafana</strong>
+      <br><sub>Alles Automatisch · 17 min · Dezember 2026</sub>
+      <br><sub>Erklärt zuerst, was Home Assistant selbst dauerhaft aufbewahrt und wo Lücken bleiben. Danach folgen Einrichtung, Charts, Vergleichstabellen und Beispiel-Dashboards.</sub>
+      <br><br><a href="https://www.youtube.com/watch?v=BHqTi_HnoaA"><img src="https://img.shields.io/badge/Video_ansehen-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="Video auf YouTube ansehen" height="22"></a>
+    </td>
+  </tr>
+</table>
 
-- Die **Integration** entscheidet, welche Home-Assistant-Entitäten gesendet
-  werden, und hält Übertragungsfehler von Home Assistant fern.
-- Die **App** entscheidet über Auflösung, Aufbewahrung, Speicherung,
-  Aggregation und Darstellung. Die Entitäts-Auflösung dient der Darstellung;
-  kein eingehender Wert wird verworfen, weil er zu
-  dicht auf den vorigen folgt.
+<sub>Die Videos zeigen den Stand ihres Erscheinens; einzelne Ansichten können heute anders aussehen.</sub>
 
 ## Installation
 
@@ -269,6 +277,25 @@ für andere Benutzer freigeben.
 
 Optionen, YAML-Beispiele und Hilfe bei Problemen:
 [Karte im Dashboard](https://github.com/bertel2020/HA-Zeitarchiv/blob/main/docs/integration.de.md#karte-im-dashboard).
+
+## Zusammenspiel
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Zeitarchiv/main/docs/img/zusammenspiel-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/bertel2020/HA-Zeitarchiv/main/docs/img/zusammenspiel-light.svg">
+    <img src="https://raw.githubusercontent.com/bertel2020/HA-Zeitarchiv/main/docs/img/zusammenspiel-light.svg" alt="Home Assistant liefert Werte ausgewählter Entitäten an die Integration. Sie überträgt sie in Paketen an die Zeitarchiv-App, die sie speichert und in ihrer Oberfläche zeigt. Charts und Meldungen gehen über die Integration zurück an das Dashboard." width="720">
+  </picture>
+</p>
+
+Die Verantwortlichkeiten bleiben bewusst getrennt:
+
+- Die **Integration** entscheidet, welche Home-Assistant-Entitäten gesendet
+  werden, und hält Übertragungsfehler von Home Assistant fern.
+- Die **App** entscheidet über Auflösung, Aufbewahrung, Speicherung,
+  Aggregation und Darstellung. Die Entitäts-Auflösung dient der Darstellung;
+  kein eingehender Wert wird verworfen, weil er zu
+  dicht auf den vorigen folgt.
 
 ## Dokumentation
 

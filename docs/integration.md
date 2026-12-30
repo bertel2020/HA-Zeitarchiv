@@ -433,6 +433,8 @@ navigation: energy   # energy (date selection of Home Assistant) or arrows (arro
   with previous period, previous year and multi-year comparison, plus timeline, donut and, for states, shares,
   changes and heatmap. Tooltips, light and dark theme. The period saved with the chart applies. Saved comparison tables are shown with the same cells, formulas and
   styles as in the tile (source "Saved table", `table_id`).
+  - Charts with panels appear with all panels, but without zoom; a chart holds up to 50 entities. Both need an app
+    version newer than 1.71.0.
 - If the app is unreachable, the last image stays and the card shows its age.
 
 ### Dashboard elements

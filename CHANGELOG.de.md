@@ -10,6 +10,10 @@
   - Der Datumsauswahl von Home Assistant auf demselben Dashboard folgen
   - Oder mit eigenen Pfeilen in der Karte blättern
   - Für Charts, Tabellen, Entitäten und Bausteine mit Zeitraum; unter dem Titel steht der gezeigte Zeitraum
+- **Lovelace-Karte**: Charts aus der App werden auch mit den neuen Möglichkeiten gezeigt (braucht auch die nächste Version der App)
+  - Mehrere Bereiche untereinander, samt Gruppierung, Vergleichen, Anteilen (%) und Werten an Balken
+  - Bis zu 50 Entitäten in einem Chart; fällt ein Teil aus, bleibt der Rest sichtbar
+  - Charts mit vielen Einheiten haben am Handy nur noch zwei Y-Achsen, Datumsangaben stehen mit Abstand
 
 ### Geändert
 
