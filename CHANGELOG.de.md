@@ -20,8 +20,9 @@
 - **Mehrere Verbindungen**: Der Auswahl-Assistent legt je Verbindung ein eigenes Label an
   - Bisher teilten sich alle das Label „Zeitarchiv“ und archivierten damit auch die Auswahl der anderen
   - Verbindungen, die sich schon ein Label teilen, behalten es; Entitäten der anderen Verbindung werden beim Entfernen nicht mehr angetastet
-- **Lovelace-Karte**: Uhrzeit- und Datumsformat aus dem Profil von Home Assistant gelten jetzt auch in der Karte, ebenso das Zahlenformat 1'234'567.89
-- **Lovelace-Karte**: „Werte anzeigen“ beschriftet beim Vergleich auch die Balken von Vorperiode oder Vorjahr, wenn alle Zahlen nebeneinander passen
+- **Lovelace-Karte**
+  - Uhrzeit- und Datumsformat aus dem Profil von Home Assistant gelten jetzt auch in der Karte, ebenso das Zahlenformat 1'234'567.89
+  - „Werte anzeigen“ beschriftet beim Vergleich auch die Balken von Vorperiode oder Vorjahr, wenn alle Zahlen nebeneinander passen
 
 ### Behoben
 
