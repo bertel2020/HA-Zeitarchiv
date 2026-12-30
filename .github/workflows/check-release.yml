@@ -1,0 +1,28 @@
+name: Check bilingual release notes
+on:
+  pull_request:
+    paths:
+      - "CHANGELOG*.md"
+      - "custom_components/zeitarchiv/manifest.json"
+      - ".github/check_release.py"
+      - ".github/workflows/check-release.yml"
+  push:
+    paths:
+      - "CHANGELOG*.md"
+      - "custom_components/zeitarchiv/manifest.json"
+      - ".github/check_release.py"
+      - ".github/workflows/check-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the release candidate
+        run: |
+          version=$(jq -r .version custom_components/zeitarchiv/manifest.json)
+          python3 .github/check_release.py "$version"
