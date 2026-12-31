@@ -6,6 +6,10 @@
 
 ### Neu
 
+- **Lovelace-Karte, Tabellen mit Kalenderjahr** (braucht die passende App-Version):
+  - Zeigt die Jahreszahl oben links in der Tabelle
+  - Eine Tabelle zum laufenden Jahr mit Monats-, Quartals- oder Jahresspalten blättert mit ‹ › durch die Jahre
+  - Eine Tabelle mit festem Jahr zeigt immer dieses Jahr
 - **KI-Werkzeug für Zählerstände**:
   - Liest die Zählerstände am Ende eines Tages, nur für freigegebene Zähler und Administratoren
   - Braucht eine App-Version, die das Werkzeug anbietet
