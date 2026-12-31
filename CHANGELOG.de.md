@@ -6,17 +6,17 @@
 
 ### Neu
 
-- **Lovelace-Karte, Tabellen mit Kalenderjahr** (braucht die passende App-Version):
+- **Lovelace-Karte, Tabellen mit Kalenderjahr** (braucht App 1.73.0):
   - Zeigt die Jahreszahl oben links in der Tabelle
   - Eine Tabelle zum laufenden Jahr mit Monats-, Quartals- oder Jahresspalten blättert mit ‹ › durch die Jahre
   - Eine Tabelle mit festem Jahr zeigt immer dieses Jahr
 - **KI-Werkzeug für Zählerstände**:
   - Liest die Zählerstände am Ende eines Tages, nur für freigegebene Zähler und Administratoren
-  - Braucht eine App-Version, die das Werkzeug anbietet
+  - Braucht App 1.73.0
 
 ### Behoben
 
-- **Lovelace-Karte, Tabellen**: Vergleich auch mit ausgeblendeten Spalten, wie im Editor (braucht die passende App-Version)
+- **Lovelace-Karte, Tabellen**: Vergleich auch mit ausgeblendeten Spalten, wie im Editor (braucht App 1.73.0)
 
 ## 1.15.0 - 2026-12-30
 

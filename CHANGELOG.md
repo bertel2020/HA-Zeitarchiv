@@ -6,17 +6,17 @@
 
 ### New
 
-- **Lovelace card, tables with a calendar year** (needs the matching app version):
+- **Lovelace card, tables with a calendar year** (needs app 1.73.0):
   - Shows the year at the top left of the table
   - A table for the running year with month, quarter or year columns pages through the years with ‹ ›
   - A table with a fixed year always shows that year
 - **AI tool for meter readings**:
   - Reads the meter readings at the end of a day, for shared meters and administrators only
-  - Needs an app version that offers the tool
+  - Needs app 1.73.0
 
 ### Fixed
 
-- **Lovelace card, tables**: compares against hidden columns, like the editor (needs the matching app version)
+- **Lovelace card, tables**: compares against hidden columns, like the editor (needs app 1.73.0)
 
 ## 1.15.0 - 2026-12-30
 
