@@ -142,8 +142,14 @@ window.TableCompute = (() => {
     return value + (unit ? ' ' + unit : '');
   }
 
-  function isComparisonColumn(col) {
-    return !!(col && ((col.offset || 0) < 0 || col.year_over_year));
+  // periodYear: Kalenderjahr der Tabelle (ROADMAP 1.111). Dort sind Monats- und Quartalsspalten mit Versatz
+  // Januar … Dezember nebeneinander, keine Vergleiche.
+  function isCalendarBlock(col, periodYear) {
+    return periodYear != null && (col.range_key === 'month' || col.range_key === 'quarter');
+  }
+
+  function isComparisonColumn(col, periodYear = null) {
+    return !!(col && (col.year_over_year || ((col.offset || 0) < 0 && !isCalendarBlock(col, periodYear))));
   }
 
   // Formatiert den fairen, elapsed-gekappten Vergleichswert einer
@@ -161,12 +167,15 @@ window.TableCompute = (() => {
   // aber mit Versatz oder Vorjahresmodus. Bewusst nur vorwärts suchen,
   // damit die Tabellenreihenfolge die visuelle Paarung bestimmt und die
   // Abweichung unter dem aktuellen statt unter dem historischen Wert steht.
-  function comparisonIndexForBase(columns, baseIndex) {
+  function comparisonIndexForBase(columns, baseIndex, periodYear = null) {
     const base = columns[baseIndex];
-    if (!base || isComparisonColumn(base)) return -1;
+    if (!base || isComparisonColumn(base, periodYear)) return -1;
     for (let i = baseIndex + 1; i < columns.length; i++) {
       const candidate = columns[i];
-      if (candidate.range_key === base.range_key && isComparisonColumn(candidate)) return i;
+      if (candidate.range_key !== base.range_key || !isComparisonColumn(candidate, periodYear)) continue;
+      // Im Kalenderjahr gehört zum März der März des Vorjahres, nicht die nächste Vorjahresspalte.
+      if (isCalendarBlock(base, periodYear) && (candidate.offset || 0) !== (base.offset || 0)) continue;
+      return i;
     }
     return -1;
   }
@@ -305,13 +314,14 @@ window.TableCompute = (() => {
   // Der Körper der Abfrage an /api/query-table: alle gebrauchten Entitäten und je Spalte Zeitraum,
   // Versatz und Vergleichsart. Rein, damit der Server (card_routes.table_query_body) dieselbe Abfrage
   // stellen kann; ein Test hält beide gleich. Ohne Entität-/Gruppen-Zeile gibt es nichts zu fragen (null).
-  function queryBody(columns, rows, at = null) {
+  function queryBody(columns, rows, at = null, periodYear = null) {
     const entityRows = rows.filter(r => r.row_type === 'entity' || r.row_type === 'group');
     const entityIds = [...new Set(entityRows.flatMap(r => r.entity_ids))];
     if (!entityIds.length) return null;
     return {
       entity_ids: entityIds,
       at,
+      period_year: periodYear,
       columns: columns.map(col => ({
         range_key: col.range_key,
         offset: col.offset || 0,
@@ -356,7 +366,7 @@ window.TableCompute = (() => {
   // Periode, die diesen Tag enthält. Ob sie noch läuft (und damit ein "Gleicher
   // Zeitpunkt"-Vergleich gilt), entscheidet der Server.
   // queryTable: optional eine eigene Abfrage (body → Antwort von /api/query-table), statt sie über fetch zu stellen.
-  async function computeValues(base, columns, rows, {at = null, queryTable = null} = {}) {
+  async function computeValues(base, columns, rows, {at = null, periodYear = null, queryTable = null} = {}) {
     const letters = rowLetters(rows);
     const entityRows = rows.filter(r => r.row_type === 'entity' || r.row_type === 'group');
     const allEntityIds = [...new Set(entityRows.flatMap(r => r.entity_ids))];
@@ -383,9 +393,12 @@ window.TableCompute = (() => {
     const summable = rows.map(() => false);
 
     let columnData = [];
+    let calendarYear = null;
     if (allEntityIds.length) {
       // Ein Abfragefehler wird weitergeworfen: Aufrufer zeigen ihn an, statt ihn als leeren Zeitraum darzustellen.
-      columnData = (await (queryTable || defaultQueryTable(base))(queryBody(columns, rows, at))).columns || [];
+      const answer = await (queryTable || defaultQueryTable(base))(queryBody(columns, rows, at, periodYear));
+      columnData = answer.columns || [];
+      calendarYear = answer.calendar_year ?? null;
     }
 
     columns.forEach((col, ci) => {
@@ -509,7 +522,7 @@ window.TableCompute = (() => {
       });
     });
 
-    return {values, windowStarts, windowEnds, isCurrent, elapsedSeconds, summable};
+    return {values, windowStarts, windowEnds, isCurrent, elapsedSeconds, summable, calendarYear};
   }
 
   // Σ-Spalte: je Zeile die Summe über die einbezogenen Spalten (nicht

@@ -20,14 +20,14 @@
   // Spalten). Liefert alles, was buildHtml() braucht, oder {empty: true} ohne sichtbare Zeilen/Spalten, dann
   // wird nichts abgefragt. base/at: Adresse der App und Stichtag; queryTable: optional eine eigene Abfrage
   // (body → Antwort von /api/query-table), die Lovelace-Karte setzt hier die fertige Antwort des Servers ein.
-  async function compute(columns, rows, {base = '', at = null, queryTable = null} = {}) {
+  async function compute(columns, rows, {base = '', at = null, periodYear = null, queryTable = null} = {}) {
     const selected = selectVisible(columns, rows);
     const {visibleCols, allRows, visibleRowIndexes, visibleRows} = selected;
     if (!visibleCols.length || !visibleRows.length) return {empty: true};
     // Ausgeblendete Spalten werden mitgerechnet (eine sichtbare kann sich mit ihnen vergleichen), hinter den
     // sichtbaren, dieselbe Reihenfolge wie in der Antwort für die Karte (card_routes.card_table).
     const ordered = [...visibleCols, ...columns.filter(c => c.hidden)];
-    const computed = await TableCompute.computeValues(base, ordered, allRows, {at, queryTable});
+    const computed = await TableCompute.computeValues(base, ordered, allRows, {at, periodYear, queryTable});
     const {summable} = computed;
     const shown = list => list.slice(0, visibleCols.length);
     const windowStarts = shown(computed.windowStarts);
@@ -37,7 +37,7 @@
     const allValues = shown(computed.values);
     // Die Vergleichsspalte jeder sichtbaren Spalte wird wie im Editor über alle Spalten gesucht.
     const comparisons = visibleCols.map(col => {
-      const found = TableCompute.comparisonIndexForBase(columns, columns.indexOf(col));
+      const found = TableCompute.comparisonIndexForBase(columns, columns.indexOf(col), periodYear);
       if (found < 0) return null;
       const i = ordered.indexOf(columns[found]);
       return {
@@ -52,13 +52,14 @@
     return {
       visibleCols, allRows, visibleRowIndexes, visibleRows, values, allValues,
       windowStarts, windowEnds, isCurrent, elapsedSeconds, rowSums, sumOverlapping, comparisons,
+      periodYear, calendarYear: computed.calendarYear,
     };
   }
 
   // Zellen-Bausteine, die die normale und die getauschte Tabelle teilen (ROADMAP 1.86): Abschnitte, Farbskala,
   // „bei leer ausblenden“ und das HTML einer Wert- bzw. Σ-Zelle. ci/ri sind Indizes der sichtbaren Spalten/Zeilen,
   // die Abschnitts-Suche läuft wie im Editor über ALLE Zeilen (allRows/allValues).
-  function cellKit({visibleCols, allRows, visibleRowIndexes, visibleRows, style, values, allValues, windowStarts, elapsedSeconds, rowSums, editor, comparisons}) {
+  function cellKit({visibleCols, allRows, visibleRowIndexes, visibleRows, style, values, allValues, windowStarts, elapsedSeconds, rowSums, editor, comparisons, periodYear = null}) {
     // Abschnitts-Mitglieder (Entität-/Gruppen-Zeilen zwischen zwei Trennlinien
     // derselben Spalte) — Traversal-Gegenstück zu sectionMemberCells() in
     // table_editor.html, hier index- statt uid-basiert (dieselbe Datenform
@@ -123,7 +124,7 @@
       cell = TableCompute.durationCell(cell, row);
       const cellClasses = ['tbl-num'];
       if (cell && cell.error) cellClasses.push('tbl-error');
-      if (TableCompute.isComparisonColumn(col)) cellClasses.push('tbl-comparison-col');
+      if (TableCompute.isComparisonColumn(col, periodYear)) cellClasses.push('tbl-comparison-col');
       cellClasses.push(...extraClasses);
       const decimals = row.percent_of_total ? '1' : col.decimals;
       const numberParts = TableCompute.cellNumberParts(cell, decimals, !!style.explicit_missing);
@@ -131,7 +132,7 @@
       // compute() liefert die Vergleichsspalten mit; ohne sie (buildHtml() direkt) zählen die sichtbaren.
       let comparison = comparisons ? comparisons[ci] : null;
       if (!comparisons) {
-        const i = TableCompute.comparisonIndexForBase(visibleCols, ci);
+        const i = TableCompute.comparisonIndexForBase(visibleCols, ci, periodYear);
         if (i >= 0) comparison = {col: visibleCols[i], values: values[i], windowStart: windowStarts[i], elapsed: elapsedSeconds[i]};
       }
       const comparisonCell = comparison ? (comparison.values && comparison.values[ri]) : null;
@@ -239,6 +240,7 @@
       return Math.max(70, Math.min(260, longestCellText * 8 + 32));
     })();
     const autoValueWidth = equalValueWidth || 120;
+    const corner = args.calendarYear ? escapeHtml(String(args.calendarYear)) : '&nbsp;';
     const showRowSum = !!style.show_row_sum;
     const sumLeft = showRowSum && style.row_sum_position !== 'right';
     const sumRight = showRowSum && !sumLeft;
@@ -287,13 +289,13 @@
       }
       html += `${sumRight ? '<th></th>' : ''}</tr>`;
     }
-    html += `<tr class="tbl-header-row"><th${labelWidthAttr}>&nbsp;</th>${sumLeft ? sumHeadTh() : ''}`;
+    html += `<tr class="tbl-header-row"><th${labelWidthAttr}>${corner}</th>${sumLeft ? sumHeadTh() : ''}`;
     // Beschriftungs-Platzhalter (z. B. "{jahr}") wurden beim Speichern bewusst
     // NICHT aufgelöst (siehe table_editor.html save()) — sonst würde eine so
     // beschriftete Spalte hier ewig denselben, beim Speichern eingefrorenen
     // Wert zeigen statt sich mit der Zeit automatisch zu aktualisieren.
     visibleCols.forEach((c, ci) => {
-      const comparisonClass = TableCompute.isComparisonColumn(c) ? ' class="tbl-comparison-col"' : '';
+      const comparisonClass = TableCompute.isComparisonColumn(c, args.periodYear) ? ' class="tbl-comparison-col"' : '';
       // Hinweis auf eine noch laufende (unvollständige) Woche/Monat/Jahr-
       // Spalte, dieselbe Kennzeichnung wie in table_editor.html —
       // data-tooltip-fixed (nicht das gewöhnliche data-tooltip), weil
@@ -427,7 +429,7 @@
       });
       html += '</tr>';
     }
-    html += '<tr class="tbl-header-row"><th class="tbl-label-col">&nbsp;</th>';
+    html += `<tr class="tbl-header-row"><th class="tbl-label-col">${args.calendarYear ? escapeHtml(String(args.calendarYear)) : '&nbsp;'}</th>`;
     entries.forEach(e => {
       const letter = editor && editor.letters ? editor.letters[visibleRowIndexes[e.ri]] : null;
       const single = e.row.row_type === 'entity' && e.row.entity_ids && e.row.entity_ids.length === 1;
@@ -452,7 +454,7 @@
       const periodHint = periodNote ? '<span class="tbl-period-hint">i</span>' : '';
       const number = editor && editor.numbers ? ` data-t-number="${escapeHtml(String(editor.numbers[ci]))}"` : '';
       const labelClasses = ['tbl-label-col'];
-      if (TableCompute.isComparisonColumn(col)) labelClasses.push('tbl-comparison-col');
+      if (TableCompute.isComparisonColumn(col, args.periodYear)) labelClasses.push('tbl-comparison-col');
       const rowClass = (dataRowIndex % 2 === 1 ? ' class="tbl-zebra-alt"' : '') + number;
       dataRowIndex += 1;
       html += `<tr${rowClass}><td class="${labelClasses.join(' ')}"${periodTooltipAttr}>${escapeHtml(TableCompute.resolveLabel(col.label, windowStarts[ci]))}${periodHint}</td>`;

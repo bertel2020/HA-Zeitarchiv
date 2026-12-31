@@ -326,6 +326,14 @@ table.dt.dtile-mini-table.tbl-style-sticky-header tr.tbl-header-row th {border-b
 .tbl-style-align-numbers .tbl-number-fraction {text-align:left;}
 /* css/pages/table_editor.css */
 h3.tbl-h {font-size:calc(14px * var(--font-scale, 1));font-weight:700;margin:22px 0 4px;}
+.tbl-period {display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:4px 0;}
+.tbl-period .seg {display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+.tbl-period .seg button {padding:7px 12px;font-size:calc(12.5px * var(--font-scale, 1));font-family:var(--font-mono);border:none;border-right:1px solid var(--border);background:var(--surface);color:var(--ink-muted);cursor:pointer;white-space:nowrap;}
+.tbl-period .seg button:last-child {border-right:none;}
+.tbl-period .seg button.active {background:var(--accent-line);color:var(--accent-contrast);font-weight:600;}
+.tbl-title-actions {display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;align-items:center;margin-left:auto;}
+.tbl-year-pager {display:inline-flex;align-items:center;gap:6px;}
+.tbl-year-value {font-weight:600;font-variant-numeric:tabular-nums;text-align:center;min-width:3.5em;}
 p.tbl-hint {color:var(--ink-muted);font-size:calc(12.5px * var(--font-scale, 1));margin:0 0 12px;max-width:100%;}
 .tbl-columns {display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;min-width:0;}
 .tbl-field-label {display:block;font-family:var(--font-mono);font-size:calc(10px * var(--font-scale, 1));text-transform:uppercase;letter-spacing:.04em;

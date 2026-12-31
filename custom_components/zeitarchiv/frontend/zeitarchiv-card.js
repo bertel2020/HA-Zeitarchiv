@@ -2154,6 +2154,11 @@ class ZeitarchivCard extends HTMLElement {
     const result = this._drawn?.result;
     if (kind === 'table') {
       const shown = (result?.table?.columns || []).filter((column) => !column.hidden).map((column) => column.range_key);
+      // Kalenderjahr (ROADMAP 1.111): Ein festes Jahr ändert sich durch keinen Stichtag. Beim laufenden Jahr mit
+      // Monats-, Quartals- und Jahresspalten bewirkt erst ein Jahresschritt etwas.
+      const year = result?.table?.period_year;
+      if (year > 0) return null;
+      if (year === 0 && shown.length && shown.every((range) => ['month', 'quarter', 'year'].includes(range))) return {range: 'year', continuous: false};
       return {range: shown.includes('hour') ? 'day' : RANGE_ORDER.find((range) => shown.includes(range)) || 'day', continuous: false};
     }
     // Ohne Antwort ist der Zeitraum des Charts unbekannt; eine einzelne Stunde kann ein Tag als Stichtag nicht wählen.
@@ -2200,6 +2205,9 @@ class ZeitarchivCard extends HTMLElement {
   _periodName(request, result, today = this._today()) {
     const locale = dateTimeLocale(this._hass);
     const kind = this._sourceKind();
+    // Ein festes Kalenderjahr zeigt unabhängig vom Stichtag dasselbe Jahr.
+    const fixedYear = kind === 'table' ? (result || this._drawn?.result)?.table?.period_year : null;
+    if (fixedYear > 0) return text(this._hass, 'navFixed', {period: String(fixedYear)});
     if (kind === 'table') return text(this._hass, 'navAsOf', {day: formatDay(locale, request.at ? parseDay(request.at) : today)});
     let range;
     let continuous = false;
@@ -2730,7 +2738,9 @@ class ZeitarchivCard extends HTMLElement {
       throw err;
     }
     const {TableTileRender} = runtime.tables;
-    const table = await TableTileRender.compute(result.table.columns, result.table.rows, {queryTable: async () => result.query});
+    const table = await TableTileRender.compute(result.table.columns, result.table.rows, {
+      periodYear: result.table.period_year ?? null, queryTable: async () => result.query,
+    });
     if (!this.isConnected) return;
     if (table.empty) { this._showNote('noVisible'); return; }
     if (this._els.tableCss.textContent !== runtime.tableCss) this._els.tableCss.textContent = runtime.tableCss;
