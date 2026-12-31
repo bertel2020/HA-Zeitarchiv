@@ -2,7 +2,7 @@
 
 > English version: [CHANGELOG.md](CHANGELOG.md)
 
-## Unreleased
+## 1.16.0 - 2026-12-31
 
 ### Neu
 
