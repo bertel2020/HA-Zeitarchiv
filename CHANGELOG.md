@@ -10,6 +10,10 @@
   - Reads the meter readings at the end of a day, for shared meters and administrators only
   - Needs an app version that offers the tool
 
+### Fixed
+
+- **Lovelace card, tables**: compares against hidden columns, like the editor (needs the matching app version)
+
 ## 1.15.0 - 2026-12-30
 
 ### New

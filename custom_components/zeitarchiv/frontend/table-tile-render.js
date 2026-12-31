@@ -24,23 +24,41 @@
     const selected = selectVisible(columns, rows);
     const {visibleCols, allRows, visibleRowIndexes, visibleRows} = selected;
     if (!visibleCols.length || !visibleRows.length) return {empty: true};
-    const computed = await TableCompute.computeValues(base, visibleCols, allRows, {at, queryTable});
-    const {windowStarts, windowEnds, isCurrent, elapsedSeconds, summable} = computed;
-    const allValues = computed.values;
+    // Ausgeblendete Spalten werden mitgerechnet (eine sichtbare kann sich mit ihnen vergleichen), hinter den
+    // sichtbaren, dieselbe Reihenfolge wie in der Antwort für die Karte (card_routes.card_table).
+    const ordered = [...visibleCols, ...columns.filter(c => c.hidden)];
+    const computed = await TableCompute.computeValues(base, ordered, allRows, {at, queryTable});
+    const {summable} = computed;
+    const shown = list => list.slice(0, visibleCols.length);
+    const windowStarts = shown(computed.windowStarts);
+    const windowEnds = shown(computed.windowEnds);
+    const isCurrent = shown(computed.isCurrent);
+    const elapsedSeconds = shown(computed.elapsedSeconds);
+    const allValues = shown(computed.values);
+    // Die Vergleichsspalte jeder sichtbaren Spalte wird wie im Editor über alle Spalten gesucht.
+    const comparisons = visibleCols.map(col => {
+      const found = TableCompute.comparisonIndexForBase(columns, columns.indexOf(col));
+      if (found < 0) return null;
+      const i = ordered.indexOf(columns[found]);
+      return {
+        col: columns[found], values: visibleRowIndexes.map(ri => computed.values[i][ri]),
+        windowStart: computed.windowStarts[i], elapsed: computed.elapsedSeconds[i],
+      };
+    });
     // Σ-Spalte: nur die sichtbaren Spalten kommen hier an, ausgeblendete zählen also wie im Editor nie mit.
     const rowSums = TableCompute.computeRowSums(visibleCols, allRows, allValues, summable);
     const sumOverlapping = TableCompute.sumOverlap(visibleCols, windowStarts, windowEnds);
     const values = allValues.map(colValues => visibleRowIndexes.map(i => colValues[i]));
     return {
       visibleCols, allRows, visibleRowIndexes, visibleRows, values, allValues,
-      windowStarts, windowEnds, isCurrent, elapsedSeconds, rowSums, sumOverlapping,
+      windowStarts, windowEnds, isCurrent, elapsedSeconds, rowSums, sumOverlapping, comparisons,
     };
   }
 
   // Zellen-Bausteine, die die normale und die getauschte Tabelle teilen (ROADMAP 1.86): Abschnitte, Farbskala,
   // „bei leer ausblenden“ und das HTML einer Wert- bzw. Σ-Zelle. ci/ri sind Indizes der sichtbaren Spalten/Zeilen,
   // die Abschnitts-Suche läuft wie im Editor über ALLE Zeilen (allRows/allValues).
-  function cellKit({visibleCols, allRows, visibleRowIndexes, visibleRows, style, values, allValues, windowStarts, elapsedSeconds, rowSums, editor}) {
+  function cellKit({visibleCols, allRows, visibleRowIndexes, visibleRows, style, values, allValues, windowStarts, elapsedSeconds, rowSums, editor, comparisons}) {
     // Abschnitts-Mitglieder (Entität-/Gruppen-Zeilen zwischen zwei Trennlinien
     // derselben Spalte) — Traversal-Gegenstück zu sectionMemberCells() in
     // table_editor.html, hier index- statt uid-basiert (dieselbe Datenform
@@ -110,24 +128,28 @@
       const decimals = row.percent_of_total ? '1' : col.decimals;
       const numberParts = TableCompute.cellNumberParts(cell, decimals, !!style.explicit_missing);
       const unit = style.show_units === false ? '' : TableCompute.cellUnit(cell);
-      const comparisonIndex = TableCompute.comparisonIndexForBase(visibleCols, ci);
-      const comparisonCell = comparisonIndex >= 0 ? (values[comparisonIndex] && values[comparisonIndex][ri]) : null;
-      const deviation = style.show_deviation && !row.percent_of_total && comparisonIndex >= 0
+      // compute() liefert die Vergleichsspalten mit; ohne sie (buildHtml() direkt) zählen die sichtbaren.
+      let comparison = comparisons ? comparisons[ci] : null;
+      if (!comparisons) {
+        const i = TableCompute.comparisonIndexForBase(visibleCols, ci);
+        if (i >= 0) comparison = {col: visibleCols[i], values: values[i], windowStart: windowStarts[i], elapsed: elapsedSeconds[i]};
+      }
+      const comparisonCell = comparison ? (comparison.values && comparison.values[ri]) : null;
+      const deviation = style.show_deviation && !row.percent_of_total && comparison
         ? TableCompute.deviationText(cell, comparisonCell) : '';
       // Zusatzhinweis samt Vergleichswert, wenn die Prozentzahl auf
       // comparisonValue beruht (siehe deviationText()): die Zelle selbst
       // zeigt weiterhin den vollständigen Zeitraum, nur der Vergleich ist
       // auf "bisher vergangen" gekappt — ohne Erklärung UND Zahl wirkt das
       // wie ein Widerspruch zum vollen, daneben angezeigten Wert.
-      const comparisonLabel = comparisonIndex >= 0
-        ? TableCompute.resolveLabel(visibleCols[comparisonIndex].label, windowStarts[comparisonIndex]) : '';
-      const comparisonValueStr = comparisonIndex >= 0
-        ? TableCompute.comparisonValueText(comparisonCell, visibleCols[comparisonIndex].decimals, row) : '';
-      const comparisonTimeStr = comparisonIndex >= 0
-        ? TableCompute.comparisonElapsedTimeText(
-            windowStarts[comparisonIndex], elapsedSeconds[comparisonIndex], visibleCols[comparisonIndex].range_key)
+      const comparisonLabel = comparison
+        ? TableCompute.resolveLabel(comparison.col.label, comparison.windowStart) : '';
+      const comparisonValueStr = comparison
+        ? TableCompute.comparisonValueText(comparisonCell, comparison.col.decimals, row) : '';
+      const comparisonTimeStr = comparison
+        ? TableCompute.comparisonElapsedTimeText(comparison.windowStart, comparison.elapsed, comparison.col.range_key)
         : null;
-      const deviationTitle = comparisonIndex < 0 ? '' : comparisonValueStr
+      const deviationTitle = !comparison ? '' : comparisonValueStr
         ? (comparisonTimeStr ? t('Gegenüber {label} bis {time}: {value}',{label: comparisonLabel, time: comparisonTimeStr, value: comparisonValueStr}) : t('Gegenüber {label}: {value}',{label: comparisonLabel, value: comparisonValueStr}))
         : t('Gegenüber {label}',{label: comparisonLabel});
       const heatmapCss = (col.heatmap && (row.row_type === 'entity' || row.row_type === 'group'))

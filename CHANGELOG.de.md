@@ -10,6 +10,10 @@
   - Liest die Zählerstände am Ende eines Tages, nur für freigegebene Zähler und Administratoren
   - Braucht eine App-Version, die das Werkzeug anbietet
 
+### Behoben
+
+- **Lovelace-Karte, Tabellen**: Vergleich auch mit ausgeblendeten Spalten, wie im Editor (braucht die passende App-Version)
+
 ## 1.15.0 - 2026-12-30
 
 ### Neu

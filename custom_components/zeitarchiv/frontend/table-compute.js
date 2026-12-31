@@ -323,7 +323,7 @@ window.TableCompute = (() => {
         // Vorjahresvergleich) mit demselben Zeitraum-Typ enthält. Ohne
         // Basis-Spalte bleibt die Vergleichsspalte unverändert vollständig
         // (z. B. eine reine "Vormonat"-Spalte ohne "Monat" daneben).
-        same_elapsed: !at && (col.offset || 0) < 0 && !col.year_over_year
+        same_elapsed: (col.offset || 0) < 0 && !col.year_over_year
           && columns.some(c => c.range_key === col.range_key && (c.offset || 0) === 0 && !c.year_over_year),
       })),
     };
@@ -353,8 +353,8 @@ window.TableCompute = (() => {
   // unverändert die rohe Beschriftung zurück.
   // at: Stichtag der Zeitraum-Navigation eines Dashboards (JJJJ-MM-TT, nur
   // dashboard-tiles.js) — der Server verschiebt damit jede Spalte auf die
-  // Periode, die diesen Tag enthält. Eine solche Periode läuft nicht mehr,
-  // deshalb dann auch kein "Gleicher Zeitpunkt"-Vergleich.
+  // Periode, die diesen Tag enthält. Ob sie noch läuft (und damit ein "Gleicher
+  // Zeitpunkt"-Vergleich gilt), entscheidet der Server.
   // queryTable: optional eine eigene Abfrage (body → Antwort von /api/query-table), statt sie über fetch zu stellen.
   async function computeValues(base, columns, rows, {at = null, queryTable = null} = {}) {
     const letters = rowLetters(rows);
