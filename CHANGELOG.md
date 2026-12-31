@@ -2,6 +2,14 @@
 
 > Deutsche Version: [CHANGELOG.de.md](CHANGELOG.de.md)
 
+## Unreleased
+
+### New
+
+- **AI tool for meter readings**:
+  - Reads the meter readings at the end of a day, for shared meters and administrators only
+  - Needs an app version that offers the tool
+
 ## 1.15.0 - 2026-12-30
 
 ### New
