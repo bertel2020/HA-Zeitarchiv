@@ -394,3 +394,12 @@ def test_energy_overview_accepts_the_iso_week() -> None:
     for period in ("hour", "decade"):
         with pytest.raises(probatio.Invalid):
             schema({"period": period})
+
+
+def test_meter_readings_take_a_day_and_count_as_entity_tool() -> None:
+    from custom_components.zeitarchiv.ai import ENTITY_TOOLS, SCHEMAS
+
+    schema = SCHEMAS["get_meter_readings"]
+    assert schema({}) == {}
+    assert schema({"date": "2026-12-31", "entity_ids": ["sensor.strom"]})["date"] == "2026-12-31"
+    assert "get_meter_readings" in ENTITY_TOOLS

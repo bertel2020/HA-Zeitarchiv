@@ -78,12 +78,16 @@ SCHEMAS: dict[str, probatio.Schema] = {
         probatio.Required("period"): probatio.In(["day", "week", "month", "year"]),
         probatio.Optional("date"): str,
     }),
+    "get_meter_readings": probatio.Schema({
+        probatio.Optional("date"): str,
+        probatio.Optional("entity_ids"): probatio.All([str], probatio.Length(max=50)),
+    }),
     "get_notices": probatio.Schema({}),
 }
 
 #: Werkzeuge der App, die einzelne Entitäten abfragen (Vertrag mit app/ai_tools.py, ENTITY_TOOLS). Für Konten ohne
 #: Administratorrechte nicht angeboten und nicht ausführbar.
-ENTITY_TOOLS = frozenset({"search_entities", "get_summary", "get_series", "compare_periods"})
+ENTITY_TOOLS = frozenset({"search_entities", "get_summary", "get_series", "compare_periods", "get_meter_readings"})
 
 _ANNOTATIONS = llm.ToolAnnotations(
     read_only=True, destructive=False, idempotent=True, open_world=False
